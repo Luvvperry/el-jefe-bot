@@ -7,6 +7,8 @@ import { tempFile, safeUnlink, fileSizeOk } from '../utils/files';
 import { buildSoundSticker, sendBuiltSoundSticker } from '../stickers/sound';
 import { sanitize } from '../utils/text';
 import { getLogger } from '../utils/logger';
+import { bump } from '../bot/state';
+import { incrementCounter } from '../database';
 
 const log = getLogger();
 
@@ -68,24 +70,21 @@ async function handleSapro(ctx: CommandContext): Promise<void> {
     } catch (err) {
       const e = err as Error;
       if (e.message === 'BUSY') {
-        await ctx.reply('Nel, wey, ya estoy bajando otras 2 cosas. Espera tantito y vuelve a pedirlo.');
+        await ctx.reply('nel, wey, ya estoy bajando otras 2 cosas. espera tantito.');
         return;
       }
       if (e.message === 'TOO_BIG') {
         await ctx.reply('Ese video está muy pesado para WhatsApp (más de 50 MB), wey.');
         return;
       }
-      await ctx.reply('No pude bajar ese video, compa. Revisa que el enlace sea público y esté bien copiado.');
+      await ctx.reply('no pude bajar ese video, compa. revisa que el enlace sea público.');
       return;
     }
   } else if (!link) {
     // Respondiendo a un video del grupo.
     const media = await downloadQuotedOrOwnMedia(ctx);
     if (!media || media.kind !== 'video') {
-      await ctx.reply(
-        'Para el /sapro manda un enlace de TikTok, Instagram, X o YouTube, o responde a un video con /sapro.\n' +
-          'Uso: /sapro <enlace> [segundos, máx. 30]',
-      );
+await ctx.reply('para el /sapro manda un enlace (TikTok, Instagram, X o YouTube) o responde a un video. uso: /sapro <enlace> [segundos, máx. 30]');
       return;
     }
     inputPath = tempFile(ctx.config.tempDir, extFromMime(media.mime));
@@ -93,7 +92,7 @@ async function handleSapro(ctx: CommandContext): Promise<void> {
     ownTemp = true;
   } else {
     await ctx.reply(
-      'Eso no es un enlace, wey. Uso: /sapro <enlace de TikTok, Instagram, X o YouTube> [segundos, máx. 30]',
+      'eso no es un enlace, wey. /sapro <enlace> [segundos, máx. 30]',
     );
     return;
   }
@@ -104,13 +103,16 @@ async function handleSapro(ctx: CommandContext): Promise<void> {
     // animado + Opus. Sin leyenda, sin texto: solo el sticker, como el FMA.
     const built = await buildSoundSticker(inputPath, ctx.config.tempDir, seconds);
     await sendBuiltSoundSticker(ctx.sock, ctx.chatId, built, ctx.msg);
+    bump('stickersCreated');
+    incrementCounter(ctx.db, 'stickers_created');
+    incrementCounter(ctx.db, 'sound_stickers');
   } catch (err) {
     log.error({ err }, 'Error en /sapro');
     const msg = (err as Error)?.message ?? '';
     if (msg === 'NO_AUDIO') {
-      await ctx.reply('Ese video no tiene sonido, wey. El sticker con sonido necesita un video con audio — manda otro.');
+      await ctx.reply('ese video no tiene sonido, wey. manda otro con audio.');
     } else if (msg === 'TOO_BIG') {
-      await ctx.reply('Ese video pesa demasiado hasta comprimido, wey. Prueba con uno más corto o más simple.');
+      await ctx.reply('ese video pesa demasiado hasta comprimido, wey. prueba uno más corto.');
     } else {
       await ctx.reply('No pude armar tu sticker con sonido, wey. Prueba con otro video.');
     }
@@ -135,7 +137,10 @@ function downloadCommand(
           : platform === 'twitter'
             ? ['twitter', 'tweet']
             : ['youtube', 'ytmp4'],
-    description: `Descargar ${label} (sin marca de agua cuando se puede). Sin límites.`,
+    description:
+      platform === 'tiktok'
+        ? 'Descargar TikTok SIN marca de agua (vía tikwm, verificado en vivo). Sin límites.'
+        : `Descargar ${label} (sin marca de agua cuando se puede). Sin límites.`,
     usage,
     category: 'descargas',
     handler: async (ctx) => {
@@ -156,20 +161,18 @@ function downloadCommand(
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('Nel, wey, ya estoy bajando otras 2 cosas. Espera tantito y vuelve a pedirlo.');
+          await ctx.reply('nel, wey, ya estoy bajando otras 2 cosas. espera tantito.');
           return;
         }
         if (e.message === 'TOO_BIG') {
-          await ctx.reply('Ese video está muy pesado para WhatsApp (más de 64 MB), wey. Prueba con uno más corto.');
+          await ctx.reply('ese video pesa más de 64 MB, wey. prueba uno más corto.');
           return;
         }
         if (platform === 'instagram') {
-          await ctx.reply(
-            'No pude bajar eso de Instagram, wey. Solo funciona con cuentas públicas; las privadas o con login no se pueden bajar.',
-          );
+await ctx.reply('no pude bajar eso de Instagram, wey. solo cuentas públicas.');
           return;
         }
-        await ctx.reply('No pude bajar ese enlace, compa. Revisa que sea público y esté bien copiado.');
+        await ctx.reply('no pude bajar ese enlace, compa. revisa que sea público.');
         return;
       }
       const files = downloaded.files.slice(0, 10);

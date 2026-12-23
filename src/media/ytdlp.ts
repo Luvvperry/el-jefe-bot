@@ -3,6 +3,7 @@ import path from 'path';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { safeUnlink } from '../utils/files';
+import { downloadTikTokNoWatermark } from './tikwm';
 
 const execFileAsync = promisify(execFile);
 
@@ -260,6 +261,18 @@ export async function downloadVideo(
   maxBytes: number = 50 * 1024 * 1024,
 ): Promise<DownloadedVideo> {
   return withDownloadSlot(async () => {
+    // TikTok: primeiro o tikwm (SEM marca d'água). O yt-dlp 2026.12.12 não
+    // expõe formato sem marca (verificado ao vivo 2026-12-23) — se o
+    // tikwm falhar, cai para o yt-dlp (que baixa COM marca) em vez de falhar.
+    if (detectPlatform(url) === 'tiktok') {
+      try {
+        const noWm = await downloadTikTokNoWatermark(url, tempDir, maxBytes);
+        return { file: noWm.file, title: noWm.title, duration: noWm.duration };
+      } catch (err) {
+        if (err instanceof Error && err.message === 'TOO_BIG') throw err;
+        // TIKWM_FAIL: seguir para o yt-dlp abaixo.
+      }
+    }
     const info = await getInfo(url);
     if (!info) throw new Error('No pude leer ese enlace, wey.');
     // Probar alturas de mayor a menor: si el archivo sale más grande que
@@ -312,8 +325,19 @@ export async function downloadMedia(
   tempDir: string,
 ): Promise<{ files: string[]; title: string }> {
   return withDownloadSlot(async () => {
-    // x.com se atasca en este proxy; twitter.com funciona: normalizar.
+    // TikTok: primeiro o tikwm (SEM marca d'água) — ver downloadVideo.
+    // Se falhar, cai para o yt-dlp (COM marca) em vez de falhar.
     const normalizedUrl = url.replace(/^https?:\/\/(www\.)?x\.com\//i, 'https://twitter.com/');
+    if (detectPlatform(normalizedUrl) === 'tiktok') {
+      try {
+        const noWm = await downloadTikTokNoWatermark(normalizedUrl, tempDir, MAX_SEND_VIDEO_BYTES);
+        return { files: [noWm.file], title: noWm.title };
+      } catch (err) {
+        if (err instanceof Error && err.message === 'TOO_BIG') throw err;
+        // TIKWM_FAIL: seguir para o yt-dlp abaixo.
+      }
+    }
+    // x.com se atasca en este proxy; twitter.com funciona: normalizar.
     const info = await getInfo(normalizedUrl);
     const token = runToken();
     const outTemplate = path.join(tempDir, `dl-${token}-%(autonumber)03d.%(ext)s`);

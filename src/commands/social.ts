@@ -20,7 +20,7 @@ export const socialCommands: CommandDef[] = [
     handler: async (ctx) => {
       const top = topUsers(ctx.db, 10);
       if (top.length === 0) {
-        await ctx.reply('Todavía nadie tiene XP, wey. Hablen en el grupo y suban de nivel.');
+        await ctx.reply('nadie tiene XP todavía, wey. hablen en el grupo.');
         return;
       }
       const medals = ['🥇', '🥈', '🥉'];
@@ -29,7 +29,7 @@ export const socialCommands: CommandDef[] = [
         const name = u.name ?? mentionOf(u.jid);
         return `${medal} ${name} — Nivel ${u.level} (${u.xp} XP)`;
       });
-      await ctx.reply(`🏆 *Top de actividad*\n\n${lines.join('\n')}\n\nHabla en el grupo para ganar XP y subir de nivel.`);
+      await ctx.reply(`🏆 *Top de actividad*\n${lines.join('\n')}`);
     },
   },
   {
@@ -41,7 +41,7 @@ export const socialCommands: CommandDef[] = [
       const global = (ctx.args[0] ?? '').toLowerCase() === 'global';
       const top = global || !ctx.groupId ? topUsers(ctx.db, 10) : topUsersInGroup(ctx.db, ctx.groupId, 10);
       if (top.length === 0) {
-        await ctx.reply('Todavía nadie tiene XP, wey. Hablen en el grupo y suban de nivel.');
+        await ctx.reply('nadie tiene XP todavía, wey. hablen en el grupo.');
         return;
       }
       const medals = ['🥇', '🥈', '🥉'];
@@ -54,7 +54,7 @@ export const socialCommands: CommandDef[] = [
       const scope = global || !ctx.groupId ? 'global' : 'del grupo';
       const mine = top.findIndex((u) => u.jid === ctx.senderJid);
       await ctx.reply(
-        `🏆 *Ranking ${scope}*\n\n${lines.join('\n')}\n\n${mine >= 0 ? `Vas en el puesto #${mine + 1}, wey.` : 'Todavía no estás en el top 10, échale ganas.'}\nHabla en el grupo para ganar XP y subir de nivel.`,
+        `🏆 *Ranking ${scope}*\n${lines.join('\n')}\n${mine >= 0 ? `vas #${mine + 1}, wey.` : 'no estás en el top 10 todavía.'}`,
       );
     },
   },
@@ -66,7 +66,7 @@ export const socialCommands: CommandDef[] = [
     handler: async (ctx) => {
       const info = getXpInfo(ctx.db, ctx.senderJid);
       await ctx.reply(
-        `*Tu nivel, ${ctx.senderName}*\n\n• Nivel: ${info.level}\n• XP: ${info.xp}\n• Te faltan ${info.xpForNextLevel - info.xp} XP para el nivel ${info.level + 1}\n\nGanas XP hablando en el grupo.`,
+        `*Tu nivel, ${ctx.senderName}* — nivel ${info.level} · XP ${info.xp} · faltan ${info.xpForNextLevel - info.xp} XP para el ${info.level + 1}`,
       );
     },
   },
@@ -81,22 +81,16 @@ export const socialCommands: CommandDef[] = [
       // Sin excepciones: ni los admins se saltan el cooldown de 24 h.
       const claim = claimDaily(ctx.db, ctx.senderJid, ctx.groupId);
       if (!claim.ok) {
-        await ctx.reply(
-          `Nel, wey, ya cobraste tu diario hoy. 😴\nVuelve en ${formatRemaining(claim.nextAt - Date.now())} para cobrar de nuevo.`,
-        );
+        await ctx.reply(`nel, wey, ya cobraste tu diario hoy 😴 · vuelve en ${formatRemaining(claim.nextAt - Date.now())}.`);
         return;
       }
       const balance = addCredits(ctx.db, ctx.senderJid, DAILY_CREDITS);
       const { info, leveledUp } = addXp(ctx.db, ctx.senderJid, DAILY_XP);
       logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'ganancia', DAILY_CREDITS, 'Recompensa diaria');
       await ctx.reply(
-        `🎁 *Recompensa diaria de EL JEFE*\n\n` +
-          `• +${DAILY_CREDITS} créditos 🪙\n` +
-          `• +${DAILY_XP} XP\n` +
-          `• Saldo actual: ${balance} créditos\n` +
-          `• Nivel: ${info.level} (${info.xp} XP)\n` +
-          (leveledUp ? `\n🎉 ¡Subiste al *nivel ${info.level}*, crack!\n` : '') +
-          `\nVuelve mañana por otra, wey. ⏰`,
+        `🎁 *Diario* +${DAILY_CREDITS} 🪙 · +${DAILY_XP} XP · saldo: ${balance} · nivel ${info.level} (${info.xp} XP)` +
+          (leveledUp ? ` · 🎉 ¡nivel ${info.level}!` : '') +
+          `\nvuelve mañana, wey ⏰`,
       );
     },
   },

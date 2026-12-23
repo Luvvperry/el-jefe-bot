@@ -6,6 +6,8 @@ import { CARDS_SCHEMA, seedCharacters } from './cards';
 import { ensureLote4Schema } from './lote4';
 import { ensureLote5Schema } from './lote5';
 import { ensureLote6Schema } from './lote6';
+import { ensureLote7Schema } from './lote7';
+import { ensureLote8Schema } from './lote8';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -209,6 +211,8 @@ export function openDatabase(dataDir: string): Database.Database {
   ensureLote4Schema(db);
   ensureLote5Schema(db);
   ensureLote6Schema(db);
+  ensureLote7Schema(db);
+  ensureLote8Schema(db);
   // Migración: bases existentes creadas antes de la moneda no tienen la columna.
   const cols = db.prepare('PRAGMA table_info(users)').all() as { name: string }[];
   if (!cols.some((c) => c.name === 'credits')) {
@@ -643,6 +647,12 @@ export function addVault(db: Database.Database, jid: string, amount: number): nu
 }
 
 /* ---------------- contador global ---------------- */
+
+/** Lee un contador persistente (0 si nunca se contó). */
+export function getCounter(db: Database.Database, name = 'global'): number {
+  const row = db.prepare('SELECT value FROM counters WHERE name = ?').get(name) as { value: number } | undefined;
+  return row?.value ?? 0;
+}
 
 export function incrementCounter(db: Database.Database, name = 'global'): number {
   db.prepare(

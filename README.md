@@ -18,13 +18,13 @@ El bot que manda en el grupo. Mexicano, divertido, con IA, stickers (incluidos a
 
 | Área | Funciones |
 |---|---|
-| 💬 Comandos | 53 comandos en español (`/menu`, `/ping`, `/info`, `/estado`, `/perfil`, `/grupo`, `/admins`, `/reglas`...) |
+| 💬 Comandos | 323 comandos en español (`/menu`, `/ping`, `/info`, `/estado`, `/perfil`, `/grupo`, `/admins`, `/reglas`...) |
 | 🤖 IA (Gemini) | `/ia`, `/resumir`, `/traducir`, `/transcribir`, `/explicar` (visión), `/ocr`, `/reset`. Responde a menciones, a respuestas a sus mensajes o en modo conversacional por grupo (apagado por defecto). |
 | 🎨 Stickers | Imagen → WebP 512×512, GIF/video → animado (máx. 6 s), texto → sticker, `/toimg`, `/tomedia`, packs (`/pack`). |
 | 🎵 Audio 30 | `/audio30`: audio de hasta 30 s + imagen → **video corto MP4** (ver nota abajo). |
 | 🎲 Juegos y social | XP y niveles, `/top`, `/rank`, `/dado`, `/moneda`, `/8ball`, `/ppt`, `/jugada`, `/adivinanza`, `/adivina`, `/ship`, `/roast`, `/frase`, `/reto`, `/meme`, `/sorteo`, `/encuesta`, `/apodo`, `/trivia`, `/triviagrupo`, `/anagrama`, `/completa`, `/mates`, `/distinto`, `/adivinapj`, `/mayormenor`, `/uno`, `/ttt`, `/c4`, `/damas`, `/naval`, `/duelo`, `/impostor`, `/mafia`, `/aceptar`, `/rendirse`. |
 | 🛡️ Admin | Bienvenida/despedida, reglas, advertencias (3 → acción), antispam, antilink, `/mute`, `/ban`, `/unwarn`, log de acciones, configuración por grupo. |
-| 🖥️ Panel web | Estado, grupos, comandos más usados, errores recientes, activar/desactivar grupos, QR. Protegido con contraseña. |
+| 🖥️ Panel web | Estado, número conectado, grupos con miembros, estadísticas reales (mensajes, comandos, stickers, stickers con sonido, top XP), activar/desactivar grupos, **prender/apagar cada comando por grupo** (`/comandos`), QR. Protegido con contraseña. |
 
 ## Requisitos
 
@@ -116,6 +116,7 @@ Escribe `/menu` en el grupo para verlos todos con descripción. Los principales:
 /depositar /retirar /ruleta /blackjack /bj /ahorcado /wordle
 /economia /registro /prostituirse /ranking /tienda /comprar
 /inventario /usar /editarperfil /setbio /setcolor /setfondo
+/sp /wm /buscapack /reaccionsticker /rezise /manga /mangadl
 ```
 
 **Solo prefix `/`:** el bot ignora todo mensaje que empiece con `.` (para no chocar con el otro bot del mismo número). Ningún comando ni alias usa `.`.
@@ -148,7 +149,8 @@ Banco local de **200 personajes** de anime (Naruto, One Piece, Dragon Ball, Demo
 - **`/vender <nombre> <precio>`** → código de oferta de 4 letras. **`/oferta <código>`** detalle con imagen, **`/compraroferta <código>`** compra (mueve carta y créditos, registra en `transactions`), **`/cancelaroferta <código>`** la quita. No confundir con `/comprar` (tienda de objetos).
 - **`/regalar @persona <nombre>`**: transfiere una carta tuya. **`/secuestrar @persona <nombre>`**: 35% de éxito, cooldown 1 h; la favorita está protegida.
 - **`/favorita <nombre>`**: protege una carta (no se roba, vende, regala ni subasta); repetir el comando quita la protección. **`/liberar <nombre>`**: el banco te paga el 50% del valor.
-- **`/mejorar <nombre>`**: sube de nivel (100 créditos × nivel + 5 fragmentos × nivel); el valor sube 15% por nivel y las estrellas suben cada 5 niveles.
+- **`/mejorar <nombre>`**: sube de nivel (100 créditos × nivel + 5 fragmentos × nivel); el valor sube 15% por nivel y las estrellas suben cada 5 niveles. **Tope: Nv 50** — al llegar ahí ya no sube con `/mejorar`.
+- **`/despertar <nombre>`**: sube una estrella a una carta que llegó a su tope de nivel (Nv 50). Cuesta 500 créditos × nº de despertar + 15 fragmentos × nº de despertar (1º: 500 + 15; 2º: 1000 + 30; 3º: 1500 + 45); el valor sube 25% por despertar; máx. 3 despertares por carta, tope 8 estrellas. El nivel no se resetea. Nota: `/despertar` también es una de las 96 interacciones con GIF (`/despertar @persona` despierta a alguien con GIF); con el nombre de una carta despierta la carta, sin mención es el gesto. La aldea tampoco sube cartas más allá de Nv 50.
 - **`/aldea [nombre] [trabajo]`** y **`/cosechar`**: aldea AFK — mandado (8 🪙/h), pesca (12), mina (15), patrulla (10), expedición (20); cada carta gana XP y 1 fragmento cada 2 h, **máx. 8 h por carta al día**; `/cosechar` cobra créditos, XP y fragmentos.
 - **`/subasta <nombre> <precio>`**: subasta de 10 min; las pujas son números sueltos en el chat (mínimo +10 sobre la puja actual); al vencer, el mayor postor paga y se lleva la carta (si ya no tiene la feria, la carta vuelve al vendedor).
 - **`/arena [@persona]`**: ranking de poder del grupo (suma de las 3 mejores cartas) + batallas; retar a alguien es una batalla por texto (poder × azar ±15%, premio 50 créditos, cooldown 10 min). La **arena web** vive en el panel: `http://localhost:3000/arena?group=<id>` — página **pública** (solo ranking y batallas, sin datos personales), el resto del panel sigue con contraseña.
@@ -257,16 +259,48 @@ Tablas nuevas (migración automática): `afk`, `group_members`, `group_filters`,
 - **`/horario` depende del bot encendido:** si el bot está apagado a la hora del cambio, lo aplica cuando vuelva (el scheduler revisa cada minuto).
 - **El antiporno es visión real de Gemini, no un clasificador local.** Sin `GEMINI_API_KEY` no revisa nada y lo dice; con clave, un falso positivo se corrige con `/noporn` (el mensaje queda en la lista de OK).
 
-## Panel web
+## Stickers, descargas y herramientas restantes (Lote 7 del clone FMA)
+
+Todos con prefijo `/`, sin alias `.`, sin límites diarios. 7 comandos nuevos (316 → 323).
+
+**Stickers:** `/sp` (sticker premium: borda blanca de 8 px + sombra suave + metadados EXIF de pack "EL JEFE PREMIUM", a partir de imagen o video corto respondido), `/wm <texto1|texto2>` (tu firma en los stickers — se guarda por usuario en SQLite y `/sticker` y `/stickeranimado` la aplican solos como texto abajo del sticker; `/wm` muestra la actual, `/wm off` la quita), `/buscapack <término>` (busca packs en Sticker.ly y devuelve solo enlaces reales `sticker.ly/s/...` encontrados — nunca inventa un enlace; ver nota honesta), `/reaccionsticker` (responde a un mensaje con un sticker de reacción en español mexicano, elegido por palabras clave del texto o al azar; los stickers se generan localmente con sharp — ver nota honesta).
+
+**Editar:** `/rezise` (el FMA lo escribe así: recorta imagen, sticker o video a 512x512 con corte central, sin distorsionar).
+
+**Descargas y herramientas:** `/manga <nombre>` (busca mangá, manhwa o manhua en MangaDex — API pública sin clave — con título, año, estado, etiquetas y portada), `/mangadl <nombre> <capítulo>` (baja el capítulo en PDF: páginas del servidor at-home de MangaDex, máx. 80 páginas y 40 MB por capítulo).
+
+**TikTok SIN marca de agua — RESUELTO (verificado en vivo 2026-12-23):** `/tt` y `/sapro` con enlace de TikTok ahora bajan por la API pública gratuita **tikwm** (`https://www.tikwm.com/api/?url=`, sin clave): usa `hdplay` (HD sin marca) o `play` (sin marca). El fix anterior ("preferir formatos `download_addr`" en yt-dlp) NO funcionaba: el yt-dlp 2026.12.12 no expone ningún formato `download_addr` y el video salía CON la marca. Verificación ao vivo con 3 vídeos públicos diferentes, baixados pelo pipeline do bot (`downloadMedia`/`downloadVideo`) e com quadros extraídos por ffmpeg e lidos visualmente — nenhum tem logo do TikTok nem @usuário:
+- `https://vm.tiktok.com/ZN8uu79AJ/` (Harry Potter edit, 18,8 s, 1920x1080, 4,8 MB) — quadros em 2 s, 9 s e 17 s limpos (a marca "Smooke Cut" visível é do próprio editor do vídeo, gravada no conteúdo — não é a marca d'água do TikTok).
+- `https://www.tiktok.com/@gingo.ai/video/7617525789210316046` (gato naranja bailando, 15 s, 720x1094, 1,28 MB) — quadros em 5 s e 7 s limpos.
+- `https://www.tiktok.com/@ai_mama_24/video/7472827069391457543` (gatos breakdance, 15,5 s, 576x1048, 2,4 MB) — quadros em 7 s e 13 s limpos.
+Se o tikwm cair, o bot cai de volta para o yt-dlp (que baixa COM marca) em vez de falhar — e o teste ao vivo do tikwm está em `tests/lote7.test.ts` (pula se a rede cair, não quebra o suite).
+
+**Sound sticker verificado ao vivo (2026-12-23):** gerado um sound sticker real de um vídeo com áudio pelo pipeline do bot (`buildSoundSticker`): WebP animado **512x512** (nunca menor), áudio **Ogg Opus mono 48 kHz** presente, EXIF com `sound-sha256` (base64 de 32 bytes, igual ao do áudio). Quadro extraído do WebP: limpo, sem marca d'água nem texto sobreposto (o timestamp `00:00:00.000` visível no quadro de teste é do próprio vídeo-fonte de teste do ffmpeg, não do bot). O envio real ao WhatsApp continua sem poder ser testado daqui (não há como injetar uma mensagem no bot rodando sem criar outra sessão de WhatsApp) — o teste com socket mock em `tests/sound.test.ts` verifica os bytes exatos que saem.
+
+Tablas nuevas (migración automática): `sticker_signatures` (firma por usuario para `/wm`).
+
+**Notas honestas del Lote 7:**
+- **`/buscapack` no usa una API de Sticker.ly porque no hay una pública sin clave que funcione.** Verificado ao vivo 2026-12-23: `api.sticker.ly/v1/stickerpack/search`, `/v1/search`, `/v1/stickerpack/trending` y `/v1/stickerpacks/search` → todos `{"error":{"errorCode":"404"}}`; `sticker.ly/api/*` → 404; `/api/home/proposal` existe pero es POST sin documentar; el sitio `sticker.ly/s/<término>` redirige a la home (SPA sin resultados en el servidor) y el RSS de Bing no devolvió enlaces de packs en las pruebas. Por eso el comando busca en el RSS de Bing (`site:sticker.ly/s`) y solo devuelve enlaces reales encontrados; si no hay ninguno, lo dice y manda buscar en la app Sticker.ly. Nunca se inventa un enlace de pack.
+- **`/reaccionsticker` genera los stickers localmente.** No hay catálogo público gratuito de stickers de reacción con API sin clave que funcione desde aquí, así que el bot genera el sticker con sharp (texto grande estilo meme, frases en español mexicano) a partir de su catálogo fijo — nada se baja de fuera y nada finge ser un sticker de otro pack.
+- **`/manga` y `/mangadl` usan MangaDex, no Jikan.** La Jikan (`api.jikan.moe`) no respondió desde este servidor (timeout, HTTP 000, dos intentos el 2026-12-23); MangaDex respondió bien (HTTP 200). Si Jikan vuelve, puede ser respaldo — hoy no se usa.
+- **`/mangadl` depende de MangaDex y del idioma del capítulo.** Busca el capítulo en español, inglés o portugués (en ese orden). Si el capítulo no existe en esos idiomas o MangaDex bloquea la descarga, el bot avisa con error claro en vez de mandar un PDF vacío o inventado.
+- **`/sp` no aplica la firma de `/wm`.** El premium es un acabado cerrado (borda + sombra + EXIF de pack); la firma solo se aplica en `/sticker` y `/stickeranimado`.
+- **`/shazam` y `/msj` son IMPOSIBLES — no se implementan (ver "Notas honestas" abajo).**
+
+## Panel web completo (Lote 8 del clone FMA)
 
 Con el bot corriendo, entra a `http://localhost:3000` (o el puerto de `PANEL_PORT`).
 
 - Usuario: `admin`
 - Contraseña: la de `PANEL_PASSWORD` en tu `.env`
 
-Muestra: estado de WhatsApp, tiempo activo, grupos, comandos más usados, errores recientes, QR pendiente y botones para activar/desactivar grupos.
+**Página principal (`/`):** estado de WhatsApp (en línea/desconectado), número conectado, tiempo activo, grupos activos (con miembros registrados), mensajes y comandos procesados, llamadas de IA, stickers creados, QR pendiente y botones para activar/desactivar grupos. Enlaces a todas las secciones y a las páginas de juegos.
 
-Páginas públicas (como `/arena` del Lote 2, sin contraseña): `/arena?group=<id>`, `/torre?group=<id>&user=<jid>`, `/arcade?group=<id>&user=<jid>` y `/arcade/<juego>?group=<id>&user=<jid>`, `/ciudad?group=<id>`. APIs públicas del Lote 4: `POST /api/torre/result` (cobra un piso jugado en la web) y `POST /api/arcade/finish` (genera el código de premio de una partida).
+**Comandos por grupo (`/comandos`):** la lista completa de los 323 comandos, con buscador. Elige un grupo y prende o apaga cualquier comando en ese grupo: cuando está apagado, el bot responde en el grupo que un admin lo desactivó. `/activar` y `/desactivar` nunca se pueden apagar (el grupo quedaría trabado). No rompe `/activar`: el grupo tiene que seguir activado para que el bot responda, y el toggle es una capa aparte por comando.
+
+**Estadísticas (`/estadisticas`):** números reales de la base de datos — mensajes procesados, comandos ejecutados, stickers creados y stickers con sonido (totales desde la instalación, persistentes en SQLite y no solo desde el arranque), comandos más usados (del historial real), top 10 de usuarios por XP y acciones recientes de admin.
+
+Páginas públicas (como `/arena` del Lote 2, sin contraseña): `/arena?group=<id>`, `/torre?group=<id>&user=<jid>`, `/arcade?group=<id>&user=<jid>` y `/arcade/<juego>?group=<id>&user=<jid>`, `/ciudad?group=<id>`. APIs públicas del Lote 4: `POST /api/torre/result` (cobra un piso jugado en la web) y `POST /api/arcade/finish` (genera el código de premio de una partida). APIs del panel (con contraseña): `GET /api/status`, `GET /api/commands`, `GET /api/groups/:id/commands`, `POST /api/groups/:id/commands/:cmd/toggle`, `POST /api/groups/:id/toggle`.
 
 ## Notas honestas (limitaciones reales)
 
@@ -280,6 +314,8 @@ Páginas públicas (como `/arena` del Lote 2, sin contraseña): `/arena?group=<i
 - **La Torre y el Arcade son canvas 2D, no 3D.** El FMA los tiene en 3D en el navegador; EL JEFE entrega los mismos pisos, jefes, maná, recompensas y códigos de premio en juegos 2D jugables. No se finge que sean 3D.
 - **Los resultados de los juegos web se reportan desde el navegador.** El servidor valida el piso/modo, el puntaje máximo por juego y calcula la recompensa, pero el resultado (ganar/perder, puntaje) lo reporta el cliente: es el modelo de diversión del panel local, no un antitrampas. Los créditos son ficticios.
 - **Memoria de IA limitada:** últimos 10 mensajes por usuario. `/reset` la borra. No se guardan conversaciones completas indefinidamente.
+- **`/shazam` es imposible sin una API de reconocimiento de audio.** Gemini flash-lite fue probado y FALLÓ en la verificación: no reconoció a Luis Miguel "La Incondicional" (devolvió null) y confundió a Bad Bunny "Dakiti" con "Luna — Feid" (errado y con confianza). ACRCloud y servicios parecidos son de pago; sin uno, cualquier "shazam" del bot sería adivinar. Por eso el comando no existe: mejor no tenerlo que tener uno que miente.
+- **`/msj` (mensaje que solo una persona ve en el grupo) no existe en WhatsApp.** No hay mensaje efímero ni privado dentro de un grupo que un bot pueda mandar: lo que el bot escribe en el grupo lo ven todos. La alternativa real es mandar el mensaje por DM a esa persona (el bot puede escribirle en privado si ella le escribió antes).
 
 ## Estructura del proyecto
 
@@ -288,24 +324,24 @@ src/
   index.ts            Arranque (--dry-run para probar sin WhatsApp)
   config/             Variables de entorno
   bot/                Conexión Baileys, QR, reconexión, estado
-  commands/           Registro + un archivo por grupo (general, ia, stickers, juegos, social, admin, lote4, interacciones, lote6)
+  commands/           Registro + un archivo por grupo (general, ia, stickers, juegos, social, admin, lote4, interacciones, lote6, lote7)
   interactions/       Catálogo de las 96 acciones (Lote 5) + descarga de GIFs (nekos.best / otakugifs)
   events/             Router de mensajes, bienvenida/despedida
   ai/                 Cliente Gemini + prompts de EL JEFE
-  stickers/           Imagen→WebP, animado (ffmpeg), texto, packs, sonido (`sound.ts`: WebP+Opus → audioStickerMessage)
+  stickers/           Imagen→WebP, animado (ffmpeg), texto, packs, sonido (`sound.ts`: WebP+Opus → audioStickerMessage), premium (`premium.ts`), firma (`signature.ts`), reacciones (`reactions.ts`)
   audio/              Compositor audio30 (imagen + audio → MP4)
-  media/              Transcripción, OCR (vía Gemini), memes
+  media/              Transcripción, OCR (vía Gemini), memes, TikTok sin marca (`tikwm.ts`), MangaDex (`mangadex.ts` + `pdf.ts`), busca de packs (`buscapack.ts`), recorte 512 (`resize.ts`)
   admin/              Antispam, antilink, advertencias, mute
   social/             XP/niveles, juegos, torre (`torre.ts`), arcade (`arcade.ts`)
-  database/           SQLite (better-sqlite3) + migraciones (lote4.ts: bote, torre, arcade, ciudad, contratos; lote5.ts: interacciones y vínculo)
+  database/           SQLite (better-sqlite3) + migraciones (lote4.ts: bote, torre, arcade, ciudad, contratos; lote5.ts: interacciones y vínculo; lote6.ts: grupo/moderación/policía; lote7.ts: firmas de stickers; lote8.ts: toggles de comandos por grupo, columna `awakened` de cartas y limpieza de datos de prueba)
   middleware/         Permisos, rate limiting
   utils/              Logger, texto, archivos/ffmpeg
-  panel/              Panel web (Express) + páginas Lote 4 (`lote4.ts`: torre, arcade, ciudad)
+  panel/              Panel web (Express) + páginas Lote 4 (`lote4.ts`: torre, arcade, ciudad) + páginas Lote 8 (`views.ts`: panel, comandos por grupo, estadísticas)
 assets/memes/         3 plantillas de memes (jefe, tacos, fiesta)
 tests/                Tests con node:test (parser, XP, stickers, audio30, arranque)
 ```
 
-Base de datos SQLite (`data/el-jefe.db`): usuarios, grupos, configuración por grupo, advertencias, historial de comandos, packs de stickers, logros, contexto de IA (máx. 20 por usuario), mensajes procesados (anti-duplicados), log de admin, tienda (`shop_items`), inventario, campos de perfil (bio/color/fondo), registro de movimientos (`transactions`), cartas anime (`characters`, `user_cards`, `card_spawns`, `card_market`, `card_wishes`, `card_auctions`, `card_village`, `card_fragments`, `card_trades`, `card_arena_battles`), minijuegos (`game_sessions`, `game_invites`), Lote 4 (`bote`, `boletos`, `torre_progress`, `arcade_codes`, `ciudad_state`, `contracts`, `contract_contribs`), Lote 5 (`interactions_vinculo`, `interactions_log`) y Lote 6 (`afk`, `group_members`, `group_filters`, `reports`, `group_events`, `group_schedule`, `bot_allowlist`, `police_optin`, `patrols`, `police_cases`, `police_blindaje`, `group_activity`, `membership_log`, `group_announcements`, `announcement_reads`, `error_reports`, `pending_confirmations`, `antiporno_ok`).
+Base de datos SQLite (`data/el-jefe.db`): usuarios, grupos, configuración por grupo, advertencias, historial de comandos, packs de stickers, logros, contexto de IA (máx. 20 por usuario), mensajes procesados (anti-duplicados), log de admin, contadores persistentes (`counters`: mensajes procesados, comandos ejecutados, stickers y stickers con sonido), tienda (`shop_items`), inventario, campos de perfil (bio/color/fondo), registro de movimientos (`transactions`), cartas anime (`characters`, `user_cards` — con `awakened` 0-3 para `/despertar` —, `card_spawns`, `card_market`, `card_wishes`, `card_auctions`, `card_village`, `card_fragments`, `card_trades`, `card_arena_battles`), minijuegos (`game_sessions`, `game_invites`), Lote 4 (`bote`, `boletos`, `torre_progress`, `arcade_codes`, `ciudad_state`, `contracts`, `contract_contribs`), Lote 5 (`interactions_vinculo`, `interactions_log`), Lote 6 (`afk`, `group_members`, `group_filters`, `reports`, `group_events`, `group_schedule`, `bot_allowlist`, `police_optin`, `patrols`, `police_cases`, `police_blindaje`, `group_activity`, `membership_log`, `group_announcements`, `announcement_reads`, `error_reports`, `pending_confirmations`, `antiporno_ok`), Lote 7 (`sticker_signatures`) y Lote 8 (`group_command_toggles`: comandos apagados por grupo desde el panel).
 
 ## Pruebas
 
@@ -313,7 +349,7 @@ Base de datos SQLite (`data/el-jefe.db`): usuarios, grupos, configuración por g
 npm test
 ```
 
-148 tests: registro de comandos (todos con handler), matemática de XP, advertencias, configuración por grupo, anti-duplicados, conversión real de stickers con sharp (PNG→WebP 512×512, texto, toimg, meme), composición real de audio30 con ffmpeg (recorte a 30 s), GIF→WebP animado (recorte a 6 s), arranque en `--dry-run` sin WhatsApp, y sound stickers reales (video→WebP animado + Opus 48 kHz mono ≤950 KB, EXIF con `sound-sha256`, video sin audio → error `NO_AUDIO`, campo 134 sobrevive encode/decode, y envío por socket mock con el campo 134 y su audio en el mensaje), más el Lote 1 (tienda, inventario, escudo anti-robo, perfil, transacciones, ranking del grupo y handlers de los 12 comandos nuevos), el Lote 2 (cartas anime/gacha) y el Lote 3 (lógica de ttt/c4/damas/naval/uno/trivia/adivina/mafia, tableros PNG reales con sharp, carta pixelada, sesiones e invitaciones en SQLite, registro de los 21 comandos nuevos, total 151), el Lote 4 (bote con sorteo a los 10 boletos, torre con jefes/maná/mejoras, códigos de premio del arcade con tope anti-trampa y cobro único, contratos cooperativos con reparto y vencimiento, registro de los 13 comandos nuevos, total 164), el Lote 5 (vínculo que sube con cariño y baja con pique con tope 0-100, correspondencia del mismo gesto en menos de 3 min con +3, top de acciones del par, vínculo por par y por grupo, activación por grupo, registro de las 96 acciones + `/interacciones` + `/vinculo`, mapeo de cada acción a una categoría válida de nekos.best u otakugifs, total 262) y el Lote 6 (AFK, filtro, advertencias del grupo, reportes, eventos, horario con cruce de medianoche, antibots, riesgo/patrulla/casos/botín/blindaje con roles inyectados, actividad e inactivos, avisos, confirmaciones en dos pasos con vencimiento, idioma y flags, antiporno sin clave que devuelve 'unknown', registro de los 54 comandos nuevos, total 316).
+171 tests: registro de comandos (todos con handler), matemática de XP, advertencias, configuración por grupo, anti-duplicados, conversión real de stickers con sharp (PNG→WebP 512×512, texto, toimg, meme), composición real de audio30 con ffmpeg (recorte a 30 s), GIF→WebP animado (recorte a 6 s), arranque en `--dry-run` sin WhatsApp, y sound stickers reales (video→WebP animado + Opus 48 kHz mono ≤950 KB, EXIF con `sound-sha256`, video sin audio → error `NO_AUDIO`, campo 134 sobrevive encode/decode, y envío por socket mock con el campo 134 y su audio en el mensaje), más el Lote 1 (tienda, inventario, escudo anti-robo, perfil, transacciones, ranking del grupo y handlers de los 12 comandos nuevos), el Lote 2 (cartas anime/gacha) y el Lote 3 (lógica de ttt/c4/damas/naval/uno/trivia/adivina/mafia, tableros PNG reales con sharp, carta pixelada, sesiones e invitaciones en SQLite, registro de los 21 comandos nuevos, total 151), el Lote 4 (bote con sorteo a los 10 boletos, torre con jefes/maná/mejoras, códigos de premio del arcade con tope anti-trampa y cobro único, contratos cooperativos con reparto y vencimiento, registro de los 13 comandos nuevos, total 164), el Lote 5 (vínculo que sube con cariño y baja con pique con tope 0-100, correspondencia del mismo gesto en menos de 3 min con +3, top de acciones del par, vínculo por par y por grupo, activación por grupo, registro de las 96 acciones + `/interacciones` + `/vinculo`, mapeo de cada acción a una categoría válida de nekos.best u otakugifs, total 262) y el Lote 6 (AFK, filtro, advertencias del grupo, reportes, eventos, horario con cruce de medianoche, antibots, riesgo/patrulla/casos/botín/blindaje con roles inyectados, actividad e inactivos, avisos, confirmaciones en dos pasos con vencimiento, idioma y flags, antiporno sin clave que devuelve 'unknown', registro de los 54 comandos nuevos, total 316) y el Lote 7 (`/rezise` imagen/sticker/video a 512x512, `/wm` guardar/leer/quitar firma en SQLite y firma aplicada en sticker estático, `/sp` premium 512x512 con EXIF de pack "EL JEFE PREMIUM", parser de `/buscapack` que solo acepta enlaces reales `sticker.ly/s/`, parsers de MangaDex, escritor mínimo de PDF con 2 páginas, parser de tikwm, descarga AO VIVO de TikTok sin marca por tikwm, reacciones por palabra clave, sound sticker ao vivo 512x512 + Opus + EXIF `sound-sha256`, registro de los 7 comandos nuevos, total 323) y el Lote 8 (`/despertar` con costo escalonado y tope de 3 despertares/8 estrellas, tope Nv 50 en `/mejorar` y en la aldea, toggles de comandos por grupo con protección de `/activar`, limpieza de los datos de prueba del Lote 4, rutas del panel con y sin auth, y bloqueo de un comando apagado en el router, registro final 323).
 
 ## Solución de problemas
 

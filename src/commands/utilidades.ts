@@ -78,7 +78,7 @@ export const utilidadesCommands: CommandDef[] = [
         await ctx.reply(`🧮 *${expr}* = *${formatResult(result)}*`);
       } catch (err) {
         const e = err as Error;
-        await ctx.reply(`Nel, no pude calcular eso, wey. (${e.message})\nUso: /calcular (2+3)*4`);
+        await ctx.reply(`nel, no pude calcular eso, wey. (${e.message})`);
       }
     },
   },
@@ -91,25 +91,21 @@ export const utilidadesCommands: CommandDef[] = [
       const raw = sanitize(ctx.args.join(' '), 100);
       if (!raw) {
         const lines = DEFAULT_ZONES.map((z) => `• ${zoneLabel(z)}: ${formatInZone(z)}`);
-        await ctx.reply(
-          `🕐 *¿Qué hora es, wey?*\n\n${lines.join('\n')}\n\nPide una zona: /hora mexico, /hora America/Argentina/Buenos_Aires, /hora tokio...`,
-        );
+        await ctx.reply(`🕐\n${lines.join('\n')}\n/hora <zona> · ej: mexico, tokio`);
         return;
       }
       const key = raw.toLowerCase().replace(/[\s_]/g, '');
       const zone = ZONE_ALIASES[key] ?? (raw.includes('/') ? raw : null);
       if (!zone) {
-        await ctx.reply(
-          'Nel, no reconocí esa zona, wey. Prueba: /hora mexico, /hora argentina, /hora españa, /hora tokio o una zona IANA como America/Mexico_City.',
-        );
+        await ctx.reply('nel, no reconocí esa zona, wey. prueba /hora mexico, tokio o America/Mexico_City.');
         return;
       }
       const formatted = formatInZone(zone);
       if (!formatted) {
-        await ctx.reply('Nel, esa zona no existe, wey. Prueba con /hora mexico o /hora America/Mexico_City.');
+        await ctx.reply('nel, esa zona no existe, wey. /hora mexico');
         return;
       }
-      await ctx.reply(`🕐 *Hora en ${zoneLabel(zone)}:*\n\n${formatted}`);
+      await ctx.reply(`🕐 ${zoneLabel(zone)}: ${formatted}`);
     },
   },
   {
@@ -124,7 +120,7 @@ export const utilidadesCommands: CommandDef[] = [
         return;
       }
       await ctx.reply(
-        `✍️ *Formato para tu texto:*\n\n` +
+        `✍️ *Formato:*\n` +
           `Negrita: *${text}*\n` +
           `Cursiva: _${text}_\n` +
           `Tachado: ~${text}~\n` +
@@ -140,7 +136,7 @@ export const utilidadesCommands: CommandDef[] = [
     category: 'utilidades',
     handler: async (ctx) => {
       const value = incrementCounter(ctx.db, 'global');
-      await ctx.reply(`🔢 *Contador global: ${value}*\n\nCada vez que alguien escribe /contador, suma 1, wey.`);
+      await ctx.reply(`🔢 contador global: ${value}`);
     },
   },
 ];

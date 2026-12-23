@@ -16,7 +16,7 @@ import type { AiClient } from '../ai/gemini';
 import { handleIncomingMessage } from '../events/message';
 import { handleGroupParticipants } from '../events/group';
 import { getLogger, recordError } from '../utils/logger';
-import { setConnected, setDisconnectReason, setQrAvailable, getBotState } from './state';
+import { setConnected, setDisconnectReason, setQrAvailable, setBotJid, getBotState } from './state';
 import { pruneProcessedMessages } from '../database';
 
 const log = getLogger();
@@ -148,6 +148,7 @@ export async function startBot(config: BotConfig, db: Database.Database, ai: AiC
           fs.unlinkSync(qrPath);
         } catch { /* no existía */ }
         const me = normalizeJid(sock?.user?.id);
+        setBotJid(me || null);
         log.info(`EL JEFE conectado como ${me}. Grupos: esperando mensajes...`);
       }
 

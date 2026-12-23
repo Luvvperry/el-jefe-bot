@@ -95,6 +95,9 @@ export function checkTriviaAnswer(q: TriviaQuestion, raw: string): 'correct' | '
   if (!t) return 'invalid';
   const n = Number.parseInt(t, 10);
   if (/^\d+$/.test(t) && n >= 1 && n <= 4) return n - 1 === q.answer ? 'correct' : 'wrong';
+  // Dígitos fora de 1–4 não são opção válida nem texto de resposta: inválido
+  // (antes, "5" caía na comparação de texto e acertava quando uma opção era "5").
+  if (/^\d+$/.test(t)) return 'invalid';
   const norm = normalizeAnswer(t);
   if (!norm) return 'invalid';
   const correct = normalizeAnswer(q.options[q.answer]);
@@ -142,9 +145,11 @@ export function tttPlay(board: TttBoard, pos: number, mark: 'X' | 'O'): TttBoard
   return next;
 }
 
+/** Tablero compacto con emoji: ❌/⭕ y el número de la casilla libre. */
 export function tttText(board: TttBoard): string {
-  const cell = (i: number): string => board[i] ?? String(i + 1);
-  return `${cell(0)} │ ${cell(1)} │ ${cell(2)}\n───┼───┼───\n${cell(3)} │ ${cell(4)} │ ${cell(5)}\n───┼───┼───\n${cell(6)} │ ${cell(7)} │ ${cell(8)}`;
+  const nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'];
+  const cell = (i: number): string => (board[i] === 'X' ? '❌' : board[i] === 'O' ? '⭕' : nums[i]);
+  return `${cell(0)} ${cell(1)} ${cell(2)}\n${cell(3)} ${cell(4)} ${cell(5)}\n${cell(6)} ${cell(7)} ${cell(8)}`;
 }
 
 /* ---------------- conecta 4 ---------------- */
@@ -311,7 +316,7 @@ export function damasHasMove(board: DamasBoard, turn: 'b' | 'r'): boolean {
 export function damasText(board: DamasBoard): string {
   const glyph: Record<string, string> = { b: '⚪', B: '👑', r: '⚫', R: '🖤' };
   const lines = board.map((row, r) => `${8 - r} ${row.map((p, c) => (p ? glyph[p] : (r + c) % 2 === 1 ? '·' : ' ')).join(' ')}`);
-  return `${lines.join('\n')}  a b c d e f g h`;
+  return `${lines.join('\n')}\n  a b c d e f g h`;
 }
 
 /* ---------------- batalla naval ---------------- */
@@ -404,6 +409,21 @@ export function unoCardLabel(card: UnoCard): string {
 export function unoCardEmoji(card: UnoCard): string {
   const dot: Record<UnoColor, string> = { rojo: '🔴', verde: '🟢', azul: '🔵', amarillo: '🟡', negro: '⚫' };
   return dot[card.color];
+}
+
+/** Carta en corto para la mano compacta: 🔴5, 🔵+2, 🟢⊘, 🔴↺, 🌈, 🌈+4. */
+export function unoCardShort(card: UnoCard): string {
+  if (card.kind === 'numero') return `${unoCardEmoji(card)}${card.value}`;
+  if (card.kind === 'comodin') return '🌈';
+  if (card.kind === '+4') return '🌈+4';
+  if (card.kind === '+2') return `${unoCardEmoji(card)}+2`;
+  if (card.kind === 'salto') return `${unoCardEmoji(card)}⊘`;
+  return `${unoCardEmoji(card)}↺`;
+}
+
+/** Mano en una sola línea: 1.🔴5  2.🔵+2  3.🟢9 ... */
+export function unoHandCompact(hand: UnoCard[]): string {
+  return hand.map((c, i) => `${i + 1}.${unoCardShort(c)}`).join('  ');
 }
 
 /** ¿Se puede jugar esta carta sobre la del montón? */

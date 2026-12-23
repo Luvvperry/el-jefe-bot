@@ -60,6 +60,8 @@ import {
   SPAWN_DURATION_MS,
   type UserCardRow,
 } from '../database/cards';
+import { awakenCard, awakenCardCost } from '../database/lote8';
+import { CARD_MAX_LEVEL, MAX_AWAKENINGS } from '../data/characters';
 import { randomCharacter, RARITY_META, normalizeName, type Rarity } from '../data/characters';
 import { renderCard, renderUserCard, renderCollectionGrid } from '../cards/render';
 import { sanitize, shortJid, extractJidFromMention } from '../utils/text';
@@ -148,6 +150,68 @@ function parsePrice(raw: string | undefined): number | null {
   if (!raw) return null;
   const n = Number.parseInt(raw.replace(/[^0-9]/g, ''), 10);
   return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * /despertar <nombre>: sube una estrella a una carta que llegó a su tope
+ * de nivel (Nv 50). Cuesta créditos y fragmentos, y el valor de la carta
+ * sube 25% por despertar (máx. 3 despertares, tope 8 estrellas).
+ *
+ * Vive aquí y no como comando propio del registro porque el nombre
+ * /despertar ya es una de las 96 interacciones con GIF del Lote 5: el
+ * handler de esa interacción deriva a esta función cuando se le pasa el
+ * nombre de una carta (sin mención ni respuesta), así las dos conviven.
+ */
+export async function handleDespertar(ctx: CommandContext): Promise<void> {
+  const groupId = ctx.groupId as string;
+  const name = sanitize(ctx.text, 100);
+  if (!name) {
+    await ctx.reply('¿Qué carta despiertas, wey? Uso: /despertar <nombre> (ej: /despertar goku). La carta tiene que estar al tope, Nv 50.');
+    return;
+  }
+  const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+  if (!card) {
+    await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+    return;
+  }
+  if (card.level < CARD_MAX_LEVEL) {
+    await ctx.reply(
+      `Nel, *${card.name}* todavía no está al tope, wey. Está en Nv ${card.level} y el despertar pide Nv ${CARD_MAX_LEVEL}. Súbela con /mejorar primero.`,
+    );
+    return;
+  }
+  if ((card.awakened ?? 0) >= MAX_AWAKENINGS) {
+    await ctx.reply(`*${card.name}* ya despertó ${MAX_AWAKENINGS} veces, wey. Ya está en su máximo de estrellas, no se puede más.`);
+    return;
+  }
+  const cost = awakenCardCost(card);
+  const balance = getCredits(ctx.db, ctx.senderJid);
+  const frags = getFragments(ctx.db, ctx.senderJid);
+  if (balance < cost.credits || frags < cost.fragments) {
+    await ctx.reply(
+      `No te alcanza, wey. Despertar *${card.name}* (${(card.awakened ?? 0) + 1}/${MAX_AWAKENINGS}) cuesta ${cost.credits} 🪙 y ${cost.fragments} fragmentos. Tienes ${balance} 🪙 y ${frags} fragmentos.`,
+    );
+    return;
+  }
+  addCredits(ctx.db, ctx.senderJid, -cost.credits);
+  addFragments(ctx.db, ctx.senderJid, -cost.fragments);
+  const res = awakenCard(ctx.db, card.id);
+  if (!res.ok) {
+    // No debería pasar (ya se validó arriba): devuelve lo cobrado.
+    addCredits(ctx.db, ctx.senderJid, cost.credits);
+    addFragments(ctx.db, ctx.senderJid, cost.fragments);
+    await ctx.reply('Alv, algo se atoró al despertar la carta. No te cobré nada, inténtalo de nuevo.');
+    return;
+  }
+  const awakenedCard = res.card;
+  logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Despertó carta: ${awakenedCard.name} a ${awakenedCard.stars} estrellas`);
+  const newValue = userCardValue(awakenedCard);
+  const img = await renderUserCard(awakenedCard, ctx.senderName);
+  await sendCardImage(
+    ctx,
+    img,
+    `🌟 *¡${awakenedCard.name} DESPERTÓ!* ${'★'.repeat(awakenedCard.stars)} (${awakenedCard.stars}★ · despertar ${awakenedCard.awakened}/${MAX_AWAKENINGS})\n🪙 valor: ${newValue.toLocaleString('es-MX')} 🪙 (+25%) · costó ${cost.credits} 🪙 y ${cost.fragments} fragmentos.`,
+  );
 }
 
 export const cartasCommands: CommandDef[] = [
@@ -377,8 +441,11 @@ export const cartasCommands: CommandDef[] = [
         await ctx.reply('No se pudo poner en venta, wey. ¿Ya está en venta o en subasta?');
         return;
       }
-      await ctx.reply(
-        `🛒 *¡A la venta, wey!*\n\n🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 Precio: ${price.toLocaleString('es-MX')} créditos\n🔑 Código de oferta: \`${code}\`\n\nAlguien la puede comprar con /compraroferta ${code}. Para quitarla: /cancelaroferta ${code}.`,
+      const img = await renderUserCard(card, ctx.senderName);
+      await sendCardImage(
+        ctx,
+        img,
+        `🛒 *¡A la venta, wey!* 🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 ${price.toLocaleString('es-MX')} 🪙 · 🔑 Código de oferta: \`${code}\`\n/compraroferta ${code} · /cancelaroferta ${code}`,
       );
     },
   },
@@ -444,9 +511,12 @@ export const cartasCommands: CommandDef[] = [
       addCredits(ctx.db, offer.seller_jid, offer.price);
       logTransaction(ctx.db, ctx.senderJid, groupId, 'compra', -offer.price, `Compró carta en mercado: ${offer.name}`);
       logTransaction(ctx.db, offer.seller_jid, groupId, 'ganancia', offer.price, `Vendió carta en mercado: ${offer.name}`);
-      await ctx.reply(
-        `🎉 *¡Carta comprada, wey!*\n\n🃏 *${offer.name}* ahora es tuya.\n💰 Pagaste ${offer.price.toLocaleString('es-MX')} créditos a ${displayName(ctx, offer.seller_jid)}.\n\nMírala en tu colección con /coleccion.`,
-      );
+      const boughtCard = getUserCard(ctx.db, offer.card_id);
+      const img = boughtCard ? await renderUserCard(boughtCard, ctx.senderName) : null;
+      const caption =
+        `🎉 *¡Carta comprada, wey!*\n\n🃏 *${offer.name}* ahora es tuya.\n💰 Pagaste ${offer.price.toLocaleString('es-MX')} créditos a ${displayName(ctx, offer.seller_jid)}.\n\nMírala en tu colección con /coleccion.`;
+      if (img) await sendCardImage(ctx, img, caption);
+      else await ctx.reply(caption);
     },
   },
   {
@@ -503,7 +573,10 @@ export const cartasCommands: CommandDef[] = [
       ensureUser(ctx.db, to);
       transferCard(ctx.db, card.id, to);
       logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Regaló ${card.name} a ${to}`);
-      await ctx.reply(
+      const img = await renderUserCard(card, displayName(ctx, to));
+      await sendCardImage(
+        ctx,
+        img,
         `🎁 *¡Regalo entregado, crack!*\n\n${ctx.senderName} le regaló 🃏 *${card.name}* a ${displayName(ctx, to)}.\n¡Qué detalle, wey!`,
       );
     },
@@ -614,7 +687,7 @@ export const cartasCommands: CommandDef[] = [
       }
       const j = VILLAGE_JOBS[job];
       await ctx.reply(
-        `🏡 *¡A trabajar, wey!*\n\n🃏 *${card.name}* se fue a ${j.label.toLowerCase()} ${j.emoji}.\nGana ${j.creditsPerHour} créditos y ${j.xpPerHour} XP de carta por hora, hasta 8 h al día.\nCobra con /cosechar cuando quieras.`,
+        `🏡 🃏 *${card.name}* se fue a ${j.label.toLowerCase()} ${j.emoji}. ${j.creditsPerHour} 🪙 + ${j.xpPerHour} XP/h (máx. 8 h/día). Cobra con /cosechar.`,
       );
     },
   },
@@ -789,12 +862,18 @@ export const cartasCommands: CommandDef[] = [
         await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
         return;
       }
+      if (card.level >= CARD_MAX_LEVEL) {
+        await ctx.reply(
+          `*${card.name}* ya está al tope (Nv ${CARD_MAX_LEVEL}), wey. Ya no sube con /mejorar — para subirle una estrella usa /despertar ${card.name}.`,
+        );
+        return;
+      }
       const cost = upgradeCardCost(card);
       const balance = getCredits(ctx.db, ctx.senderJid);
       const frags = getFragments(ctx.db, ctx.senderJid);
       if (balance < cost.credits || frags < cost.fragments) {
         await ctx.reply(
-          `No te alcanza, wey.\n\nMejorar *${card.name}* a Nv ${card.level + 1} cuesta ${cost.credits} créditos y ${cost.fragments} fragmentos.\nTienes ${balance} créditos y ${frags} fragmentos.\nGana fragmentos trabajando en la aldea con /aldea y /cosechar.`,
+          `No te alcanza, wey. Mejorar *${card.name}* a Nv ${card.level + 1} cuesta ${cost.credits} 🪙 y ${cost.fragments} fragmentos. Tienes ${balance} 🪙 y ${frags} fragmentos.`,
         );
         return;
       }
@@ -803,9 +882,13 @@ export const cartasCommands: CommandDef[] = [
       const upgraded = upgradeCard(ctx.db, card.id);
       logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Mejoró carta: ${card.name} a Nv ${upgraded?.level ?? card.level + 1}`);
       const newValue = upgraded ? userCardValue(upgraded) : 0;
-      await ctx.reply(
-        `🆙 *¡${card.name} subió de nivel!*\n\nAhora es Nv ${upgraded?.level} · ${'★'.repeat(upgraded?.stars ?? card.stars)}\n🪙 Nuevo valor: ${newValue.toLocaleString('es-MX')} créditos\n💰 Te costó ${cost.credits} créditos y ${cost.fragments} fragmentos.`,
-      );
+      const caption = `🆙 *¡${card.name} subió de nivel!* Nv ${upgraded?.level} · ${'★'.repeat(upgraded?.stars ?? card.stars)}\n🪙 valor: ${newValue.toLocaleString('es-MX')} 🪙 · costó ${cost.credits} 🪙 y ${cost.fragments} fragmentos.`;
+      if (upgraded) {
+        const img = await renderUserCard(upgraded, ctx.senderName);
+        await sendCardImage(ctx, img, caption);
+      } else {
+        await ctx.reply(caption);
+      }
     },
   },
   {

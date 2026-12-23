@@ -1,0 +1,1010 @@
+{
+  "meta": {
+    "generated_at": "2026-12-23T23:33:40.431Z",
+    "source": "Fandom wikis (api.php, sin clave). Jikan/AniList bloqueados en esta red.",
+    "total": 200,
+    "with_image": 200
+  },
+  "images": {
+    "Naruto Uzumaki": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/d/d6/Naruto_Part_I.png/revision/latest/scale-to-width-down/480?cb=20251228135525",
+      "title": "Naruto Uzumaki",
+      "source": "fandom:naruto"
+    },
+    "Sasuke Uchiha": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/2/21/Sasuke_Part_1.png/revision/latest/scale-to-width-down/480?cb=20170716092103",
+      "title": "Sasuke Uchiha",
+      "source": "fandom:naruto"
+    },
+    "Sakura Haruno": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/6/64/Sakura_Part_1.png/revision/latest/scale-to-width-down/480?cb=20170726101444",
+      "title": "Sakura Haruno",
+      "source": "fandom:naruto"
+    },
+    "Kakashi Hatake": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/2/27/Kakashi_Hatake.png/revision/latest/scale-to-width-down/480?cb=20251019002845",
+      "title": "Kakashi Hatake",
+      "source": "fandom:naruto"
+    },
+    "Hinata Hyuga": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/9/97/Hinata.png/revision/latest/scale-to-width-down/480?cb=20141010104729",
+      "title": "Hinata Hyūga",
+      "source": "fandom:naruto"
+    },
+    "Itachi Uchiha": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/e/e9/Itachi_Child_OL.png/revision/latest?cb=20210415223303",
+      "title": "Itachi Uchiha",
+      "source": "fandom:naruto"
+    },
+    "Madara Uchiha": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/0/06/Kid_Madara.png/revision/latest/scale-to-width-down/480?cb=20230320174531",
+      "title": "Madara Uchiha",
+      "source": "fandom:naruto"
+    },
+    "Jiraiya": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/1/1f/Jiraiya_Young.png/revision/latest/scale-to-width-down/480?cb=20260220182003",
+      "title": "Jiraiya",
+      "source": "fandom:naruto"
+    },
+    "Minato Namikaze": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/e/eb/Minato_Jonin.png/revision/latest/scale-to-width-down/480?cb=20261015192030",
+      "title": "Minato Namikaze",
+      "source": "fandom:naruto"
+    },
+    "Obito Uchiha": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/4/4a/Obito_Uchiha.png/revision/latest/scale-to-width-down/480?cb=20220223045744",
+      "title": "Obito Uchiha",
+      "source": "fandom:naruto"
+    },
+    "Gaara": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/2/20/Gaara_in_Part_I.png/revision/latest/scale-to-width-down/480?cb=20221010023824",
+      "title": "Gaara",
+      "source": "fandom:naruto"
+    },
+    "Rock Lee": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/9/97/Rock_Lee_Part_I.png/revision/latest/scale-to-width-down/480?cb=20181229065526",
+      "title": "Rock Lee",
+      "source": "fandom:naruto"
+    },
+    "Shikamaru Nara": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/4/44/Shikamaru_Part_I.png/revision/latest/scale-to-width-down/480?cb=20170419112314",
+      "title": "Shikamaru Nara",
+      "source": "fandom:naruto"
+    },
+    "Tsunade": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/3/38/Shikkotsu_Forest_Symbol.svg/revision/latest?cb=20160725161658",
+      "title": "Tsunade",
+      "source": "fandom:naruto"
+    },
+    "Orochimaru": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/1/14/Orochimaru_Infobox.png/revision/latest/scale-to-width-down/480?cb=20150925223113",
+      "title": "Orochimaru",
+      "source": "fandom:naruto"
+    },
+    "Kurama": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/7/7b/Kurama2.png/revision/latest/scale-to-width-down/480?cb=20140818171718",
+      "title": "Kurama",
+      "source": "fandom:naruto"
+    },
+    "Boruto Uzumaki": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/d/de/Boruto_Infobox.png/revision/latest/scale-to-width-down/480?cb=20220130144217",
+      "title": "Boruto Uzumaki",
+      "source": "fandom:naruto"
+    },
+    "Sarada Uchiha": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/9/9a/Sarada_Infobox.png/revision/latest/scale-to-width-down/480?cb=20180531174206",
+      "title": "Sarada Uchiha",
+      "source": "fandom:naruto"
+    },
+    "Choji Akimichi": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/7/7d/Ch%C5%8Dji_Akimichi.png/revision/latest/scale-to-width-down/480?cb=20200426204415",
+      "title": "Chōji Akimichi",
+      "source": "fandom:naruto"
+    },
+    "Ino Yamanaka": {
+      "url": "https://static.wikia.nocookie.net/naruto/images/d/dd/Ino.png/revision/latest/scale-to-width-down/480?cb=20170622102745",
+      "title": "Ino Yamanaka",
+      "source": "fandom:naruto"
+    },
+    "Monkey D. Luffy": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20260611004637",
+      "title": "Monkey D. Luffy",
+      "source": "fandom:onepiece"
+    },
+    "Roronoa Zoro": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/5/52/Roronoa_Zoro_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20241029161719",
+      "title": "Roronoa Zoro",
+      "source": "fandom:onepiece"
+    },
+    "Nami": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/6/68/Nami_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20260315214841",
+      "title": "Nami",
+      "source": "fandom:onepiece"
+    },
+    "Sanji": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/b/b6/Sanji_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20240122012744",
+      "title": "Sanji",
+      "source": "fandom:onepiece"
+    },
+    "Usopp": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/3/35/Usopp_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20221127233827",
+      "title": "Usopp",
+      "source": "fandom:onepiece"
+    },
+    "Tony Tony Chopper": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/a/af/Tony_Tony_Chopper_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20240720150824",
+      "title": "Tony Tony Chopper",
+      "source": "fandom:onepiece"
+    },
+    "Nico Robin": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/b/bc/Nico_Robin_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20260913163501",
+      "title": "Nico Robin",
+      "source": "fandom:onepiece"
+    },
+    "Franky": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/8/8c/Franky_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20241110020715",
+      "title": "Franky",
+      "source": "fandom:onepiece"
+    },
+    "Brook": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/4/41/Brook_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20261011171752",
+      "title": "Brook",
+      "source": "fandom:onepiece"
+    },
+    "Jinbe": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/8/81/Jinbe_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20170521201349",
+      "title": "Jinbe",
+      "source": "fandom:onepiece"
+    },
+    "Portgas D. Ace": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/4/4f/Portgas_D._Ace_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20240629132600",
+      "title": "Portgas D. Ace",
+      "source": "fandom:onepiece"
+    },
+    "Shanks": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/6/66/Shanks_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20240829145447",
+      "title": "Shanks",
+      "source": "fandom:onepiece"
+    },
+    "Dracule Mihawk": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/b/bf/Dracule_Mihawk_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20151222105910",
+      "title": "Dracule Mihawk",
+      "source": "fandom:onepiece"
+    },
+    "Trafalgar Law": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/4/4d/Trafalgar_D._Water_Law_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20230124163510",
+      "title": "Trafalgar D. Water Law",
+      "source": "fandom:onepiece"
+    },
+    "Kaido": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/2/2d/Kaidou_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20231102015517",
+      "title": "Kaidou",
+      "source": "fandom:onepiece"
+    },
+    "Big Mom": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/d/d8/Big_Mom_Pirates%27_Jolly_Roger.png/revision/latest/scale-to-width-down/480?cb=20190705081936",
+      "title": "Big Mom Pirates",
+      "source": "fandom:onepiece"
+    },
+    "Buggy": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/f/f7/Buggy_Anime_Post_Timeskip_Infobox.png/revision/latest/scale-to-width-down/480?cb=20240813025900",
+      "title": "Buggy",
+      "source": "fandom:onepiece"
+    },
+    "Boa Hancock": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/f/f0/Boa_Hancock_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20230126022456",
+      "title": "Boa Hancock",
+      "source": "fandom:onepiece"
+    },
+    "Sabo": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/c/c2/Sabo_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20261208003023",
+      "title": "Sabo",
+      "source": "fandom:onepiece"
+    },
+    "Monkey D. Garp": {
+      "url": "https://static.wikia.nocookie.net/onepiece/images/e/e1/Monkey_D._Garp_Anime_Infobox.png/revision/latest/scale-to-width-down/480?cb=20230207160645",
+      "title": "Monkey D. Garp",
+      "source": "fandom:onepiece"
+    },
+    "Goku": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/b/ba/Goku_anime_profile.png/revision/latest/scale-to-width-down/480?cb=20250723190513",
+      "title": "Goku",
+      "source": "fandom:dragonball"
+    },
+    "Vegeta": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/9/94/Vegeta_anime_profile.png/revision/latest/scale-to-width-down/480?cb=20250723190507",
+      "title": "Vegeta",
+      "source": "fandom:dragonball"
+    },
+    "Gohan": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/3/3b/Gohan_anime_profile_3.png/revision/latest/scale-to-width-down/480?cb=20250617191059",
+      "title": "Gohan",
+      "source": "fandom:dragonball"
+    },
+    "Piccolo": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/b/b7/Super_Hero_-_Piccolo_artwork_3.png/revision/latest/scale-to-width-down/480?cb=20250923210449",
+      "title": "Piccolo",
+      "source": "fandom:dragonball"
+    },
+    "Krillin": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/5/54/Krillin_DB_Episode_134.png/revision/latest/scale-to-width-down/480?cb=20241210001054",
+      "title": "Krillin",
+      "source": "fandom:dragonball"
+    },
+    "Bulma": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/a/a6/Bulma_anime_profile.png/revision/latest/scale-to-width-down/480?cb=20250617190824",
+      "title": "Bulma",
+      "source": "fandom:dragonball"
+    },
+    "Trunks": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/d/d1/Super_Hero_-_Trunks_artwork.jpg/revision/latest/scale-to-width-down/480?cb=20250904060656",
+      "title": "Trunks",
+      "source": "fandom:dragonball"
+    },
+    "Frieza": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/e/ee/DBS_Broly_Frieza_Render.png/revision/latest/scale-to-width-down/480?cb=20221019232854",
+      "title": "Frieza",
+      "source": "fandom:dragonball"
+    },
+    "Cell": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/2/27/Cell_%28DBZ_ep_177%29.png/revision/latest/scale-to-width-down/480?cb=20261030155153",
+      "title": "Cell",
+      "source": "fandom:dragonball"
+    },
+    "Majin Buu": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/4/4a/All_Majin_Buu_forms_%28Daiz4%29.jpg/revision/latest?cb=20130605020823",
+      "title": "Majin Buu",
+      "source": "fandom:dragonball"
+    },
+    "Beerus": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/7/7d/BeerusWikia_%283%29.jpg/revision/latest/scale-to-width-down/480?cb=20240224003806",
+      "title": "Beerus",
+      "source": "fandom:dragonball"
+    },
+    "Whis": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/b/bd/Whis_%28DBS_ep67%29.png/revision/latest/scale-to-width-down/480?cb=20170629161500",
+      "title": "Whis",
+      "source": "fandom:dragonball"
+    },
+    "Broly": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/c/cd/Broly_Infobox_image.png/revision/latest/scale-to-width-down/480?cb=20170525181624",
+      "title": "Broly",
+      "source": "fandom:dragonball"
+    },
+    "Androide 18": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/e/e6/Android_18_anime_profile.png/revision/latest/scale-to-width-down/480?cb=20250617190842",
+      "title": "Android 18",
+      "source": "fandom:dragonball"
+    },
+    "Jiren": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/3/33/Jiren1.png/revision/latest/scale-to-width-down/480?cb=20170723224647",
+      "title": "Jiren",
+      "source": "fandom:dragonball"
+    },
+    "Goku Black": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/1/13/Screenshot_%282%29.png/revision/latest/scale-to-width-down/480?cb=20190211123553",
+      "title": "Goku Black",
+      "source": "fandom:dragonball"
+    },
+    "Maestro Roshi": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/5/5f/Master_roshi_enhanced.jpg/revision/latest?cb=20210310020858",
+      "title": "Master Roshi",
+      "source": "fandom:dragonball"
+    },
+    "Yamcha": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/5/59/Yamcha_DB_Episode_138.png/revision/latest/scale-to-width-down/480?cb=20250201193345",
+      "title": "Yamcha",
+      "source": "fandom:dragonball"
+    },
+    "Tien": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/2/2a/Tien_Shinhan.png/revision/latest/scale-to-width-down/480?cb=20250318211443",
+      "title": "Tien Shinhan",
+      "source": "fandom:dragonball"
+    },
+    "Chiaotzu": {
+      "url": "https://static.wikia.nocookie.net/dragonball/images/b/bb/Chiaotzu_DB_Ep_134_002.png/revision/latest/scale-to-width-down/480?cb=20231013025758",
+      "title": "Chiaotzu",
+      "source": "fandom:dragonball"
+    },
+    "Tanjiro Kamado": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/0/05/Tanjiro_anime_right_face.png/revision/latest/scale-to-width-down/480?cb=20241228000706",
+      "title": "Tanjiro Kamado",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Nezuko Kamado": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/0/0e/Nezuko_anime_right_face.png/revision/latest/scale-to-width-down/480?cb=20241228000758",
+      "title": "Nezuko Kamado",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Zenitsu Agatsuma": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/4/4f/Zenitsu_anime_right_face.png/revision/latest/scale-to-width-down/480?cb=20241228000445",
+      "title": "Zenitsu Agatsuma",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Inosuke Hashibira": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/d/d4/Inosuke_anime.png/revision/latest/scale-to-width-down/480?cb=20181128204238",
+      "title": "Inosuke Hashibira",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Kyojuro Rengoku": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/d/de/Kyojuro_anime_right_face.png/revision/latest/scale-to-width-down/480?cb=20241228001647",
+      "title": "Kyojuro Rengoku",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Giyu Tomioka": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/4/43/Giyu_anime_design.png/revision/latest/scale-to-width-down/480?cb=20190831073602",
+      "title": "Giyu Tomioka",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Shinobu Kocho": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/e/e5/Shinobu_anime.png/revision/latest/scale-to-width-down/480?cb=20241010231126",
+      "title": "Shinobu Kocho",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Muzan Kibutsuji": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/0/0e/Muzan_Kibutsuji_Full_Body_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20210731042132",
+      "title": "Muzan Kibutsuji",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Mitsuri Kanroji": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/7/74/Mitsuri_anime.png/revision/latest/scale-to-width-down/480?cb=20230614072150",
+      "title": "Mitsuri Kanroji",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Muichiro Tokito": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/4/4c/Muichiro_Tokito_Full_Body_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20241010231022",
+      "title": "Muichiro Tokito",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Sanemi Shinazugawa": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/3/3f/Sanemi_Shinazugawa_Full_Body_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20190831171507",
+      "title": "Sanemi Shinazugawa",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Obanai Iguro": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/7/70/Obanai_anime_right_face.png/revision/latest/scale-to-width-down/480?cb=20241228001105",
+      "title": "Obanai Iguro",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Kanao Tsuyuri": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/0/02/Kanao_anime_right_face.png/revision/latest/scale-to-width-down/480?cb=20241227050721",
+      "title": "Kanao Tsuyuri",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Genya Shinazugawa": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/c/cb/Genya_Shinazugawa_Full_Body_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20230618125148",
+      "title": "Genya Shinazugawa",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Akaza": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/0/0a/Akaza_HIROMA.png/revision/latest/scale-to-width-down/480?cb=20261019034825",
+      "title": "Akaza",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Doma": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/2/24/Anime_Doma%27s_cult_wear.png/revision/latest/scale-to-width-down/480?cb=20260812005249",
+      "title": "Doma",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Kokushibo": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/5/5f/Kokushibo_back_facing.png/revision/latest/scale-to-width-down/480?cb=20260812005024",
+      "title": "Kokushibo",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Sakonji Urokodaki": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/e/e1/Sakonji_visual_Hinokami_Chronicles.png/revision/latest/scale-to-width-down/480?cb=20250110025426",
+      "title": "Sakonji Urokodaki",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Tamayo": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/1/19/Tamayo_anime.png/revision/latest/scale-to-width-down/480?cb=20250807055134",
+      "title": "Tamayo",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Yoriichi Tsugikuni": {
+      "url": "https://static.wikia.nocookie.net/kimetsu-no-yaiba/images/0/08/Yoriichi_Tsugikuni_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20230411022113",
+      "title": "Yoriichi Tsugikuni",
+      "source": "fandom:kimetsu-no-yaiba"
+    },
+    "Yuji Itadori": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/3/35/Yuji_Itadori_%28Anime_4%29.png/revision/latest/scale-to-width-down/480?cb=20251230155050",
+      "title": "Yuji Itadori",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Megumi Fushiguro": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/6/6e/Megumi_Fushiguro_%28Anime_4%29.png/revision/latest/scale-to-width-down/480?cb=20251230155327",
+      "title": "Megumi Fushiguro",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Nobara Kugisaki": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/d/dd/Nobara_Kugisaki_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20240621133809",
+      "title": "Nobara Kugisaki",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Satoru Gojo": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/e/ef/Satoru_Gojo_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20250726003655",
+      "title": "Satoru Gojo",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Ryomen Sukuna": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/c/cd/Sukuna%27s_fingers_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20201010033406",
+      "title": "Ryomen Sukuna's Fingers",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Kento Nanami": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/b/b0/Kento_Nanami_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20240618014214",
+      "title": "Kento Nanami",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Maki Zenin": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/2/2c/Maki_Zen%27in_%28Anime_4%29.png/revision/latest/scale-to-width-down/480?cb=20251230144642",
+      "title": "Maki Zenin",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Toge Inumaki": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/c/cb/Toge_Inumaki_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20240622024715",
+      "title": "Toge Inumaki",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Yuta Okkotsu": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/e/e6/Yuta_Okkotsu_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20251230155621",
+      "title": "Yuta Okkotsu",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Suguru Geto": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/c/c2/Suguru_Geto_%28Prequel_Anime%29.png/revision/latest/scale-to-width-down/480?cb=20250726004422",
+      "title": "Suguru Geto",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Toji Fushiguro": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/d/db/Toji_Fushiguro_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20250726005401",
+      "title": "Toji Fushiguro",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Mahito": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/4/4e/Mahito_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20240618013419",
+      "title": "Mahito",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Panda": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/4/4f/Panda_%28Anime_3%29.png/revision/latest/scale-to-width-down/480?cb=20231124130718",
+      "title": "Panda",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Choso": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/c/c6/Choso_%28Anime_3%29.png/revision/latest/scale-to-width-down/480?cb=20251230164541",
+      "title": "Choso",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Mei Mei": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/a/a8/Mei_Mei_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20231124134449",
+      "title": "Mei Mei",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Kenjaku": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/2/2b/Kenjaku_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20250726010244",
+      "title": "Kenjaku",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Shoko Ieiri": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/a/af/Shoko_Ieiri_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20231124131631",
+      "title": "Shoko Ieiri",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Utahime Iori": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/b/b0/Utahime_Iori_%28Anime_2%29.png/revision/latest/scale-to-width-down/480?cb=20231124133701",
+      "title": "Utahime Iori",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Aoi Todo": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/7/79/Aoi_Todo_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20240621022047",
+      "title": "Aoi Todo",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Jogo": {
+      "url": "https://static.wikia.nocookie.net/jujutsu-kaisen/images/2/29/Jogo_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20210109005534",
+      "title": "Jogo",
+      "source": "fandom:jujutsu-kaisen"
+    },
+    "Eren Yeager": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/6/69/Eren_Yeager_character_image.png/revision/latest/scale-to-width-down/480?cb=20200910221354",
+      "title": "Eren Yeager",
+      "source": "fandom:attackontitan"
+    },
+    "Mikasa Ackerman": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/f/f7/Mikasa_Ackerman_character_image.png/revision/latest?cb=20210410131531",
+      "title": "Mikasa Ackerman",
+      "source": "fandom:attackontitan"
+    },
+    "Armin Arlert": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/2/23/Armin_Arlert_character_image.png/revision/latest/scale-to-width-down/480?cb=20190408131322",
+      "title": "Armin Arlert",
+      "source": "fandom:attackontitan"
+    },
+    "Levi Ackerman": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/9/94/Levi_Ackerman_character_image.png/revision/latest?cb=20210410135001",
+      "title": "Levi Ackerman",
+      "source": "fandom:attackontitan"
+    },
+    "Erwin Smith": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/1/18/Erwin_Smith_character_image.png/revision/latest/scale-to-width-down/480?cb=20190514212751",
+      "title": "Erwin Smith",
+      "source": "fandom:attackontitan"
+    },
+    "Historia Reiss": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/9/9f/Historia_Reiss_character_image.png/revision/latest/scale-to-width-down/480?cb=20210411172422",
+      "title": "Historia Reiss",
+      "source": "fandom:attackontitan"
+    },
+    "Sasha Braus": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/0/0a/Sasha_Braus_%28Anime%29_character_image.png/revision/latest/scale-to-width-down/480?cb=20210124211650",
+      "title": "Sasha Braus (Anime)",
+      "source": "fandom:attackontitan"
+    },
+    "Connie Springer": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/3/3b/Connie_Springer_character_image.png/revision/latest?cb=20210410123629",
+      "title": "Connie Springer",
+      "source": "fandom:attackontitan"
+    },
+    "Jean Kirstein": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/f/f0/Jean_Kirstein_character_image.png/revision/latest/scale-to-width-down/480?cb=20190410005146",
+      "title": "Jean Kirstein",
+      "source": "fandom:attackontitan"
+    },
+    "Reiner Braun": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/0/0f/Reiner_Braun_character_image.png/revision/latest/scale-to-width-down/480?cb=20190710044204",
+      "title": "Reiner Braun",
+      "source": "fandom:attackontitan"
+    },
+    "Annie Leonhart": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/2/2e/Annie_Leonhart_character_image.png/revision/latest/scale-to-width-down/480?cb=20210410134101",
+      "title": "Annie Leonhart",
+      "source": "fandom:attackontitan"
+    },
+    "Zeke Yeager": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/c/c8/Zeke_Yeager_character_image.png/revision/latest?cb=20210209034254",
+      "title": "Zeke Yeager",
+      "source": "fandom:attackontitan"
+    },
+    "Hange Zoe": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/e/e4/Hange_Zo%C3%AB_%28Anime%29_character_image.png/revision/latest/scale-to-width-down/480?cb=20210221212604",
+      "title": "Hange Zoë (Anime)",
+      "source": "fandom:attackontitan"
+    },
+    "Ymir": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/c/cb/Ymir_character_image.png/revision/latest/scale-to-width-down/480?cb=20190820142730",
+      "title": "Ymir",
+      "source": "fandom:attackontitan"
+    },
+    "Pieck Finger": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/5/58/Pieck_Finger_character_image.png/revision/latest/scale-to-width-down/480?cb=20210410141509",
+      "title": "Pieck Finger",
+      "source": "fandom:attackontitan"
+    },
+    "Gabi Braun": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/c/c5/Gabi_Braun_character_image.png/revision/latest/scale-to-width-down/480?cb=20190713113228",
+      "title": "Gabi Braun",
+      "source": "fandom:attackontitan"
+    },
+    "Falco Grice": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/9/93/Falco_Grice_character_image.png/revision/latest?cb=20210410113524",
+      "title": "Falco Grice",
+      "source": "fandom:attackontitan"
+    },
+    "Kenny Ackerman": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/b/ba/Kenny_Ackerman_character_image.png/revision/latest/scale-to-width-down/480?cb=20190517224141",
+      "title": "Kenny Ackerman",
+      "source": "fandom:attackontitan"
+    },
+    "Grisha Yeager": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/6/61/Grisha_Yeager_character_image.png/revision/latest?cb=20190909125210",
+      "title": "Grisha Yeager",
+      "source": "fandom:attackontitan"
+    },
+    "Ymir Fritz": {
+      "url": "https://static.wikia.nocookie.net/shingekinokyojin/images/0/0f/Ymir_Fritz_character_image.png/revision/latest?cb=20191228063655",
+      "title": "Ymir Fritz",
+      "source": "fandom:attackontitan"
+    },
+    "Izuku Midoriya": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/2/2b/Izuku_Midoriya_Costume_Databook.png/revision/latest/scale-to-width-down/480?cb=20250409215213",
+      "title": "Izuku Midoriya",
+      "source": "fandom:myheroacademia"
+    },
+    "Katsuki Bakugo": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/b/b3/Katsuki_Bakugo_Winter_Costume_2_%28Anime%29.png/revision/latest/scale-to-width-down/480?cb=20250602032029",
+      "title": "Katsuki Bakugo",
+      "source": "fandom:myheroacademia"
+    },
+    "Shoto Todoroki": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/d/d8/Shoto_Todoroki_Action_5.png/revision/latest/scale-to-width-down/480?cb=20250602031513",
+      "title": "Shoto Todoroki",
+      "source": "fandom:myheroacademia"
+    },
+    "Ochaco Uraraka": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/f/f8/Ochaco_Uraraka_Action_5.png/revision/latest/scale-to-width-down/480?cb=20250602031334",
+      "title": "Ochaco Uraraka",
+      "source": "fandom:myheroacademia"
+    },
+    "All Might": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/3/33/Armored_All_Might.png/revision/latest/scale-to-width-down/480?cb=20250416223317",
+      "title": "Armored All Might",
+      "source": "fandom:myheroacademia"
+    },
+    "Shota Aizawa": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/d/dc/Eraser_Head_Profile_2_%2810th_Anniversary%29.png/revision/latest/scale-to-width-down/480?cb=20260509022122",
+      "title": "Shota Aizawa",
+      "source": "fandom:myheroacademia"
+    },
+    "Eijiro Kirishima": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/3/31/Eijiro_Kirishima_Action_5.png/revision/latest/scale-to-width-down/480?cb=20250602032140",
+      "title": "Eijiro Kirishima",
+      "source": "fandom:myheroacademia"
+    },
+    "Tenya Iida": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/b/b8/Tenya_Ida_Action_5.png/revision/latest/scale-to-width-down/480?cb=20250602032320",
+      "title": "Tenya Ida",
+      "source": "fandom:myheroacademia"
+    },
+    "Momo Yaoyorozu": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/8/8f/Momo_Yaoyorozu_Action_2.png/revision/latest/scale-to-width-down/480?cb=20250602031925",
+      "title": "Momo Yaoyorozu",
+      "source": "fandom:myheroacademia"
+    },
+    "Kyoka Jiro": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/2/2b/Kyoka_Jiro_Action_4.png/revision/latest/scale-to-width-down/480?cb=20240615223202",
+      "title": "Kyoka Jiro",
+      "source": "fandom:myheroacademia"
+    },
+    "Tsuyu Asui": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/a/a9/Tsuyu_Asui_Action_4.png/revision/latest/scale-to-width-down/480?cb=20250602031715",
+      "title": "Tsuyu Asui",
+      "source": "fandom:myheroacademia"
+    },
+    "Fumikage Tokoyami": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/3/39/Fumikage_Tokoyami_Action_4.png/revision/latest/scale-to-width-down/480?cb=20240615222003",
+      "title": "Fumikage Tokoyami",
+      "source": "fandom:myheroacademia"
+    },
+    "Denki Kaminari": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/d/d0/Denki_Kaminari_Action_5.png/revision/latest/scale-to-width-down/480?cb=20240615222129",
+      "title": "Denki Kaminari",
+      "source": "fandom:myheroacademia"
+    },
+    "Tomura Shigaraki": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/2/25/Final_War_Tomura_Shigaraki.png/revision/latest/scale-to-width-down/480?cb=20251225225936",
+      "title": "Tomura Shigaraki",
+      "source": "fandom:myheroacademia"
+    },
+    "Dabi": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/d/d9/Post-War_Dabi_Anime_Action.png/revision/latest/scale-to-width-down/480?cb=20240615215314",
+      "title": "Dabi",
+      "source": "fandom:myheroacademia"
+    },
+    "Hawks": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/0/07/Hawks%27_Agency.png/revision/latest/scale-to-width-down/480?cb=20251021200304",
+      "title": "Hawks Agency",
+      "source": "fandom:myheroacademia"
+    },
+    "Mirio Togata": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/2/2e/Mirio_Togata_Action_2.png/revision/latest/scale-to-width-down/480?cb=20240525123552",
+      "title": "Mirio Togata",
+      "source": "fandom:myheroacademia"
+    },
+    "Endeavor": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/2/2c/Endeavor_Agency.png/revision/latest/scale-to-width-down/480?cb=20251024034255",
+      "title": "Endeavor Agency",
+      "source": "fandom:myheroacademia"
+    },
+    "Mina Ashido": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/d/de/Mina_Ashido_Action_2.png/revision/latest/scale-to-width-down/480?cb=20240615223425",
+      "title": "Mina Ashido",
+      "source": "fandom:myheroacademia"
+    },
+    "Kai Chisaki": {
+      "url": "https://static.wikia.nocookie.net/bokunoheroacademia/images/4/4d/Kai_Chisaki_Anime_Action.png/revision/latest/scale-to-width-down/480?cb=20240616012228",
+      "title": "Kai Chisaki",
+      "source": "fandom:myheroacademia"
+    },
+    "Ichigo Kurosaki": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/4/41/NBFHIchigo_profile.png/revision/latest/scale-to-width-down/480?cb=20260410211133&path-prefix=en",
+      "title": "Ichigo Kurosaki",
+      "source": "fandom:bleach"
+    },
+    "Rukia Kuchiki": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/2/23/NBFHRukia_profile.png/revision/latest/scale-to-width-down/480?cb=20230903201912&path-prefix=en",
+      "title": "Rukia Kuchiki",
+      "source": "fandom:bleach"
+    },
+    "Orihime Inoue": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/9/94/686Post-War_Orihime.png/revision/latest?cb=20190523143321&path-prefix=en",
+      "title": "Orihime Inoue",
+      "source": "fandom:bleach"
+    },
+    "Yasutora Sado": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/3/3a/Ep416ChadProfile.png/revision/latest/scale-to-width-down/480?cb=20261027095411&path-prefix=en",
+      "title": "Yasutora Sado",
+      "source": "fandom:bleach"
+    },
+    "Uryu Ishida": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/7/76/Ep416UryuProfile.png/revision/latest/scale-to-width-down/480?cb=20261027132724&path-prefix=en",
+      "title": "Uryū Ishida",
+      "source": "fandom:bleach"
+    },
+    "Byakuya Kuchiki": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/f/ff/Ep416ByakuyaProfile.png/revision/latest/scale-to-width-down/480?cb=20261027132655&path-prefix=en",
+      "title": "Byakuya Kuchiki",
+      "source": "fandom:bleach"
+    },
+    "Kenpachi Zaraki": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/e/e7/Ep386KenpachiProfile.png/revision/latest/scale-to-width-down/480?cb=20230921204006&path-prefix=en",
+      "title": "Kenpachi Zaraki",
+      "source": "fandom:bleach"
+    },
+    "Toshiro Hitsugaya": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/5/51/Ep416ToshiroProfile.png/revision/latest/scale-to-width-down/480?cb=20261027132722&path-prefix=en",
+      "title": "Tōshirō Hitsugaya",
+      "source": "fandom:bleach"
+    },
+    "Sosuke Aizen": {
+      "url": "https://cdn.myanimelist.net/images/characters/16/73909.jpg",
+      "source": "myanimelist:1086",
+      "title": "Sousuke Aizen"
+    },
+    "Yoruichi Shihoin": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/6/62/Ep246YoruichiShih%C5%8Din.png/revision/latest/scale-to-width-down/480?cb=20231105202606&path-prefix=en",
+      "title": "Yoruichi Shihōin",
+      "source": "fandom:bleach"
+    },
+    "Kisuke Urahara": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/1/16/Ep329UraharaProfileOption4.png/revision/latest/scale-to-width-down/480?cb=20220325000742&path-prefix=en",
+      "title": "Kisuke Urahara",
+      "source": "fandom:bleach"
+    },
+    "Renji Abarai": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/c/c2/Ep416Post-War_Renji.png/revision/latest/scale-to-width-down/480?cb=20261027140452&path-prefix=en",
+      "title": "Renji Abarai",
+      "source": "fandom:bleach"
+    },
+    "Genryusai Yamamoto": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/6/6c/206Yamamoto_profile.png/revision/latest/scale-to-width-down/480?cb=20231105205116&path-prefix=en",
+      "title": "Genryūsai Shigekuni Yamamoto",
+      "source": "fandom:bleach"
+    },
+    "Gin Ichimaru": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/9/9a/Ep127GinProfile.png/revision/latest/scale-to-width-down/480?cb=20231105060935&path-prefix=en",
+      "title": "Gin Ichimaru",
+      "source": "fandom:bleach"
+    },
+    "Ulquiorra Cifer": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/1/11/271Ulquiorra_profile3.png/revision/latest?cb=20220616075213&path-prefix=en",
+      "title": "Ulquiorra Cifer",
+      "source": "fandom:bleach"
+    },
+    "Grimmjow Jaegerjaquez": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/4/4c/Ep398GrimmjowProfile.png/revision/latest/scale-to-width-down/480?cb=20260410211205&path-prefix=en",
+      "title": "Grimmjow Jaegerjaquez",
+      "source": "fandom:bleach"
+    },
+    "Nelliel Tu Odelschwanck": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/a/a3/Ep398NellielProfile.png/revision/latest/scale-to-width-down/480?cb=20260410211102&path-prefix=en",
+      "title": "Nelliel Tu Odelschwanck",
+      "source": "fandom:bleach"
+    },
+    "Kon": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/b/bd/Ep320KonProfile.png/revision/latest/scale-to-width-down/480?cb=20220907000221&path-prefix=en",
+      "title": "Kon",
+      "source": "fandom:bleach"
+    },
+    "Isshin Kurosaki": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/6/67/Ep141IsshinProfile.png/revision/latest/scale-to-width-down/480?cb=20231102010132&path-prefix=en",
+      "title": "Isshin Kurosaki",
+      "source": "fandom:bleach"
+    },
+    "Mayuri Kurotsuchi": {
+      "url": "https://static.wikia.nocookie.net/bleach/images/f/f0/NBFHMayuri_profile.png/revision/latest?cb=20230903202258&path-prefix=en",
+      "title": "Mayuri Kurotsuchi",
+      "source": "fandom:bleach"
+    },
+    "Light Yagami": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/0/05/299276.jpg/revision/latest/scale-to-width-down/480?cb=20160609084120",
+      "title": "Light Yagami",
+      "source": "fandom:deathnote"
+    },
+    "L": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/7/76/299276L.jpg/revision/latest/scale-to-width-down/480?cb=20160609084420",
+      "title": "L",
+      "source": "fandom:deathnote"
+    },
+    "Ryuk": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/a/a8/Ryuk_DN_Coloured.png/revision/latest/scale-to-width-down/480?cb=20170621011059",
+      "title": "Ryuk",
+      "source": "fandom:deathnote"
+    },
+    "Misa Amane": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/6/60/295978.jpg/revision/latest/scale-to-width-down/480?cb=20160609083641",
+      "title": "Misa Amane",
+      "source": "fandom:deathnote"
+    },
+    "Near": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/a/a9/Manga_character_icon_Near.jpg/revision/latest/scale-to-width-down/480?cb=20250701061212",
+      "title": "Near",
+      "source": "fandom:deathnote"
+    },
+    "Mello": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/9/98/Mello.gif/revision/latest/scale-to-width-down/480?cb=20250630131134",
+      "title": "Mello",
+      "source": "fandom:deathnote"
+    },
+    "Rem": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/2/2a/Remart.jpg/revision/latest/scale-to-width-down/480?cb=20160609085142",
+      "title": "Rem",
+      "source": "fandom:deathnote"
+    },
+    "Soichiro Yagami": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/e/eb/Soichiro_Yagami.PNG/revision/latest?cb=20250630094521",
+      "title": "Soichiro Yagami",
+      "source": "fandom:deathnote"
+    },
+    "Touta Matsuda": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/5/5a/Manga_matsuda.jpg/revision/latest/scale-to-width-down/480?cb=20250630055529",
+      "title": "Touta Matsuda",
+      "source": "fandom:deathnote"
+    },
+    "Teru Mikami": {
+      "url": "https://static.wikia.nocookie.net/deathnote/images/6/6e/Mikami_%28blanc_et_noir%29.JPG/revision/latest/scale-to-width-down/480?cb=20160608092329",
+      "title": "Teru Mikami",
+      "source": "fandom:deathnote"
+    },
+    "Saitama": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/f/ff/Saitama_Manga_Profile.png/revision/latest/scale-to-width-down/480?cb=20220825051134",
+      "title": "Saitama",
+      "source": "fandom:onepunchman"
+    },
+    "Genos": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/5/5b/Genos_Profile.png/revision/latest/scale-to-width-down/480?cb=20210325171010",
+      "title": "Genos",
+      "source": "fandom:onepunchman"
+    },
+    "King": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/7/7d/King_Manga.jpg/revision/latest/scale-to-width-down/480?cb=20191019062240",
+      "title": "King",
+      "source": "fandom:onepunchman"
+    },
+    "Garou": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/3/30/Garou_profile2.png/revision/latest/scale-to-width-down/480?cb=20191021084904",
+      "title": "Garou",
+      "source": "fandom:onepunchman"
+    },
+    "Tatsumaki": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/5/5f/Tatsumaki_Manga_Profile.png/revision/latest/scale-to-width-down/480?cb=20210225062527",
+      "title": "Tatsumaki",
+      "source": "fandom:onepunchman"
+    },
+    "Fubuki": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/0/0d/Fubuki_Manga.png/revision/latest/scale-to-width-down/480?cb=20200216005423",
+      "title": "Fubuki",
+      "source": "fandom:onepunchman"
+    },
+    "Boros": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/8/83/Boros_Manga.png/revision/latest/scale-to-width-down/480?cb=20200311024257",
+      "title": "Boros",
+      "source": "fandom:onepunchman"
+    },
+    "Bang": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/f/fb/Bang_Manga_Profile.png/revision/latest/scale-to-width-down/480?cb=20210325032649",
+      "title": "Bang",
+      "source": "fandom:onepunchman"
+    },
+    "Metal Bat": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/9/9c/Metal_Bat%27s_Weapon_anime.png/revision/latest/scale-to-width-down/480?cb=20230319010205",
+      "title": "Metal Bat (Weapon)",
+      "source": "fandom:onepunchman"
+    },
+    "Watchdog Man": {
+      "url": "https://static.wikia.nocookie.net/onepunchman/images/1/18/Watchdog_Man_Color.png/revision/latest/scale-to-width-down/480?cb=20171208210120",
+      "title": "Watchdog Man",
+      "source": "fandom:onepunchman"
+    },
+    "Gon Freecss": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/3/3e/HxH2011_EP147_Gon_Portrait.png/revision/latest/scale-to-width-down/480?cb=20230904181801",
+      "title": "Gon Freecss",
+      "source": "fandom:hunterxhunter"
+    },
+    "Killua Zoldyck": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/b/bd/HxH2011_EP147_Killua_Portrait.png/revision/latest/scale-to-width-down/480?cb=20230904181904",
+      "title": "Killua Zoldyck",
+      "source": "fandom:hunterxhunter"
+    },
+    "Kurapika": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/d/d9/Kurapika_HCE_Portrait.png/revision/latest/scale-to-width-down/480?cb=20170704123336",
+      "title": "Kurapika",
+      "source": "fandom:hunterxhunter"
+    },
+    "Leorio Paradinight": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/7/73/HxH2011_EP145_Leorio_Portrait.png/revision/latest/scale-to-width-down/480?cb=20230902193715",
+      "title": "Leorio Paradinight",
+      "source": "fandom:hunterxhunter"
+    },
+    "Hisoka Morow": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/2/29/Hisoka_Morow_YC_Portrait.png/revision/latest/scale-to-width-down/480?cb=20190123172039",
+      "title": "Hisoka Morow",
+      "source": "fandom:hunterxhunter"
+    },
+    "Chrollo Lucilfer": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/7/78/Chrollo_Lucilfer_GI_Portrait.png/revision/latest/scale-to-width-down/480?cb=20130502190618",
+      "title": "Chrollo Lucilfer",
+      "source": "fandom:hunterxhunter"
+    },
+    "Isaac Netero": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/8/88/Isaac_Netero_HE_Portrait.png/revision/latest/scale-to-width-down/480?cb=20230314041500",
+      "title": "Isaac Netero",
+      "source": "fandom:hunterxhunter"
+    },
+    "Meruem": {
+      "url": "https://static.wikia.nocookie.net/hunterxhunter/images/5/58/Meruem_CA_Portrait.png/revision/latest/scale-to-width-down/480?cb=20190419124312",
+      "title": "Meruem",
+      "source": "fandom:hunterxhunter"
+    },
+    "Edward Elric": {
+      "url": "https://static.wikia.nocookie.net/fma/images/b/b4/EdwardManga.png/revision/latest/scale-to-width-down/480?cb=20250220063707",
+      "title": "Edward Elric",
+      "source": "fandom:fma"
+    },
+    "Alphonse Elric": {
+      "url": "https://static.wikia.nocookie.net/fma/images/c/c3/AlManga.png/revision/latest/scale-to-width-down/480?cb=20250220110739",
+      "title": "Alphonse Elric",
+      "source": "fandom:fma"
+    },
+    "Roy Mustang": {
+      "url": "https://static.wikia.nocookie.net/fma/images/5/5b/MustangManga.png/revision/latest/scale-to-width-down/480?cb=20250220111436",
+      "title": "Roy Mustang",
+      "source": "fandom:fma"
+    },
+    "Winry Rockbell": {
+      "url": "https://static.wikia.nocookie.net/fma/images/0/03/WinryManga.png/revision/latest/scale-to-width-down/480?cb=20250220111001",
+      "title": "Winry Rockbell",
+      "source": "fandom:fma"
+    },
+    "Scar": {
+      "url": "https://static.wikia.nocookie.net/fma/images/a/a6/ScarManga.png/revision/latest/scale-to-width-down/480?cb=20250221132400",
+      "title": "Scar",
+      "source": "fandom:fma"
+    },
+    "Father": {
+      "url": "https://static.wikia.nocookie.net/fma/images/8/82/Fullmetal_Alchemist_-_44_-_Large_29.jpg/revision/latest/scale-to-width-down/480?cb=20110826195601",
+      "title": "Father",
+      "source": "fandom:fma"
+    },
+    "Denji": {
+      "url": "https://static.wikia.nocookie.net/chainsaw-man/images/b/b0/Denji_Reze_Arc_anime_design.png/revision/latest/scale-to-width-down/480?cb=20250324010006",
+      "title": "Denji",
+      "source": "fandom:chainsaw-man"
+    },
+    "Power": {
+      "url": "https://static.wikia.nocookie.net/chainsaw-man/images/a/ac/Power_anime_design_2.png/revision/latest/scale-to-width-down/480?cb=20231006042039",
+      "title": "Power",
+      "source": "fandom:chainsaw-man"
+    },
+    "Makima": {
+      "url": "https://static.wikia.nocookie.net/chainsaw-man/images/5/54/Makima_Reze_Arc_anime_design.png/revision/latest/scale-to-width-down/480?cb=20250323073730",
+      "title": "Makima",
+      "source": "fandom:chainsaw-man"
+    },
+    "Pochita": {
+      "url": "https://static.wikia.nocookie.net/chainsaw-man/images/5/54/Pochita_anime_design.png/revision/latest/scale-to-width-down/480?cb=20220919121110",
+      "title": "Pochita",
+      "source": "fandom:chainsaw-man"
+    },
+    "Frieren": {
+      "url": "https://static.wikia.nocookie.net/frieren/images/3/35/Frieren_anime_profile.png/revision/latest/scale-to-width-down/480?cb=20230521074853",
+      "title": "Frieren",
+      "source": "fandom:frieren"
+    },
+    "Sung Jinwoo": {
+      "url": "https://static.wikia.nocookie.net/solo-leveling/images/8/8b/Jinwoo4.jpg/revision/latest/scale-to-width-down/480?cb=20250411080707",
+      "title": "Sung Jinwoo",
+      "source": "fandom:solo-leveling"
+    }
+  }
+}

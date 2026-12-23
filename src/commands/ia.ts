@@ -27,7 +27,7 @@ export async function askAi(ctx: CommandContext, prompt: string): Promise<boolea
     return false;
   }
   if (!aiLimiter.allow(ctx.senderJid)) {
-    await ctx.reply('Nel, wey, ya me pediste mucho en esta hora. Descansa la IA un rato y vuelve luego.');
+    await ctx.reply('nel, wey, ya pediste mucho esta hora. descansa la IA un rato.');
     return false;
   }
   try {
@@ -71,7 +71,7 @@ export const iaCommands: CommandDef[] = [
     category: 'ia',
     handler: async (ctx) => {
       clearAiContext(ctx.db, ctx.senderJid);
-      await ctx.reply('Listo, wey. Ya me olvidé de todo lo que platicamos. Empezamos de cero. 🧠');
+      await ctx.reply('listo, wey. me olvidé de todo 🧠');
     },
   },
   {
@@ -83,9 +83,7 @@ export const iaCommands: CommandDef[] = [
       const langArg = ctx.args[0]?.toLowerCase();
       const text = sanitize(ctx.args.slice(1).join(' '), 1000);
       if (!langArg || !text) {
-        await ctx.reply(
-          'Te faltó algo, wey. Uso: /traducir en Hola, ¿qué tal?\nIdiomas: en, es, pt, fr, de, it, zh, ja',
-        );
+await ctx.reply('te faltó algo, wey. /traducir en Hola, ¿qué tal? (en, es, pt, fr, de, it, zh, ja)');
         return;
       }
       const target = LANGUAGES[langArg] ?? langArg;
@@ -125,9 +123,7 @@ export const iaCommands: CommandDef[] = [
       try {
         const summary = await ctx.ai.summarize(lines);
         bump('aiCalls');
-        await ctx.reply(
-          `📝 *Resumen del cotorreo:*\n\n${summary}\n\n_(Resumen basado en el contexto que tengo guardado; no veo todo el historial de WhatsApp.)_`,
-        );
+await ctx.reply(`📝 *Resumen:*\n${summary}`);
       } catch {
         await ctx.reply('No pude resumir ahorita, wey. Inténtalo luego.');
       }
@@ -225,7 +221,7 @@ export const iaCommands: CommandDef[] = [
         return;
       }
       if (!aiLimiter.allow(ctx.senderJid)) {
-        await ctx.reply('Nel, wey, ya me pediste mucho en esta hora. Descansa la IA un rato y vuelve luego.');
+        await ctx.reply('nel, wey, ya pediste mucho esta hora. descansa la IA un rato.');
         return;
       }
       try {
@@ -238,7 +234,7 @@ export const iaCommands: CommandDef[] = [
           await ctx.reply(AI_MISSING_KEY_MESSAGE);
           return;
         }
-        await ctx.reply('Nmms, no pude armar ese prompt ahorita. Inténtalo de nuevo en un rato.');
+        await ctx.reply('nmms, no pude armar ese prompt ahorita.');
       }
     },
   },

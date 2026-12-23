@@ -23,6 +23,8 @@ import {
   resolveBlackjack,
   dealerPlay,
   newDeck,
+  cardLabel,
+  formatHand,
   hangmanGuess,
   hangmanWon,
   hangmanLost,
@@ -74,29 +76,41 @@ test('ruleta: colores y pagos', () => {
 });
 
 test('blackjack: valor de manos con ases', () => {
-  assert.equal(blackjackValue([1, 13]), 21);
-  assert.equal(blackjackValue([1, 1, 9]), 21);
-  assert.equal(blackjackValue([1, 9]), 20);
-  assert.equal(blackjackValue([10, 10, 5]), 25);
-  assert.equal(blackjackValue([1, 5, 5]), 21);
+  assert.equal(blackjackValue([0, 12]), 21); // A♠ K♠
+  assert.equal(blackjackValue([0, 13, 8]), 21); // A♠ A♥ 9♠
+  assert.equal(blackjackValue([0, 8]), 20); // A♠ 9♠
+  assert.equal(blackjackValue([9, 22, 4]), 25); // 10♠ 10♥ 5♠
+  assert.equal(blackjackValue([0, 4, 17]), 21); // A♠ 5♠ 5♥
 });
 
 test('blackjack: resolución de partidas', () => {
-  assert.equal(resolveBlackjack([1, 13], [10, 9]), 'blackjack');
-  assert.equal(resolveBlackjack([1, 13], [1, 12]), 'push');
-  assert.equal(resolveBlackjack([10, 9], [10, 10, 5]), 'win');
-  assert.equal(resolveBlackjack([10, 10, 5], [10, 9]), 'lose');
-  assert.equal(resolveBlackjack([10, 9], [10, 9]), 'push');
-  assert.equal(resolveBlackjack([10, 8], [10, 9]), 'lose');
+  assert.equal(resolveBlackjack([0, 12], [9, 8]), 'blackjack');
+  assert.equal(resolveBlackjack([0, 12], [0, 11]), 'push');
+  assert.equal(resolveBlackjack([9, 8], [9, 8, 4]), 'win');
+  assert.equal(resolveBlackjack([9, 8, 4], [9, 8]), 'lose');
+  assert.equal(resolveBlackjack([9, 8], [9, 8]), 'push');
+  assert.equal(resolveBlackjack([9, 7], [9, 8]), 'lose');
 });
 
 test('blackjack: el mazo tiene 52 cartas y el crupier se planta en 17', () => {
   const deck = newDeck();
   assert.equal(deck.length, 52);
-  const { hand } = dealerPlay([10, 6], [10, 10, 5]);
+  assert.equal(new Set(deck).size, 52);
+  const { hand } = dealerPlay([9, 5], [9, 9, 4]);
   assert.equal(blackjackValue(hand), 21);
-  const stand = dealerPlay([10, 7], [10]);
-  assert.deepEqual(stand.hand, [10, 7]);
+  const stand = dealerPlay([9, 6], [9]);
+  assert.deepEqual(stand.hand, [9, 6]);
+});
+
+test('blackjack: cartas con palo en emoji', () => {
+  assert.equal(cardLabel(0), 'A♠');
+  assert.equal(cardLabel(13), 'A♥');
+  assert.equal(cardLabel(26), 'A♦');
+  assert.equal(cardLabel(39), 'A♣');
+  assert.equal(cardLabel(12), 'K♠');
+  assert.equal(cardLabel(51), 'K♣');
+  assert.equal(cardLabel(22), '10♥');
+  assert.equal(formatHand([0, 12]), 'A♠ K♠');
 });
 
 test('blackjack: guardar, leer y borrar partida', () => {

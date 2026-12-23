@@ -42,57 +42,87 @@ export function resolveColor(raw: string): string | null {
   return named ?? null;
 }
 
-const CATEGORY_NAMES: Record<string, string> = {
-  general: '📋 GENERAL',
-  ia: '🤖 INTELIGENCIA ARTIFICIAL',
-  stickers: '🎨 STICKERS',
-  juegos: '🎲 JUEGOS',
-  social: '👥 SOCIAL',
-  admin: '🛡️ ADMINISTRACIÓN',
-  musica: '🎵 MÚSICA',
-  descargas: '⬇️ DESCARGAS',
-  economia: '💰 ECONOMÍA Y CASINO',
-  cartas: '🃏 CARTAS ANIME',
-  interacciones: '💞 INTERACCIONES',
-  utilidades: '🔧 HERRAMIENTAS',
-  grupo: '👥 GRUPO',
-  policia: '🚔 ROBOS Y POLICÍA',
+/** Etiqueta corta por categoría para el menú compacto. */
+const CATEGORY_SHORT: Record<string, string> = {
+  general: '📋 general',
+  ia: '🤖 ia',
+  stickers: '🎨 stickers',
+  juegos: '🎲 juegos',
+  social: '👥 social',
+  admin: '🛡️ admin',
+  musica: '🎵 música',
+  descargas: '⬇️ descargas',
+  economia: '💰 economía',
+  cartas: '🃏 cartas',
+  interacciones: '💞 interacciones',
+  utilidades: '🔧 utilidades',
+  policia: '🚔 policía',
 };
 
-function buildMenu(prefix: string): string {
+/** Orden fijo de las categorías en el menú. */
+const CATEGORY_ORDER = ['economia', 'cartas', 'juegos', 'interacciones', 'general', 'ia', 'stickers', 'social', 'admin', 'musica', 'descargas', 'utilidades', 'policia'];
+
+/** Comandos por página en la vista de categoría. */
+const MENU_PAGE_SIZE = 25;
+
+function normalizeCat(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+/** Menú inicial: solo categorías con conteo — cabe en una pantalla. */
+export function buildMenuCompact(prefix: string): string {
   const cmds = listCommands();
-  const byCat = new Map<string, CommandDef[]>();
-  for (const c of cmds) {
-    const list = byCat.get(c.category) ?? [];
-    list.push(c);
-    byCat.set(c.category, list);
+  const counts = new Map<string, number>();
+  for (const c of cmds) counts.set(c.category, (counts.get(c.category) ?? 0) + 1);
+  const lines: string[] = [`🤖 *EL JEFE* — ${cmds.length} comandos`, `${prefix}menu <categoría> para verla`, ''];
+  for (const cat of CATEGORY_ORDER) {
+    const n = counts.get(cat);
+    if (n) lines.push(`${CATEGORY_SHORT[cat] ?? cat} (${n})`);
   }
-  const lines: string[] = [
-    '╔══ *EL JEFE* ══╗',
-    'El bot que manda en el grupo 🇲🇽',
-    '',
-    `Usa ${prefix}ayuda <comando> para ver cómo se usa cada uno.`,
-    '',
-  ];
-  for (const [cat, list] of byCat) {
-    lines.push(`*${CATEGORY_NAMES[cat] ?? cat.toUpperCase()}*`);
-    for (const c of list) {
-      lines.push(`  ${prefix}${c.name} — ${c.description}`);
-    }
-    lines.push('');
+  // Categorías fuera del orden fijo, por si aparece una nueva.
+  for (const [cat, n] of [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    if (!CATEGORY_ORDER.includes(cat)) lines.push(`${CATEGORY_SHORT[cat] ?? cat} (${n})`);
   }
-  lines.push('Tip: mencióname (@EL JEFE) o respóndeme un mensaje para platicar con la IA.');
+  return lines.join('\n');
+}
+
+/** Vista de una categoría: solo sus comandos, paginada. */
+export function buildMenuCategory(prefix: string, category: string, page: number): string | null {
+  const cmds = listCommands().filter((c) => c.category === category);
+  if (cmds.length === 0) return null;
+  const pages = Math.max(1, Math.ceil(cmds.length / MENU_PAGE_SIZE));
+  const p = Math.min(Math.max(1, page), pages);
+  const slice = cmds.slice((p - 1) * MENU_PAGE_SIZE, p * MENU_PAGE_SIZE);
+  const lines: string[] = [`${CATEGORY_SHORT[category] ?? category} (${cmds.length})`];
+  for (const c of slice) lines.push(`${prefix}${c.name} — ${c.description}`);
+  if (pages > 1) lines.push('', p < pages ? `pág. ${p}/${pages} · ${prefix}menu ${category} ${p + 1}` : `pág. ${p}/${pages}`);
   return lines.join('\n');
 }
 
 export const generalCommands: CommandDef[] = [
   {
     name: 'menu',
-    description: 'Mostrar el menú completo de comandos.',
-    usage: '/menu',
+    description: 'Mostrar el menú: categorías o una categoría.',
+    usage: '/menu [categoría] [página]',
     category: 'general',
     handler: async (ctx) => {
-      await ctx.reply(buildMenu(ctx.config.commandPrefix));
+      const prefix = ctx.config.commandPrefix;
+      const arg = ctx.args[0];
+      if (!arg) {
+        await ctx.reply(buildMenuCompact(prefix));
+        return;
+      }
+      const cat = [...new Set(listCommands().map((c) => c.category))].find((c) => normalizeCat(c) === normalizeCat(arg));
+      if (!cat) {
+        await ctx.reply(`nel, esa categoría no existe, wey. ${prefix}menu para verlas.`);
+        return;
+      }
+      const page = Number.parseInt(ctx.args[1] ?? '1', 10) || 1;
+      await ctx.reply(buildMenuCategory(prefix, cat, page) ?? 'nel, esa categoría no existe, wey.');
     },
   },
   {
@@ -105,13 +135,8 @@ export const generalCommands: CommandDef[] = [
       const target = ctx.args[0]?.toLowerCase();
       if (!target) {
         await ctx.reply(
-          'Órale, wey. Así se usa EL JEFE:\n\n' +
-            '• Escribe /menu para ver todos los comandos.\n' +
-            '• Los comandos empiezan con / (ej: /dado, /sticker).\n' +
-            '• Para stickers, manda una foto y responde a ella con /sticker.\n' +
-            '• Para platicar con la IA, usa /ia <mensaje> o mencióname.\n' +
-            '• Para ver cómo se usa un comando: /ayuda <comando> (ej: /ayuda ship).\n\n' +
-            '¿Algo no jala? Habla con un admin del grupo.',
+          'órale, wey: /menu para ver los comandos, /ayuda <comando> para uno en específico.\n' +
+            'los comandos empiezan con / · para stickers responde a una foto con /sticker · para platicar usa /ia o mencióname.',
         );
         return;
       }
@@ -122,10 +147,10 @@ export const generalCommands: CommandDef[] = [
         return;
       }
       await ctx.reply(
-        `*${ctx.config.commandPrefix}${found.name}*\n${found.description}\n\nUso: ${found.usage}` +
+        `*${ctx.config.commandPrefix}${found.name}* — ${found.description}\nUso: ${found.usage}` +
           (found.aliases?.length ? `\nAlias: ${found.aliases.map((a) => ctx.config.commandPrefix + a).join(', ')}` : '') +
-          (found.adminOnly ? '\n⚠️ Solo administradores.' : '') +
-          (found.groupOnly ? '\n⚠️ Solo en grupos.' : ''),
+          (found.adminOnly ? '\n⚠️ solo admins.' : '') +
+          (found.groupOnly ? '\n⚠️ solo en grupos.' : ''),
       );
     },
   },
@@ -138,7 +163,7 @@ export const generalCommands: CommandDef[] = [
       const start = Date.now();
       const msgTs = Number(ctx.msg.messageTimestamp ?? 0) * 1000;
       const latency = msgTs > 0 ? Math.max(0, start - msgTs) : 0;
-      await ctx.reply(`🏓 ¡Pong, wey!\nLatencia del mensaje: ${latency} ms\nLlevo despierto: ${formatUptime()}`);
+      await ctx.reply(`🏓 pong, wey · ${latency} ms · despierto: ${formatUptime()}`);
     },
   },
   {
@@ -149,14 +174,9 @@ export const generalCommands: CommandDef[] = [
     handler: async (ctx) => {
       const state = getBotState();
       await ctx.reply(
-        `*EL JEFE* 🇲🇽\n\n` +
-          `El bot que manda en el grupo.\n` +
-          `• Versión: 1.0.0\n` +
-          `• Comandos: ${listCommands().length}\n` +
-          `• IA: ${ctx.ai?.available ? 'Gemini activa ✅' : 'sin configurar (falta GEMINI_API_KEY)'}\n` +
-          `• Conexión: ${state.connected ? 'en línea ✅' : 'desconectado ❌'}\n` +
-          `• Tiempo activo: ${formatUptime()}\n\n` +
-          `Hecho con Baileys (WhatsApp Web, no oficial). Úsalo con un número secundario.`,
+        `*EL JEFE* 🇲🇽 · v1.0.0 · ${listCommands().length} comandos\n` +
+          `IA: ${ctx.ai?.available ? 'Gemini ✅' : 'sin configurar'}\n` +
+          `Conexión: ${state.connected ? 'en línea ✅' : 'desconectado ❌'} · activo: ${formatUptime()}`,
       );
     },
   },
@@ -168,15 +188,11 @@ export const generalCommands: CommandDef[] = [
     handler: async (ctx) => {
       const state = getBotState();
       await ctx.reply(
-        `*Estado de EL JEFE*\n\n` +
-          `• WhatsApp: ${state.connected ? 'conectado ✅' : 'desconectado ❌'}\n` +
-          `• Tiempo activo: ${formatUptime()}\n` +
-          `• Mensajes procesados: ${state.messagesProcessed}\n` +
-          `• Comandos ejecutados: ${state.commandsExecuted}\n` +
-          `• Llamadas a IA: ${state.aiCalls}\n` +
-          `• Stickers creados: ${state.stickersCreated}\n` +
-          (state.lastDisconnectReason ? `• Última desconexión: ${state.lastDisconnectReason}\n` : '') +
-          (state.qrAvailable ? `• Hay un QR esperando ser escaneado (revisa la terminal o el panel).\n` : ''),
+        `*Estado de EL JEFE*\n` +
+          `WhatsApp: ${state.connected ? 'conectado ✅' : 'desconectado ❌'} · activo: ${formatUptime()}\n` +
+          `Mensajes: ${state.messagesProcessed} · comandos: ${state.commandsExecuted} · IA: ${state.aiCalls} · stickers: ${state.stickersCreated}` +
+          (state.lastDisconnectReason ? `\nÚltima desconexión: ${state.lastDisconnectReason}` : '') +
+          (state.qrAvailable ? `\nHay un QR esperando (revisa la terminal).` : ''),
       );
     },
   },
@@ -202,15 +218,11 @@ export const generalCommands: CommandDef[] = [
         profile.background ? `• 🖼️ Fondo: ${profile.background}` : null,
       ].filter(Boolean);
       await ctx.reply(
-        `*Perfil de ${targetName}*\n\n` +
-          `• Nivel: ${info.level}\n` +
-          `• XP: ${info.xp} (faltan ${info.xpForNextLevel - info.xp} para el nivel ${info.level + 1})\n` +
-          `• Créditos: ${credits} 🪙\n` +
-          `• Ranking del grupo: ${rank > 0 ? `#${rank}` : 'sin clasificar'}\n` +
-          `• Advertencias: ${warns}\n` +
-          `• Logros: ${achievements.length > 0 ? achievements.join(', ') : 'ninguno todavía, échale ganas'}` +
+        `*Perfil de ${targetName}*\n` +
+          `nivel ${info.level} · XP ${info.xp} (faltan ${info.xpForNextLevel - info.xp} para el ${info.level + 1}) · 🪙 ${credits}\n` +
+          `ranking: ${rank > 0 ? `#${rank}` : 'sin clasificar'} · ⚠️ ${warns} · logros: ${achievements.length > 0 ? achievements.join(', ') : 'ninguno'}` +
           (profileLines.length > 0 ? `\n${profileLines.join('\n')}` : '') +
-          (targetJid === ctx.senderJid ? `\n\nPersonaliza tu tarjeta con /editarperfil.` : ''),
+          (targetJid === ctx.senderJid ? `\n/editarperfil para personalizar tu tarjeta.` : ''),
       );
     },
   },
@@ -226,7 +238,7 @@ export const generalCommands: CommandDef[] = [
         return;
       }
       setProfileField(ctx.db, ctx.senderJid, 'bio', bio);
-      await ctx.reply(`📝 *Bio guardada, wey.*\n\n"${bio}"\n\nMírala con /perfil.`);
+      await ctx.reply(`📝 bio guardada: "${bio}"`);
     },
   },
   {
@@ -237,13 +249,11 @@ export const generalCommands: CommandDef[] = [
     handler: async (ctx) => {
       const hex = resolveColor(ctx.args[0] ?? '');
       if (!hex) {
-        await ctx.reply(
-          'Nel, ese color no lo conozco, wey. Uso: /setcolor rojo o /setcolor #FF5733\n\nColores: rojo, azul, verde, morado, rosa, dorado, amarillo, naranja, negro, blanco, gris, celeste, turquesa, café, lima, coral.',
-        );
+        await ctx.reply('nel, ese color no existe, wey. /setcolor rojo o /setcolor #FF5733');
         return;
       }
       setProfileField(ctx.db, ctx.senderJid, 'color', hex);
-      await ctx.reply(`🎨 *Color guardado, wey.*\n\nTu tarjeta ahora es ${hex}. Mírala con /perfil.`);
+      await ctx.reply(`🎨 color guardado: ${hex}`);
     },
   },
   {
@@ -261,28 +271,26 @@ export const generalCommands: CommandDef[] = [
           const file = path.join(dir, `${shortJid(ctx.senderJid)}.jpg`);
           await sharp(media.buffer, { failOnError: false }).resize(800, 450, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(file);
           setProfileField(ctx.db, ctx.senderJid, 'background', 'imagen');
-          await ctx.reply('🖼️ *Fondo guardado, wey.*\n\nTu tarjeta ahora usa esa imagen de fondo. Mírala con /perfil.');
+          await ctx.reply('🖼️ fondo guardado (esa imagen).');
           return;
         } catch {
-          await ctx.reply('Nel, wey, no pude usar esa imagen de fondo. Manda otra o usa un color: /setfondo atardecer');
+          await ctx.reply('nel, wey, no pude usar esa imagen. prueba otra o /setfondo atardecer');
           return;
         }
       }
       const raw = (ctx.args[0] ?? '').toLowerCase().trim();
       if (!raw) {
-        await ctx.reply(
-          '¿Qué fondo quieres, wey? Uso: /setfondo <color|gradiente> o responde a una imagen con /setfondo\n\nGradientes: atardecer, neón, mar, bosque, fuego, noche, dulce, selva.\nColores: rojo, azul, verde, morado, rosa, dorado... o un código #FF5733.',
-        );
+        await ctx.reply('¿qué fondo, wey? /setfondo <color|gradiente> o responde a una imagen. gradientes: atardecer, neón, mar, bosque, fuego, noche, dulce, selva.');
         return;
       }
       const hex = resolveColor(raw);
       const fondo = GRADIENT_NAMES.has(raw) ? raw : hex;
       if (!fondo) {
-        await ctx.reply('Nel, ese fondo no lo conozco, wey. Prueba un gradiente (atardecer, neón, mar...) o un color (#FF5733).');
+        await ctx.reply('nel, ese fondo no existe, wey. prueba atardecer, neón, mar... o un color #FF5733.');
         return;
       }
       setProfileField(ctx.db, ctx.senderJid, 'background', fondo);
-      await ctx.reply(`🖼️ *Fondo guardado, wey.*\n\nTu tarjeta ahora usa el fondo "${fondo}". Mírala con /perfil.`);
+      await ctx.reply(`🖼️ fondo guardado: "${fondo}".`);
     },
   },
   {
@@ -301,41 +309,34 @@ export const generalCommands: CommandDef[] = [
           return;
         }
         setProfileField(ctx.db, ctx.senderJid, 'bio', bio);
-        await ctx.reply(`📝 *Bio guardada, wey.*\n\n"${bio}"`);
+        await ctx.reply(`📝 bio guardada: "${bio}"`);
         return;
       }
       if (sub === 'color') {
         const hex = resolveColor(ctx.args[1] ?? '');
         if (!hex) {
-          await ctx.reply('Nel, ese color no lo conozco, wey. Uso: /editarperfil color rojo o /editarperfil color #FF5733');
+          await ctx.reply('nel, ese color no existe, wey. /editarperfil color rojo o #FF5733');
           return;
         }
         setProfileField(ctx.db, ctx.senderJid, 'color', hex);
-        await ctx.reply(`🎨 *Color guardado, wey.*\n\nTu tarjeta ahora es ${hex}.`);
+        await ctx.reply(`🎨 color guardado: ${hex}`);
         return;
       }
       if (sub === 'fondo') {
         const raw = (ctx.args[1] ?? '').toLowerCase().trim();
         const fondo = GRADIENT_NAMES.has(raw) ? raw : resolveColor(raw);
         if (!fondo) {
-          await ctx.reply('Nel, ese fondo no lo conozco, wey. Uso: /editarperfil fondo atardecer (o responde a una imagen con /setfondo).');
+          await ctx.reply('nel, ese fondo no existe, wey. /editarperfil fondo atardecer');
           return;
         }
         setProfileField(ctx.db, ctx.senderJid, 'background', fondo);
-        await ctx.reply(`🖼️ *Fondo guardado, wey.*\n\nTu tarjeta ahora usa el fondo "${fondo}".`);
+        await ctx.reply(`🖼️ fondo guardado: "${fondo}"`);
         return;
       }
       await ctx.reply(
-        `✏️ *Editar tu perfil, ${ctx.senderName}*\n\n` +
-          `• 📝 Bio: ${profile.bio ?? 'sin bio todavía'}\n` +
-          `• 🎨 Color: ${profile.color ?? 'sin color todavía'}\n` +
-          `• 🖼️ Fondo: ${profile.background ?? 'sin fondo todavía'}\n\n` +
-          `Para cambiar algo:\n` +
-          `• /editarperfil bio <texto> — tu biografía (máx. 150 caracteres)\n` +
-          `• /editarperfil color <color|#hex> — ej: rojo, azul, #FF5733\n` +
-          `• /editarperfil fondo <gradiente|color> — ej: atardecer, neón, mar\n` +
-          `• /setfondo — responde a una imagen para usarla de fondo\n\n` +
-          `Atajos: /setbio, /setcolor, /setfondo. Míralo con /perfil.`,
+        `✏️ *Tu perfil, ${ctx.senderName}*\n` +
+          `📝 bio: ${profile.bio ?? 'sin bio'} · 🎨 color: ${profile.color ?? 'sin color'} · 🖼️ fondo: ${profile.background ?? 'sin fondo'}\n` +
+          `/editarperfil bio <texto> · /editarperfil color <color|#hex> · /editarperfil fondo <gradiente|color> · /setfondo (responde a una imagen)`,
       );
     },
   },
@@ -351,14 +352,10 @@ export const generalCommands: CommandDef[] = [
       const admins = meta.participants.filter((p) => p.admin === 'admin' || p.admin === 'superadmin');
       const settings = (await import('../database')).getGroupSettings(ctx.db, ctx.groupId);
       await ctx.reply(
-        `*${meta.subject}*\n\n` +
-          `• Integrantes: ${meta.participants.length}\n` +
-          `• Admins: ${admins.length}\n` +
-          `• Creado: ${meta.creation ? new Date(meta.creation * 1000).toLocaleDateString('es-MX') : 'no sé'}\n` +
-          `• Bot activado aquí: ${settings.enabled ? 'sí ✅' : 'no ❌ (un admin debe usar /activar)'}\n` +
-          `• Bienvenida: ${settings.welcome ? 'sí' : 'no'} | Despedida: ${settings.goodbye ? 'sí' : 'no'}\n` +
-          `• Antispam: ${settings.antispam ? 'sí' : 'no'} | Antilink: ${settings.antilink ? 'sí' : 'no'} | Antiraid: ${settings.antiraid ? 'sí' : 'no'}\n` +
-          `• IA conversacional: ${settings.aiChat ? 'sí' : 'no'}`,
+        `*${meta.subject}*\n` +
+          `integrantes: ${meta.participants.length} · admins: ${admins.length} · creado: ${meta.creation ? new Date(meta.creation * 1000).toLocaleDateString('es-MX') : 'no sé'}\n` +
+          `bot: ${settings.enabled ? 'activado ✅' : 'apagado ❌ (/activar)'} · bienvenida: ${settings.welcome ? 'sí' : 'no'} · despedida: ${settings.goodbye ? 'sí' : 'no'}\n` +
+          `antispam: ${settings.antispam ? 'sí' : 'no'} · antilink: ${settings.antilink ? 'sí' : 'no'} · antiraid: ${settings.antiraid ? 'sí' : 'no'} · IA: ${settings.aiChat ? 'sí' : 'no'}`,
       );
     },
   },
@@ -378,7 +375,7 @@ export const generalCommands: CommandDef[] = [
       }
       const mentions = admins.map((a) => a.id);
       const lines = admins.map((a) => `• @${a.id.split('@')[0]}${a.admin === 'superadmin' ? ' (creador)' : ''}`);
-      await ctx.sock.sendMessage(ctx.chatId, { text: `*Admins de este grupo:*\n\n${lines.join('\n')}`, mentions });
+      await ctx.sock.sendMessage(ctx.chatId, { text: `*Admins:*\n${lines.join('\n')}`, mentions });
     },
   },
   {
@@ -391,10 +388,10 @@ export const generalCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const settings = (await import('../database')).getGroupSettings(ctx.db, ctx.groupId);
       if (!settings.rules) {
-        await ctx.reply('Este grupo todavía no tiene reglas. Un admin puede ponerlas con /setrules <reglas>.');
+        await ctx.reply('sin reglas todavía, wey. un admin las pone con /setrules <reglas>.');
         return;
       }
-      await ctx.reply(`*Reglas del grupo:*\n\n${settings.rules}`);
+      await ctx.reply(`*Reglas:*\n${settings.rules}`);
     },
   },
 ];

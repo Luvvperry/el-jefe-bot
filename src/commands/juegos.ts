@@ -19,7 +19,7 @@ import {
   type HangmanState,
   WORDLE_MAX_TRIES,
   wordleWordForDay,
-  wordleEvaluate,
+  wordleGrid,
 } from '../social/games';
 import { getCredits, addCredits, saveHangman, getHangman, clearHangman, saveWordle, getWordle } from '../database';
 import { pick, stablePercent, mentionOf, sanitize } from '../utils/text';
@@ -336,12 +336,11 @@ export const juegosCommands: CommandDef[] = [
       if (!guess) {
         if (guesses.length === 0) {
           await ctx.reply(
-            `🔤 *Wordle del día*\n\nAdivina la palabra de 5 letras. Tienes ${WORDLE_MAX_TRIES} intentos.\n\nUso: /wordle tacos\n\n🟩 letra correcta en su lugar\n🟨 la letra está pero en otro lugar\n⬜ la letra no está`,
+            `🔤 *Wordle del día* — 5 letras, 6 intentos. /wordle <palabra>\n🟩 en su lugar · 🟨 está en otra · ⬜ no está`,
           );
           return;
         }
-        const lines = guesses.map((g) => `${wordleEvaluate(g, answer)}  ${g.toUpperCase()}`);
-        await ctx.reply(`🔤 *Wordle del día* — llevas ${guesses.length}/${WORDLE_MAX_TRIES} intentos:\n\n${lines.join('\n')}`);
+        await ctx.reply(`🔤 *Wordle* — ${guesses.length}/${WORDLE_MAX_TRIES}\n${wordleGrid(guesses, answer)}`);
         return;
       }
       if (!/^[a-z]{5}$/.test(guess)) {
@@ -358,18 +357,17 @@ export const juegosCommands: CommandDef[] = [
       }
       guesses.push(guess);
       saveWordle(ctx.db, ctx.senderJid, JSON.stringify(guesses), today);
-      const marks = wordleEvaluate(guess, answer);
-      const lines = guesses.map((g) => `${wordleEvaluate(g, answer)}  ${g.toUpperCase()}`);
+      const grid = wordleGrid(guesses, answer);
       if (guess === answer) {
         const balance = addCredits(ctx.db, ctx.senderJid, 40);
-        await ctx.reply(`🎉 *¡WORDLE, WEY!*\n\n${lines.join('\n')}\n\n¡La adivinaste en ${guesses.length} intento(s)! Ganaste *40 créditos*.\n\n💰 Saldo actual: ${balance} créditos.`);
+        await ctx.reply(`🎉 *¡WORDLE!* En ${guesses.length} intento(s) — +40 créditos 💰 Saldo: ${balance}\n${grid}`);
         return;
       }
       if (guesses.length >= WORDLE_MAX_TRIES) {
-        await ctx.reply(`🔤 *Wordle del día*\n\n${lines.join('\n')}\n\nSe acabaron tus ${WORDLE_MAX_TRIES} intentos, wey. La palabra era *${answer.toUpperCase()}*. Vuelve mañana.`);
+        await ctx.reply(`${grid}\n🔤 Se acabaron los intentos. La palabra era *${answer.toUpperCase()}*.`);
         return;
       }
-      await ctx.reply(`🔤 *Wordle del día* — intento ${guesses.length}/${WORDLE_MAX_TRIES}:\n\n${lines.join('\n')}\n\nSigue, wey.`);
+      await ctx.reply(`🔤 *Wordle* — intento ${guesses.length}/${WORDLE_MAX_TRIES}\n${grid}`);
     },
   },
 ];
@@ -398,7 +396,7 @@ export async function handleHangmanGuess(ctx: Parameters<import('../types').Comm
   if (!letter) {
     saveHangman(ctx.db, ctx.groupId, JSON.stringify(state));
     await ctx.reply(
-      `🪢 *${isNew ? '¡Ahorcado!' : 'Ahorcado en curso'}*\n\n${hangmanStage(state.wrong)}\n\nPalabra: *${hangmanDisplay(state)}*\nErrores: ${state.wrong}/${HANGMAN_MAX_WRONG}\nLetras dichas: ${state.guessed.join(', ') || 'ninguna'}\n\nAdivina con /ahorcado <letra> o escribe la letra en el chat.`,
+      `🪢 *${isNew ? '¡Ahorcado!' : 'Ahorcado en curso'}*\n${hangmanStage(state.wrong)}\nPalabra: *${hangmanDisplay(state)}*\n❌ ${state.wrong}/${HANGMAN_MAX_WRONG} · letras: ${state.guessed.join(', ') || 'ninguna'}\nAdivina con /ahorcado <letra>`,
     );
     return true;
   }
@@ -412,21 +410,21 @@ export async function handleHangmanGuess(ctx: Parameters<import('../types').Comm
     clearHangman(ctx.db, ctx.groupId);
     const balance = addCredits(ctx.db, ctx.senderJid, 30);
     await ctx.reply(
-      `🎉 *¡La adivinaron, wey!*\n\nPalabra: *${state.word.toUpperCase()}*\n\n@${ctx.senderJid.split('@')[0]} completó la palabra y ganó *30 créditos*.\n\n💰 Su saldo: ${balance} créditos.\n\nEscribe /ahorcado para otra partida.`,
+      `🎉 *¡La adivinaron!* Palabra: *${state.word.toUpperCase()}* — @${ctx.senderJid.split('@')[0]} ganó *30 créditos* 💰 Saldo: ${balance}\nEscribe /ahorcado para otra.`,
     );
     return true;
   }
   if (hangmanLost(state)) {
     clearHangman(ctx.db, ctx.groupId);
     await ctx.reply(
-      `💀 *¡Ahorcado!*\n\n${hangmanStage(state.wrong)}\n\nLa palabra era *${state.word.toUpperCase()}*. Ni modo, wey.\n\nEscribe /ahorcado para otra partida.`,
+      `💀 *¡Ahorcado!* La palabra era *${state.word.toUpperCase()}*.\n${hangmanStage(state.wrong)}\nEscribe /ahorcado para otra.`,
     );
     return true;
   }
   saveHangman(ctx.db, ctx.groupId, JSON.stringify(state));
-  const note = res === 'hit' ? `¡Bien, wey! La *${letter}* sí está.` : `Nel, la *${letter}* no está.`;
+  const note = res === 'hit' ? `¡La *${letter}* sí está!` : `Nel, la *${letter}* no está.`;
   await ctx.reply(
-    `🪢 ${note}\n\n${hangmanStage(state.wrong)}\n\nPalabra: *${hangmanDisplay(state)}*\nErrores: ${state.wrong}/${HANGMAN_MAX_WRONG}\nLetras dichas: ${state.guessed.join(', ')}`,
+    `🪢 ${note}\n${hangmanStage(state.wrong)}\nPalabra: *${hangmanDisplay(state)}* · ❌ ${state.wrong}/${HANGMAN_MAX_WRONG} · ${state.guessed.join(', ')}`,
   );
   return true;
 }

@@ -44,7 +44,7 @@ async function toggleFeature(ctx: Parameters<CommandDef['handler']>[0], featureK
   if (value === null) {
     const settings = getGroupSettings(ctx.db, ctx.groupId);
     const current = (settings as unknown as Record<string, unknown>)[featureKey];
-    await ctx.reply(`Uso: /${label.toLowerCase()} on|off\nEstado actual de ${label}: ${current ? 'activado ✅' : 'desactivado ❌'}`);
+    await ctx.reply(`uso: /${label.toLowerCase()} on|off · ahora: ${current ? 'activado ✅' : 'desactivado ❌'}`);
     return;
   }
   setGroupSetting(ctx.db, ctx.groupId, featureKey, value);
@@ -69,7 +69,7 @@ export const adminCommands: CommandDef[] = [
         if (value === null) {
           const on = getGroupFlag(ctx.db, ctx.groupId, 'antiporno');
           await ctx.reply(
-            `🔞 Antiporno: ${on ? 'activado ✅' : 'desactivado ❌'}\nUso: /activar antiporno on|off\nCuando está activado, reviso las imágenes del grupo con la visión de Gemini y borro las explícitas. Sin GEMINI_API_KEY no reviso nada (y lo digo, no invento). Falsos positivos se corrigen con /noporn.`,
+            `🔞 antiporno: ${on ? 'activado ✅' : 'desactivado ❌'} · /activar antiporno on|off\nreviso imágenes con Gemini y borro las explícitas. sin clave de IA no reviso nada. falsos positivos: /noporn.`,
           );
           return;
         }
@@ -77,8 +77,8 @@ export const adminCommands: CommandDef[] = [
         logAdminAction(ctx.db, ctx.groupId, 'activar:antiporno', null, ctx.senderJid, value ? 'on' : 'off');
         await ctx.reply(
           value
-            ? '🔞 Antiporno activado. Reviso las imágenes con Gemini y borro las explícitas. Si no hay clave de IA configurada, no reviso nada y lo aviso.'
-            : '🔞 Antiporno desactivado. Ya no reviso las imágenes del grupo.',
+            ? '🔞 antiporno activado. reviso imágenes con Gemini; sin clave de IA no reviso nada.'
+            : '🔞 antiporno desactivado.',
         );
         return;
       }
@@ -88,7 +88,7 @@ export const adminCommands: CommandDef[] = [
         if (value === null) {
           const on = isInteractionsEnabled(ctx.db, ctx.groupId);
           await ctx.reply(
-            `💞 Interacciones: ${on ? 'activadas ✅' : 'desactivadas ❌'}\nUso: /activar interacciones on|off\nCuando están activadas, el grupo puede usar /beso, /abrazo, /bonk y las otras 93 acciones (ver /interacciones).`,
+            `💞 interacciones: ${on ? 'activadas ✅' : 'desactivadas ❌'} · /activar interacciones on|off\n/beso, /abrazo, /bonk y 93 más (ver /interacciones).`,
           );
           return;
         }
@@ -96,14 +96,14 @@ export const adminCommands: CommandDef[] = [
         logAdminAction(ctx.db, ctx.groupId, 'activar:interacciones', null, ctx.senderJid, value ? 'on' : 'off');
         await ctx.reply(
           value
-            ? '💞 ¡Interacciones activadas! Ya pueden tirarse besos, abrazos y bonks: /interacciones para ver las 96 acciones.'
-            : '💞 Interacciones desactivadas. Los comandos de cariño y pique quedan en pausa.',
+            ? '💞 interacciones activadas. /interacciones para ver las 96.'
+            : '💞 interacciones desactivadas.',
         );
         return;
       }
       setGroupEnabled(ctx.db, ctx.groupId, true);
       logAdminAction(ctx.db, ctx.groupId, 'activar', null, ctx.senderJid);
-      await ctx.reply('¡Órale! EL JEFE ya está activado en este grupo 🇲🇽 Escribe /menu para ver todo lo que puedo hacer.');
+      await ctx.reply('¡órale! EL JEFE activado en este grupo 🇲🇽 /menu para ver qué hago.');
     },
   },
   {
@@ -118,7 +118,7 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       setGroupEnabled(ctx.db, ctx.groupId, false);
       logAdminAction(ctx.db, ctx.groupId, 'desactivar', null, ctx.senderJid);
-      await ctx.reply('Nel, pues... EL JEFE se apaga en este grupo. Un admin puede volver a activarme con /activar.');
+      await ctx.reply('EL JEFE se apaga aquí. un admin me prende con /activar.');
     },
   },
   {
@@ -138,7 +138,7 @@ export const adminCommands: CommandDef[] = [
         return;
       }
       if (!raw) {
-        await ctx.reply('Uso: /bienvenida ¡Órale {nombre}! Bienvenido a {grupo}\nPuedes usar {nombre} y {grupo} en el texto. O /bienvenida off para quitarla.');
+        await ctx.reply('uso: /bienvenida ¡Órale {nombre}! Bienvenido a {grupo} · {nombre} y {grupo} funcionan. /bienvenida off la quita.');
         return;
       }
       setGroupSetting(ctx.db, ctx.groupId, 'welcome', true);
@@ -163,7 +163,7 @@ export const adminCommands: CommandDef[] = [
         return;
       }
       if (!raw) {
-        await ctx.reply('Uso: /despedida Se nos fue {nombre}... Puedes usar {nombre} y {grupo}. O /despedida off para quitarla.');
+        await ctx.reply('uso: /despedida Se nos fue {nombre}... · /despedida off la quita.');
         return;
       }
       setGroupSetting(ctx.db, ctx.groupId, 'goodbye', true);
@@ -212,7 +212,7 @@ export const adminCommands: CommandDef[] = [
       if (sub === 'lista') {
         const list = listAutorespuestas(ctx.db, ctx.groupId);
         if (list.length === 0) {
-          await ctx.reply('No hay autorespuestas en este grupo. Agrégalas con /autoresp add <palabra> <respuesta>.');
+          await ctx.reply('sin autorespuestas, wey. /autoresp add <palabra> <respuesta>.');
           return;
         }
         const lines = list.map((a) => `• "${a.keyword}" → ${a.response}`);
@@ -247,13 +247,13 @@ export const adminCommands: CommandDef[] = [
         }
         const result = addAutorespuesta(ctx.db, ctx.groupId, keyword, response, ctx.senderJid);
         if (result === 'limit') {
-          await ctx.reply(`Nel, ya llegaste al límite de ${MAX_AUTORESPUESTAS} autorespuestas en este grupo. Borra una con /autoresp del <palabra>.`);
+          await ctx.reply(`nel, ya llegaste al límite de ${MAX_AUTORESPUESTAS} autorespuestas. /autoresp del <palabra>.`);
           return;
         }
         await ctx.reply(
           result === 'updated'
             ? `✅ Autorespuesta "${keyword.toLowerCase()}" actualizada.`
-            : `✅ Autorespuesta guardada: cuando alguien escriba "${keyword.toLowerCase()}", respondo "${response}".`,
+            : `✅ autorespuesta guardada: "${keyword.toLowerCase()}" → "${response}".`,
         );
         return;
       }
@@ -281,7 +281,7 @@ export const adminCommands: CommandDef[] = [
       const minutes = Math.min(Math.max(Number.parseInt(ctx.args[0] ?? '', 10) || 10, 1), 1440);
       const until = muteUser(ctx.db, ctx.groupId, target, minutes);
       logAdminAction(ctx.db, ctx.groupId, 'mute', target, ctx.senderJid, `${minutes} min`);
-      await ctx.reply(`🔇 @${target.split('@')[0]} quedó silenciado por ${minutes} minutos (hasta las ${until.toLocaleTimeString('es-MX')}). Sus mensajes se borrarán mientras dure.`);
+      await ctx.reply(`🔇 @${target.split('@')[0]} silenciado ${minutes} min (hasta las ${until.toLocaleTimeString('es-MX')}).`);
     },
   },
   {

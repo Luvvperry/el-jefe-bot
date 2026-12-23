@@ -97,9 +97,9 @@ const LOTE6_COMMANDS = [
 
 /* ---------------- registro de comandos ---------------- */
 
-test('lote6: los 54 comandos nuevos están registrados, sin alias con punto (262 → 316)', () => {
+test('lote6: los 54 comandos nuevos están registrados, sin alias con punto (262 → 316, total actualizado por el Lote 7: 323)', () => {
   registerAllCommands();
-  assert.equal(commandCount(), 316, `Se esperaban 316 comandos, hay ${commandCount()}`);
+  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
   assert.equal(LOTE6_COMMANDS.length, 54, `La lista debe tener 54 comandos, tiene ${LOTE6_COMMANDS.length}`);
   for (const name of LOTE6_COMMANDS) {
     const cmd = getCommand(name);

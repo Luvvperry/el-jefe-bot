@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { CHARACTERS, RARITY_META, cardValue, cardStars, normalizeName, type CharacterDef, type Rarity } from '../data/characters';
+import { CHARACTERS, RARITY_META, cardValue, cardStars, normalizeName, CARD_MAX_LEVEL, type CharacterDef, type Rarity } from '../data/characters';
 
 /* Tablas nuevas (Lote 2). Se añaden al SCHEMA de src/database/index.ts. */
 export const CARDS_SCHEMA = `
@@ -169,6 +169,8 @@ export interface UserCardRow {
   level: number;
   xp: number;
   stars: number;
+  /** Despertares hechos con /despertar (0-3). Cada uno +1 estrella y +25% de valor. */
+  awakened: number;
   favorite: number;
   on_sale: number;
   acquired_at: string;
@@ -179,7 +181,7 @@ export interface UserCardRow {
   base_value: number;
 }
 
-const CARD_SELECT = `SELECT uc.id, uc.user_jid, uc.group_id, uc.character_id, uc.level, uc.xp, uc.stars, uc.favorite, uc.on_sale, uc.acquired_at,
+const CARD_SELECT = `SELECT uc.id, uc.user_jid, uc.group_id, uc.character_id, uc.level, uc.xp, uc.stars, uc.awakened, uc.favorite, uc.on_sale, uc.acquired_at,
   ch.name, ch.series, ch.rarity, ch.base_value
   FROM user_cards uc JOIN characters ch ON ch.id = uc.character_id`;
 
@@ -233,9 +235,9 @@ export function listGroupCards(db: Database.Database, groupId: string, page = 1,
   ).all(groupId, perPage, offset) as UserCardRow[];
 }
 
-/** Valor actual de una carta (según su nivel). */
-export function userCardValue(card: { base_value: number; level: number }): number {
-  return cardValue(card.base_value, card.level);
+/** Valor actual de una carta (según su nivel y sus despertares: +25% por despertar). */
+export function userCardValue(card: { base_value: number; level: number; awakened?: number }): number {
+  return Math.round(cardValue(card.base_value, card.level) * (1 + 0.25 * (card.awakened ?? 0)));
 }
 
 /** Poder total de un usuario en un grupo: suma del valor de sus 3 mejores cartas. */
@@ -294,24 +296,27 @@ export function upgradeCardCost(card: UserCardRow): { credits: number; fragments
 export function upgradeCard(db: Database.Database, cardId: number): UserCardRow | null {
   const card = getUserCard(db, cardId);
   if (!card) return null;
+  if (card.level >= CARD_MAX_LEVEL) return null; // al tope: solo /despertar le sube estrellas
   const newLevel = card.level + 1;
   const newStars = cardStars(card.rarity, newLevel);
   db.prepare('UPDATE user_cards SET level = ?, stars = ? WHERE id = ?').run(newLevel, newStars, cardId);
   return getUserCard(db, cardId);
 }
 
-/** Suma XP de carta; sube de nivel cada 100*level XP. Devuelve niveles subidos. */
+/** Suma XP de carta; sube de nivel cada 100*level XP, hasta el tope (Nv 50). Devuelve niveles subidos. */
 export function addCardXp(db: Database.Database, cardId: number, xp: number): { level: number; leveledUp: number } {
   const card = getUserCard(db, cardId);
   if (!card) return { level: 0, leveledUp: 0 };
+  if (card.level >= CARD_MAX_LEVEL) return { level: card.level, leveledUp: 0 }; // al tope no gana más nivel
   let level = card.level;
   let totalXp = card.xp + xp;
   let leveledUp = 0;
-  while (totalXp >= 100 * level) {
+  while (totalXp >= 100 * level && level < CARD_MAX_LEVEL) {
     totalXp -= 100 * level;
     level += 1;
     leveledUp += 1;
   }
+  if (level >= CARD_MAX_LEVEL) totalXp = 0;
   const stars = cardStars(card.rarity, level);
   db.prepare('UPDATE user_cards SET xp = ?, level = ?, stars = ? WHERE id = ?').run(totalXp, level, stars, cardId);
   return { level, leveledUp };

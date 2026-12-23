@@ -16,6 +16,7 @@ import { minijuegosCommands } from './minijuegos';
 import { lote4Commands } from './lote4';
 import { interaccionesCommands } from './interacciones';
 import { lote6Commands } from './lote6';
+import { lote7Commands } from './lote7';
 
 export function registerAllCommands(): void {
   registerCommands(generalCommands);
@@ -35,6 +36,7 @@ export function registerAllCommands(): void {
   registerCommands(lote4Commands);
   registerCommands(interaccionesCommands);
   registerCommands(lote6Commands);
+  registerCommands(lote7Commands);
 }
 
 export { listCommands, getCommand, parseCommand, commandCount } from './registry';

@@ -34,23 +34,22 @@ import {
   normalizeAnswer,
   tttWinner,
   tttPlay,
-  tttText,
   newC4Board,
   c4Drop,
   c4Winner,
-  c4Text,
   newDamasBoard,
   parseDamasCoord,
   damasCoordName,
   damasMove,
   damasCount,
   damasHasMove,
-  damasText,
   newNavalBoard,
   parseNavalCoord,
   newUnoDeck,
   unoCardLabel,
   unoCardEmoji,
+  unoCardShort,
+  unoHandCompact,
   unoPlayable,
   unoFindCard,
   drawCard,
@@ -261,7 +260,7 @@ interface MafiaState extends BaseState {
 
 function triviaText(q: TriviaQuestion): string {
   const opts = q.options.map((o, i) => `${i + 1}. ${o}`).join('\n');
-  return `❓ *Trivia — ${q.category}*\n\n${q.q}\n\n${opts}\n\nResponde con /respuesta <número> o escribe la respuesta en el chat. ¡El primero gana *25 créditos*!`;
+  return `❓ *Trivia — ${q.category}*\n\n${q.q}\n\n${opts}\n\nResponde /respuesta <n> · 🥇 25 créditos`;
 }
 
 async function postTriviaQuestion(ctx: CommandContext, state: TriviaState): Promise<void> {
@@ -291,7 +290,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (anagrama && norm === normalizeAnswer(anagrama.word)) {
     clearGameSession(db, groupId, 'anagrama');
     const balance = award(db, ctx.senderJid, groupId, 20, 10, 'Anagrama');
-    await ctx.reply(`🎉 *¡${ctx.senderName} lo ordenó primero!*\n\nLa palabra era *${anagrama.word.toUpperCase()}*. Ganaste *20 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /anagrama para otra.`);
+    await ctx.reply(`🎉 *¡${ctx.senderName} lo ordenó primero!* La palabra era *${anagrama.word.toUpperCase()}*. +20 créditos 💰 Saldo: ${balance}\nEscribe /anagrama para otra.`);
     return true;
   }
 
@@ -300,7 +299,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (completa && norm === normalizeAnswer(completa.word)) {
     clearGameSession(db, groupId, 'completa');
     const balance = award(db, ctx.senderJid, groupId, 20, 10, 'Completa la palabra');
-    await ctx.reply(`🎉 *¡${ctx.senderName} la completó primero!*\n\nLa palabra era *${completa.word.toUpperCase()}*. Ganaste *20 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /completa para otra.`);
+    await ctx.reply(`🎉 *¡${ctx.senderName} la completó primero!* La palabra era *${completa.word.toUpperCase()}*. +20 créditos 💰 Saldo: ${balance}\nEscribe /completa para otra.`);
     return true;
   }
 
@@ -312,7 +311,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
     if (norm === full || norm === first) {
       clearGameSession(db, groupId, 'adivinapj');
       const balance = award(db, ctx.senderJid, groupId, 30, 10, 'Adivina el personaje');
-      await ctx.reply(`🎉 *¡${ctx.senderName} lo adivinó!*\n\nEra *${pj.characterName}*. Ganaste *30 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /adivinapj para otro.`);
+      await ctx.reply(`🎉 *¡${ctx.senderName} lo adivinó!* Era *${pj.characterName}*. +30 créditos 💰 Saldo: ${balance}\nEscribe /adivinapj para otro.`);
       return true;
     }
   }
@@ -332,7 +331,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (trivia && checkTriviaAnswer(trivia.question, text) === 'correct') {
     clearGameSession(db, groupId, 'trivia');
     const balance = award(db, ctx.senderJid, groupId, 25, 10, 'Trivia');
-    await ctx.reply(`🎉 *¡${ctx.senderName} la supo primero!*\n\nRespuesta: *${trivia.question.options[trivia.question.answer]}*. Ganaste *25 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /trivia para otra pregunta.`);
+    await ctx.reply(`🎉 *¡${ctx.senderName} la supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nEscribe /trivia para otra.`);
     return true;
   }
 
@@ -351,7 +350,7 @@ async function finishTriviaGrupoRound(ctx: CommandContext, state: TriviaGrupoSta
     const balance = award(db, winner, groupId, 50, 20, 'Trivia en grupo');
     const board = entries.map(([jid, p], i) => `${i + 1}. ${short(jid)} — ${p} pts`).join('\n');
     await ctx.reply(
-      `🏆 *¡Se acabó la trivia del grupo!*\n\nÚltima respuesta: *${correct}* (la supo ${short(ctx.senderJid)})\n\n*Marcador final:*\n${board}\n\n${short(winner)} se lleva *50 créditos* con ${points} puntos. 💰 Saldo: ${balance} créditos.\n\nEscribe /triviagrupo para otra ronda.`,
+      `🏆 *¡Se acabó la trivia!*\nÚltima: *${correct}* (la supo ${short(ctx.senderJid)})\n${board}\n${short(winner)} ganó *50 créditos* con ${points} puntos 💰 Saldo: ${balance}`,
     );
     return true;
   }
@@ -366,7 +365,7 @@ async function finishTriviaGrupoRound(ctx: CommandContext, state: TriviaGrupoSta
     .map(([jid, p]) => `${short(jid)}: ${p}`)
     .join(' · ');
   await ctx.reply(
-    `✅ *¡Correcto, ${short(ctx.senderJid)}!* Era *${correct}*.\n\nMarcador: ${board}\n\n*Ronda ${state.round}/${state.totalRounds}:*\n${triviaText(question)}`,
+    `✅ *¡Correcto, ${short(ctx.senderJid)}!* Era *${correct}*.\nMarcador: ${board}\n\n*Ronda ${state.round}/${state.totalRounds}:*\n${triviaText(question)}`,
   );
   return true;
 }
@@ -384,7 +383,7 @@ async function finishMatesRound(ctx: CommandContext, state: MatesState): Promise
     const balance = award(db, winner, groupId, 50, 20, 'Carrera de mates');
     const board = entries.map(([jid, p], i) => `${i + 1}. ${short(jid)} — ${p} pts`).join('\n');
     await ctx.reply(
-      `🏆 *¡Se acabó la carrera de mates!*\n\n*Marcador final:*\n${board}\n\n${short(winner)} fue el más rápido con ${points} puntos. Se lleva *50 créditos*. 💰 Saldo: ${balance} créditos.\n\nEscribe /mates para otra carrera.`,
+      `🏆 *¡Se acabó la carrera de mates!*\n${board}\n${short(winner)} fue el más rápido con ${points} puntos — +50 créditos 💰 Saldo: ${balance}`,
     );
     return true;
   }
@@ -398,7 +397,7 @@ async function finishMatesRound(ctx: CommandContext, state: MatesState): Promise
     .map(([jid, p]) => `${short(jid)}: ${p}`)
     .join(' · ');
   await ctx.reply(
-    `⚡ *¡${short(ctx.senderJid)} fue el más rápido!* ${oldText} = *${oldAnswer}*. Punto para ti.\n\nMarcador: ${board}\n\n*Ronda ${state.round}/${state.totalRounds}:* ¿cuánto es *${q.text}*? ¡Responde con el número en el chat!`,
+    `⚡ *¡${short(ctx.senderJid)} fue el más rápido!* ${oldText} = *${oldAnswer}*.\nMarcador: ${board}\n*Ronda ${state.round}/${state.totalRounds}:* ¿cuánto es *${q.text}*?`,
   );
   return true;
 }
@@ -429,22 +428,24 @@ function unoAdvance(state: UnoState, steps = 1): void {
 }
 
 function unoHandText(hand: UnoCard[]): string {
-  return hand.map((c, i) => `${i + 1}. ${unoCardEmoji(c)} ${unoCardLabel(c)}`).join('\n');
+  return unoHandCompact(hand);
 }
 
 async function unoNotifyTurn(ctx: CommandContext, state: UnoState): Promise<void> {
   const next = state.players[state.turnIdx];
   const hand = state.hands[next] ?? [];
-  const playable = hand.filter((c) => unoPlayable(c, unoTop(state), state.activeColor));
-  await dm(ctx, next, `🃏 *Te toca en el UNO, wey.*\n\nCarta en la mesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color activo: ${state.activeColor})\n\nTu mano:\n${unoHandText(hand)}\n\n${playable.length > 0 ? `Puedes jugar: ${playable.map(unoCardLabel).join(', ')}` : 'No tienes jugada: usa /uno robar en el grupo.'}\n\nJuega con /uno jugar <carta> en el grupo.`);
+  const playableIdx = hand
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => unoPlayable(c, unoTop(state), state.activeColor));
+  await dm(ctx, next, `🃏 *Te toca en el UNO.*\nMesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color: ${state.activeColor})\nTu mano: ${unoHandText(hand)}\n${playableIdx.length > 0 ? `Puedes jugar: ${playableIdx.map(({ i, c }) => `${i + 1}.${unoCardShort(c)}`).join(' ')}` : 'Sin jugada: usa /uno robar en el grupo.'}\nJuega con /uno jugar <carta> en el grupo.`);
 }
 
 async function unoAnnounce(ctx: CommandContext, state: UnoState, extra: string): Promise<void> {
   const top = unoTop(state);
-  const counts = state.players.map((p) => `${short(p)}: ${state.hands[p]?.length ?? 0} cartas`).join(' · ');
+  const counts = state.players.map((p) => `${short(p)}: ${state.hands[p]?.length ?? 0}`).join(' · ');
   const turn = state.players[state.turnIdx];
   await ctx.reply(
-    `${extra}\n\n🃏 Carta en la mesa: ${unoCardEmoji(top)} *${unoCardLabel(top)}* (color: ${state.activeColor})\n${counts}\n\nLe toca a ${short(turn)}. Juega con /uno jugar <carta> o roba con /uno robar.`,
+    `${extra}\n🃏 Mesa: ${unoCardEmoji(top)} ${unoCardLabel(top)} · ${counts}\nLe toca a ${short(turn)} — /uno jugar <carta> o /uno robar`,
   );
 }
 
@@ -516,7 +517,7 @@ export const minijuegosCommands: CommandDef[] = [
       }
       clearGameSession(ctx.db, ctx.groupId, 'trivia');
       const balance = award(ctx.db, ctx.senderJid, ctx.groupId, 25, 10, 'Trivia');
-      await ctx.reply(`🎉 *¡${ctx.senderName} la supo primero!*\n\nRespuesta: *${trivia.question.options[trivia.question.answer]}*. Ganaste *25 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /trivia para otra pregunta.`);
+      await ctx.reply(`🎉 *¡${ctx.senderName} la supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nEscribe /trivia para otra.`);
     },
   },
   {
@@ -556,12 +557,12 @@ export const minijuegosCommands: CommandDef[] = [
           };
           save(db, groupId, 'uno', st);
           await ctx.reply(
-            `🃏 *¡Mesa de UNO abierta!*\n\n${short(ctx.senderJid)} abrió la mesa. ¿Quién se apunta? (2 a 8 jugadores)\n\n• Únete con /uno unirse\n• El creador empieza con /uno empezar\n\nReglas rápidas: se juega por turnos, carta del mismo color, mismo número o misma acción. Comodín cambia el color. +2 y +4 hacen robar y perder el turno. El primero en quedarse sin cartas gana *100 créditos*.`,
+            `🃏 *¡Mesa de UNO abierta!* ${short(ctx.senderJid)} abrió la mesa (2-8 jugadores).\nÚnete con /uno unirse · el creador empieza con /uno empezar.\nMismo color, número o acción; +2/+4 roban. El primero sin cartas gana 100 créditos.`,
           );
           return;
         }
         if (state.status === 'lobby') {
-          await ctx.reply(`🃏 *Mesa de UNO (esperando jugadores)*\n\nJugadores (${state.players.length}/8): ${state.players.map(short).join(', ')}\n\n• Únete con /uno unirse\n• El creador (${short(state.creator)}) empieza con /uno empezar`);
+          await ctx.reply(`🃏 *Mesa de UNO (${state.players.length}/8)*\nJugadores: ${state.players.map(short).join(', ')}\nÚnete con /uno unirse · el creador (${short(state.creator)}) empieza con /uno empezar`);
           return;
         }
         await unoAnnounce(ctx, state, '🃏 *UNO en curso*');
@@ -631,7 +632,7 @@ export const minijuegosCommands: CommandDef[] = [
         state.pendingDraw = 0;
         state.pendingFor = null;
         save(db, groupId, 'uno', state);
-        await unoAnnounce(ctx, state, `🃏 *¡Arranca el UNO!* Repartí 7 cartas a cada quien. Les mandé su mano por DM.`);
+        await unoAnnounce(ctx, state, `🃏 *¡Arranca el UNO!* 7 cartas para cada quien (mano por DM).`);
         await unoNotifyTurn(ctx, state);
         return;
       }
@@ -647,7 +648,7 @@ export const minijuegosCommands: CommandDef[] = [
           await ctx.reply('Tú no estás en esta partida de UNO, wey.');
           return;
         }
-        const ok = await dm(ctx, ctx.senderJid, `🃏 *Tu mano en el UNO:*\n\n${unoHandText(hand)}\n\nCarta en la mesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color: ${state.activeColor})`);
+        const ok = await dm(ctx, ctx.senderJid, `🃏 *Tu mano:*\n${unoHandText(hand)}\nMesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color: ${state.activeColor})`);
         await ctx.reply(ok ? 'Te mandé tu mano por DM, wey. 📩' : 'Nel, no pude mandarte DM. Mándame un mensaje primero y luego /uno mano.');
         return;
       }
@@ -706,7 +707,7 @@ export const minijuegosCommands: CommandDef[] = [
         if (hand.length === 0) {
           clearGameSession(db, groupId, 'uno');
           const balance = award(db, ctx.senderJid, groupId, 100, 30, 'Ganó el UNO');
-          await ctx.reply(`🏆 *¡UNO! ¡${short(ctx.senderJid)} se quedó sin cartas y ganó la partida!*\n\nJugó ${unoCardEmoji(played)} ${unoCardLabel(played)} y se llevó *100 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\n¿Otra? Abre mesa con /uno.`);
+          await ctx.reply(`🏆 *¡UNO!* ${short(ctx.senderJid)} se quedó sin cartas con ${unoCardEmoji(played)} ${unoCardLabel(played)} — +100 créditos 💰 Saldo: ${balance}\n¿Otra? Abre mesa con /uno.`);
           return;
         }
         // Efectos.
@@ -764,7 +765,7 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         createGameInvite(db, groupId, 'ttt', ctx.senderJid, rival);
-        await ctx.reply(`⭕ *¡Reto de 3 en raya!*\n\n${short(ctx.senderJid)} retó a ${short(rival)} a un 3 en raya.\n\n${short(rival)}, acepta con /aceptar (tienes 5 minutos). El ganador se lleva *30 créditos*.`);
+        await ctx.reply(`⭕ ${short(ctx.senderJid)} retó a ${short(rival)} al 3 en raya. ${short(rival)}, acepta con /aceptar · 🥇 30 créditos`);
         return;
       }
       const state = load<TttState>(db, groupId, 'ttt');
@@ -794,24 +795,25 @@ export const minijuegosCommands: CommandDef[] = [
       state.board = next;
       const winner = tttWinner(state.board);
       const img = await renderTtt(state.board);
+      const markEmoji = state.turn === 'X' ? '❌' : '⭕';
       if (winner === 'draw') {
         clearGameSession(db, groupId, 'ttt');
         award(db, state.players[0], groupId, 5, 5, 'Empate en 3 en raya');
         award(db, state.players[1], groupId, 5, 5, 'Empate en 3 en raya');
-        await sendImage(ctx, img, `⭕ *¡Empate!*\n\n${tttText(state.board)}\n\nNadie ganó, wey. 5 créditos para cada uno por participar.`);
+        await sendImage(ctx, img, `⭕ *¡Empate!* 5 créditos para cada uno.`);
         return;
       }
       if (winner) {
         clearGameSession(db, groupId, 'ttt');
         const winnerJid = state.players[winner === 'X' ? 0 : 1];
         const balance = award(db, winnerJid, groupId, 30, 15, 'Ganó el 3 en raya');
-        await sendImage(ctx, img, `🏆 *¡${short(winnerJid)} ganó el 3 en raya!*\n\n${tttText(state.board)}\n\nSe llevó *30 créditos*. 💰 Saldo: ${balance} créditos.`);
+        await sendImage(ctx, img, `🏆 *¡${short(winnerJid)} ganó el 3 en raya!* +30 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turn = state.turn === 'X' ? 'O' : 'X';
       save(db, groupId, 'ttt', state);
       const nextJid = state.players[state.turn === 'X' ? 0 : 1];
-      await sendImage(ctx, img, `⭕ *3 en raya*\n\n${tttText(state.board)}\n\nLe toca a ${short(nextJid)} (${state.turn}). Juega con /ttt <número del 1 al 9>.`);
+      await sendImage(ctx, img, `⭕ ${short(ctx.senderJid)} puso ${markEmoji} en la casilla ${pos}\nLe toca a ${short(nextJid)} (${state.turn === 'X' ? '❌' : '⭕'}). /ttt <1-9>`);
     },
   },
   {
@@ -841,7 +843,7 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         createGameInvite(db, groupId, 'c4', ctx.senderJid, rival);
-        await ctx.reply(`🔴 *¡Reto de Conecta 4!*\n\n${short(ctx.senderJid)} retó a ${short(rival)}.\n\n${short(rival)}, acepta con /aceptar (tienes 5 minutos). El ganador se lleva *40 créditos*.`);
+        await ctx.reply(`🔴 ${short(ctx.senderJid)} retó a ${short(rival)} al Conecta 4. ${short(rival)}, acepta con /aceptar · 🥇 40 créditos`);
         return;
       }
       const state = load<C4State>(db, groupId, 'c4');
@@ -870,24 +872,25 @@ export const minijuegosCommands: CommandDef[] = [
       }
       const winner = c4Winner(state.board);
       const img = await renderC4(state.board);
+      const markEmoji = state.turn === 'R' ? '🔴' : '🟡';
       if (winner === 'draw') {
         clearGameSession(db, groupId, 'c4');
         award(db, state.players[0], groupId, 5, 5, 'Empate en Conecta 4');
         award(db, state.players[1], groupId, 5, 5, 'Empate en Conecta 4');
-        await sendImage(ctx, img, `🟡 *¡Empate en Conecta 4!*\n\nTablero lleno, nadie conectó 4. 5 créditos para cada uno.`);
+        await sendImage(ctx, img, `🟡 *¡Empate en Conecta 4!* Tablero lleno. 5 créditos para cada uno.`);
         return;
       }
       if (winner) {
         clearGameSession(db, groupId, 'c4');
         const winnerJid = state.players[winner === 'R' ? 0 : 1];
         const balance = award(db, winnerJid, groupId, 40, 15, 'Ganó el Conecta 4');
-        await sendImage(ctx, img, `🏆 *¡${short(winnerJid)} conectó 4 y ganó!*\n\nSe llevó *40 créditos*. 💰 Saldo: ${balance} créditos.`);
+        await sendImage(ctx, img, `🏆 *¡${short(winnerJid)} conectó 4 y ganó!* +40 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turn = state.turn === 'R' ? 'Y' : 'R';
       save(db, groupId, 'c4', state);
       const nextJid = state.players[state.turn === 'R' ? 0 : 1];
-      await sendImage(ctx, img, `🔴🟡 *Conecta 4*\n\n${c4Text(state.board)}\n\nLe toca a ${short(nextJid)} (${state.turn === 'R' ? '🔴' : '🟡'}). Juega con /c4 <columna del 1 al 7>.`);
+      await sendImage(ctx, img, `🔴🟡 ${short(ctx.senderJid)} soltó ${markEmoji} en la columna ${col}\nLe toca a ${short(nextJid)} (${state.turn === 'R' ? '🔴' : '🟡'}). /c4 <1-7>`);
     },
   },
   {
@@ -916,7 +919,7 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         createGameInvite(db, groupId, 'damas', ctx.senderJid, rival);
-        await ctx.reply(`♟️ *¡Reto de damas!*\n\n${short(ctx.senderJid)} retó a ${short(rival)}.\n\n${short(rival)}, acepta con /aceptar (tienes 5 minutos). Mueves con /damas <origen> <destino>, ej: /damas b3 c4. El ganador se lleva *40 créditos*.`);
+        await ctx.reply(`♟️ ${short(ctx.senderJid)} retó a ${short(rival)} a las damas. ${short(rival)}, acepta con /aceptar · 🥇 40 créditos`);
         return;
       }
       const state = load<DamasState>(db, groupId, 'damas');
@@ -952,12 +955,12 @@ export const minijuegosCommands: CommandDef[] = [
       if (enemyLeft === 0 || !damasHasMove(state.board, enemy)) {
         clearGameSession(db, groupId, 'damas');
         const balance = award(db, ctx.senderJid, groupId, 40, 15, 'Ganó las damas');
-        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} ganó las damas!*\n\n${enemyLeft === 0 ? 'Se comió todas las fichas enemigas.' : 'El rival ya no tiene movimientos.'} Se llevó *40 créditos*. 💰 Saldo: ${balance} créditos.`);
+        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} ganó las damas!* ${enemyLeft === 0 ? 'Se comió todas las fichas.' : 'El rival ya no tiene movimientos.'} +40 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turn = enemy;
       save(db, groupId, 'damas', state);
-      await sendImage(ctx, img, `♟️ *Damas*\n\n${damasText(state.board)}\n\n${short(ctx.senderJid)} movió ${damasCoordName(from.r, from.c)} → ${damasCoordName(to.r, to.c)}${res.captured ? ' ¡y capturó una ficha!' : ''}\n\nFichas — ⚪ ${damasCount(state.board, 'b')} · ⚫ ${damasCount(state.board, 'r')}\n\nLe toca a ${short(nextJid)}. Mueve con /damas <origen> <destino>.`);
+      await sendImage(ctx, img, `♟️ ${short(ctx.senderJid)}: ${damasCoordName(from.r, from.c)} → ${damasCoordName(to.r, to.c)}${res.captured ? ' ¡capturó!' : ''} · ⚪ ${damasCount(state.board, 'b')} · ⚫ ${damasCount(state.board, 'r')}\nLe toca a ${short(nextJid)}. /damas <de> <a>`);
     },
   },
   {
@@ -1089,21 +1092,21 @@ export const minijuegosCommands: CommandDef[] = [
         const state: TttState = { players: [challenger, rival], board: Array(9).fill(null), turn: 'X', marks: { [challenger]: 'X', [rival]: 'O' } };
         save(db, groupId, 'ttt', state);
         const img = await renderTtt(state.board);
-        await sendImage(ctx, img, `⭕ *¡Arranca el 3 en raya!*\n\n${short(challenger)} (❌) vs ${short(rival)} (⭕)\n\n${tttText(state.board)}\n\nEmpieza ${short(challenger)}. Juega con /ttt <número del 1 al 9>.`);
+        await sendImage(ctx, img, `⭕ *¡Arranca el 3 en raya!* ${short(challenger)} (❌) vs ${short(rival)} (⭕) — empieza ${short(challenger)}. /ttt <1-9>`);
         return;
       }
       if (invite.kind === 'c4') {
         const state: C4State = { players: [challenger, rival], board: newC4Board(), turn: 'R', marks: { [challenger]: 'R', [rival]: 'Y' } };
         save(db, groupId, 'c4', state);
         const img = await renderC4(state.board);
-        await sendImage(ctx, img, `🔴 *¡Arranca el Conecta 4!*\n\n${short(challenger)} (🔴) vs ${short(rival)} (🟡)\n\nEmpieza ${short(challenger)}. Juega con /c4 <columna del 1 al 7>.`);
+        await sendImage(ctx, img, `🔴 *¡Arranca el Conecta 4!* ${short(challenger)} (🔴) vs ${short(rival)} (🟡) — empieza ${short(challenger)}. /c4 <1-7>`);
         return;
       }
       if (invite.kind === 'damas') {
         const state: DamasState = { players: [challenger, rival], board: newDamasBoard(), turn: 'b', marks: { [challenger]: 'b', [rival]: 'r' } };
         save(db, groupId, 'damas', state);
         const img = await renderDamas(state.board);
-        await sendImage(ctx, img, `♟️ *¡Arrancan las damas!*\n\n${short(challenger)} (⚪, blancas) vs ${short(rival)} (⚫, rojas)\n\n${damasText(state.board)}\n\nEmpiezan las blancas: ${short(challenger)}. Mueve con /damas <origen> <destino> (ej: /damas b3 c4).`);
+        await sendImage(ctx, img, `♟️ *¡Arrancan las damas!* ${short(challenger)} (⚪) vs ${short(rival)} (⚫) — empiezan las blancas: ${short(challenger)}. /damas <de> <a>`);
         return;
       }
       if (invite.kind === 'naval') {
@@ -1116,7 +1119,7 @@ export const minijuegosCommands: CommandDef[] = [
         };
         save(db, groupId, 'naval', state);
         const img = await renderNaval(state.ships[challenger], state.shots[challenger], state.shots[rival]);
-        await sendImage(ctx, img, `🚢 *¡Arranca la batalla naval!*\n\n${short(challenger)} vs ${short(rival)}\n\nCada quien tiene 5 barcos escondidos (5, 4, 3, 3 y 2 casillas). Dispara con /naval <coordenada> (ej: /naval C4).\n\nEmpieza ${short(challenger)}. El que hunda toda la flota enemiga gana *50 créditos*.`);
+        await sendImage(ctx, img, `🚢 *¡Arranca la batalla naval!* ${short(challenger)} vs ${short(rival)} — 5 barcos cada quien. Dispara con /naval <coord> (ej: C4). Empieza ${short(challenger)}. Gana quien hunda la flota: 50 créditos.`);
         return;
       }
       if (invite.kind === 'duelo') {
@@ -1137,7 +1140,7 @@ export const minijuegosCommands: CommandDef[] = [
           pot: bet * 2,
         };
         save(db, groupId, 'duelo', state);
-        await ctx.reply(`⚔️ *¡Arranca el duelo!*\n\n${short(challenger)} vs ${short(rival)} — bote: *${bet * 2} créditos* (cada quien puso ${bet}).\n\nLos dos tienen 100 HP. Empieza ${short(challenger)}: /duelo atacar (8-22 de daño), /duelo curar (+8-18 HP) o /duelo defender (reduce el próximo golpe a la mitad).`);
+        await ctx.reply(`⚔️ *¡Arranca el duelo!* ${short(challenger)} vs ${short(rival)} — bote: *${bet * 2} créditos*.\n100 HP cada uno. Empieza ${short(challenger)}: /duelo atacar, /duelo curar o /duelo defender.`);
         return;
       }
       await ctx.reply('Nel, wey, ese reto ya no es válido. Que te reten de nuevo.');
@@ -1332,10 +1335,10 @@ export const minijuegosCommands: CommandDef[] = [
           const secret = 1 + Math.floor(Math.random() * 100);
           state = { players: [ctx.senderJid], secret, triesLeft: 7, guesses: [] };
           save(db, groupId, 'adivina', state);
-          await ctx.reply(`🔢 *¡Adivina el número!*\n\nEstoy pensando un número del *1 al 100*. Tienen *7 intentos* entre todos.\n\nAdivina con /adivina <número>. El que lo atine gana *30 créditos*.`);
+          await ctx.reply(`🔢 *¡Adivina el número!* Del *1 al 100*, *7 intentos* entre todos.\nAdivina con /adivina <número> · 🥇 30 créditos.`);
           return;
         }
-        await ctx.reply(`🔢 *Adivina el número en curso*\n\nQuedan *${state.triesLeft} intentos*. Ya dijeron: ${state.guesses.join(', ') || 'ninguno todavía'}.\n\nAdivina con /adivina <número del 1 al 100>.`);
+        await ctx.reply(`🔢 *Adivina el número* — quedan *${state.triesLeft} intentos*. Ya dijeron: ${state.guesses.join(', ') || 'ninguno'}.\n/adivina <número del 1 al 100>`);
         return;
       }
       if (!state) {
@@ -1357,16 +1360,16 @@ export const minijuegosCommands: CommandDef[] = [
       if (hint === 'acierto') {
         clearGameSession(db, groupId, 'adivina');
         const balance = award(db, ctx.senderJid, groupId, 30, 10, 'Adivina el número');
-        await ctx.reply(`🎉 *¡${ctx.senderName} lo adivinó!*\n\nEl número era *${state.secret}*. Ganaste *30 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /adivina para otro número.`);
+        await ctx.reply(`🎉 *¡${ctx.senderName} lo adivinó!* El número era *${state.secret}*. +30 créditos 💰 Saldo: ${balance}\nEscribe /adivina para otro.`);
         return;
       }
       if (state.triesLeft <= 0) {
         clearGameSession(db, groupId, 'adivina');
-        await ctx.reply(`💀 *Se acabaron los intentos, wey.*\n\nEl número era *${state.secret}*. Ni modo. Escribe /adivina para otro.`);
+        await ctx.reply(`💀 *Se acabaron los intentos.* El número era *${state.secret}*. Escribe /adivina para otro.`);
         return;
       }
       save(db, groupId, 'adivina', state);
-      await ctx.reply(`🔢 ${n} no es... el número es *${hint === 'mayor' ? 'MAYOR' : 'MENOR'}* que ${n}.\n\nQuedan *${state.triesLeft} intentos*. Ya dijeron: ${state.guesses.join(', ')}.`);
+      await ctx.reply(`🔢 ${n} no es... es *${hint === 'mayor' ? 'MAYOR' : 'MENOR'}* que ${n}.\nQuedan *${state.triesLeft} intentos*. Ya dijeron: ${state.guesses.join(', ')}.`);
     },
   },
   {
@@ -1395,7 +1398,7 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         createGameInvite(db, groupId, 'naval', ctx.senderJid, rival);
-        await ctx.reply(`🚢 *¡Reto de batalla naval!*\n\n${short(ctx.senderJid)} retó a ${short(rival)}.\n\n${short(rival)}, acepta con /aceptar (tienes 5 minutos). Cada quien tiene 5 barcos escondidos. El que hunda toda la flota enemiga gana *50 créditos*.`);
+        await ctx.reply(`🚢 ${short(ctx.senderJid)} retó a ${short(rival)} a la batalla naval. ${short(rival)}, acepta con /aceptar.\n5 barcos cada quien · el que hunda la flota gana 50 créditos.`);
         return;
       }
       const state = load<NavalState>(db, groupId, 'naval');
@@ -1432,13 +1435,13 @@ export const minijuegosCommands: CommandDef[] = [
         clearGameSession(db, groupId, 'naval');
         const balance = award(db, ctx.senderJid, groupId, 50, 20, 'Ganó la batalla naval');
         const img = await renderNaval(state.ships[ctx.senderJid], state.shots[ctx.senderJid], state.shots[foe]);
-        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} hundió toda la flota enemiga!*\n\nÚltimo disparo en ${label}: ¡impacto! Se llevó *50 créditos*. 💰 Saldo: ${balance} créditos.`);
+        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} hundió toda la flota enemiga!* Último disparo en ${label}: ¡impacto! +50 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turnIdx = state.turnIdx === 0 ? 1 : 0;
       save(db, groupId, 'naval', state);
       const img = await renderNaval(state.ships[ctx.senderJid], state.shots[ctx.senderJid], state.shots[foe]);
-      await sendImage(ctx, img, `🚢 ${short(ctx.senderJid)} disparó en *${label}*: ${hit ? '💥 ¡IMPACTO! Le dio a un barco.' : '💦 Agua... falló.'}\n\nBarcos enemigos por hundir: ${enemyLeft} casillas.\n\nLe toca a ${short(foe)}. Dispara con /naval <coordenada>.`);
+      await sendImage(ctx, img, `🚢 ${short(ctx.senderJid)} disparó en *${label}*: ${hit ? '💥 ¡IMPACTO!' : '💦 Agua.'} Quedan ${enemyLeft} casillas.\nLe toca a ${short(foe)}. /naval <coord>`);
     },
   },
   {
@@ -1458,15 +1461,15 @@ export const minijuegosCommands: CommandDef[] = [
           const st: ImpostorState = { players: [ctx.senderJid], status: 'lobby', creator: ctx.senderJid, impostor: null, crewWord: null, impostorWord: null, votes: {} };
           save(db, groupId, 'impostor', st);
           await ctx.reply(
-            `🕵️ *¡Partida de El Impostor!*\n\n${short(ctx.senderJid)} abrió el lobby. ¿Quién juega? (3 a 8 jugadores)\n\n• Únete con /impostor unirse\n• El creador empieza con /impostor empezar\n\nCómo se juega: todos reciben la misma palabra por DM... menos el impostor, que recibe otra parecida. Platiquen, descubran quién miente y voten con /impostor votar @sospechoso. Si sacan al impostor, la tripulación gana 25 créditos cada uno; si no, el impostor se lleva 60.`,
+            `🕵️ *¡El Impostor!* ${short(ctx.senderJid)} abrió el lobby (3-8 jugadores).\nÚnete con /impostor unirse · el creador empieza con /impostor empezar.\nTodos reciben la misma palabra por DM... menos el impostor. Vota con /impostor votar @x.`,
           );
           return;
         }
         if (state.status === 'lobby') {
-          await ctx.reply(`🕵️ *Lobby de El Impostor (${state.players.length}/8)*\n\nJugadores: ${state.players.map(short).join(', ')}\n\n• Únete con /impostor unirse\n• El creador (${short(state.creator)}) empieza con /impostor empezar`);
+          await ctx.reply(`🕵️ *Lobby de El Impostor (${state.players.length}/8)*\nJugadores: ${state.players.map(short).join(', ')}\nÚnete con /impostor unirse · el creador (${short(state.creator)}) empieza con /impostor empezar`);
           return;
         }
-        await ctx.reply(`🕵️ *El Impostor en curso*\n\nQuedan ${state.players.length} jugadores. Voten con /impostor votar @sospechoso.\n\nVotos: ${Object.entries(state.votes).map(([v, t]) => `${short(v)} → ${short(t)}`).join(', ') || 'ninguno todavía'}.`);
+        await ctx.reply(`🕵️ *El Impostor en curso*\nQuedan ${state.players.length} jugadores. Voten con /impostor votar @sospechoso.\nVotos: ${Object.entries(state.votes).map(([v, t]) => `${short(v)} → ${short(t)}`).join(', ') || 'ninguno todavía'}.`);
         return;
       }
       if (sub === 'unirse') {
@@ -1526,7 +1529,7 @@ export const minijuegosCommands: CommandDef[] = [
           if (!ok) dmFail = true;
         }
         await ctx.reply(
-          `🕵️ *¡Arrancó El Impostor!*\n\nLes mandé su palabra secreta por DM a cada uno. Uno de ustedes recibió una palabra DIFERENTE. 👀\n\nPlatiquen, pregunten cosas y cuando tengan sospechoso voten con /impostor votar @sospechoso. Cuando todos voten, se revela todo.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándenme un mensaje primero para que les pueda escribir.' : ''}`,
+          `🕵️ *¡Arrancó El Impostor!* Palabra secreta por DM a cada uno. Uno recibió una palabra DIFERENTE. 👀\nPlatiquen, pregunten y voten con /impostor votar @sospechoso. Cuando todos voten, se revela todo.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándenme un mensaje primero para que les pueda escribir.' : ''}`,
         );
         return;
       }
@@ -1560,18 +1563,18 @@ export const minijuegosCommands: CommandDef[] = [
         clearGameSession(db, groupId, 'impostor');
         if (tied) {
           const balance = award(db, state.impostor!, groupId, 60, 20, 'El impostor escapó (empate)');
-          await ctx.reply(`🕵️ *¡Empate en la votación!* Nadie fue expulsado y el impostor se escapó...\n\nEl impostor era ${short(state.impostor!)} (su palabra era *${state.impostorWord}*). Se lleva *60 créditos*. 💰 Saldo: ${balance} créditos.`);
+          await ctx.reply(`🕵️ *¡Empate!* Nadie fue expulsado. El impostor era ${short(state.impostor!)} (palabra *${state.impostorWord}*). +60 créditos 💰 Saldo: ${balance}`);
           return;
         }
         if (top === state.impostor) {
           for (const p of state.players) {
             if (p !== state.impostor) award(db, p, groupId, 25, 10, 'Atraparon al impostor');
           }
-          await ctx.reply(`🎉 *¡Lo atraparon, wey!*\n\n${short(top)} era EL IMPOSTOR (su palabra era *${state.impostorWord}*, la de los demás era *${state.crewWord}*).\n\nCada tripulante gana *25 créditos*. ¡Buen ojo, compas!`);
+          await ctx.reply(`🎉 *¡Lo atraparon!* ${short(top)} era EL IMPOSTOR (su palabra era *${state.impostorWord}*, la de los demás era *${state.crewWord}*). Cada tripulante +25 créditos.`);
           return;
         }
         const balance = award(db, state.impostor!, groupId, 60, 20, 'El impostor escapó');
-        await ctx.reply(`😱 *¡Se equivocaron, wey!*\n\nExpulsaron a ${short(top)}, que era inocente (su palabra era *${state.crewWord}*).\n\nEl impostor era ${short(state.impostor!)} (palabra *${state.impostorWord}*). Se lleva *60 créditos*. 💰 Saldo: ${balance} créditos.`);
+        await ctx.reply(`😱 *¡Se equivocaron!* Expulsaron a ${short(top)}, inocente (palabra *${state.crewWord}*).\nEl impostor era ${short(state.impostor!)} (palabra *${state.impostorWord}*). +60 créditos 💰 Saldo: ${balance}`);
         return;
       }
       if (sub === 'estado') {
@@ -1620,7 +1623,7 @@ export const minijuegosCommands: CommandDef[] = [
         }
         const target = ctx.mentionedJids[0];
         if (sub === 'estado') {
-          await ctx.reply(`🌃 *Mafia — noche ${state.day}*\n\nVivos: ${state.alive.length}. Tu rol: ${role}.\n\nAcciones: /mafia matar @x (mafioso), /mafia curar @x (doctor), /mafia investigar @x (detective).`);
+          await ctx.reply(`🌃 *Mafia — noche ${state.day}*\nVivos: ${state.alive.length} · tu rol: ${role}.\n/matar @x · /curar @x · /investigar @x (según tu rol)`);
           return;
         }
         if (!target || !state.alive.includes(target)) {
@@ -1672,15 +1675,15 @@ export const minijuegosCommands: CommandDef[] = [
           const st: MafiaState = { players: [ctx.senderJid], status: 'lobby', creator: ctx.senderJid, roles: {}, alive: [], day: 1, killVotes: {}, heal: null, investigated: {}, votes: {} };
           save(db, groupId, 'mafia', st);
           await ctx.reply(
-            `🌃 *¡Partida de Mafia!*\n\n${short(ctx.senderJid)} abrió el lobby. ¿Quién juega? (4 a 15 jugadores)\n\n• Únete con /mafia unirse\n• El creador empieza con /mafia empezar\n\nRoles: mafiosos, doctor (cura de noche), detective (investiga de noche) y aldeanos. De noche los mafiosos matan por DM, de día todos votan en el grupo con /mafia votar @x. Ganan 40 créditos los del bando ganador.`,
+            `🌃 *¡Mafia!* ${short(ctx.senderJid)} abrió el lobby (4-15 jugadores).\nÚnete con /mafia unirse · el creador empieza con /mafia empezar.\nRoles por DM: mafia, doctor, detective, aldeano. Gana el bando ganador 40 créditos.`,
           );
           return;
         }
         if (state.status === 'lobby') {
-          await ctx.reply(`🌃 *Lobby de Mafia (${state.players.length}/15)*\n\nJugadores: ${state.players.map(short).join(', ')}\n\n• Únete con /mafia unirse\n• El creador (${short(state.creator)}) empieza con /mafia empezar`);
+          await ctx.reply(`🌃 *Lobby de Mafia (${state.players.length}/15)*\nJugadores: ${state.players.map(short).join(', ')}\nÚnete con /mafia unirse · el creador (${short(state.creator)}) empieza con /mafia empezar`);
           return;
         }
-        await ctx.reply(`🌃 *Mafia — ${state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\n\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ')}\n\nTu rol te llegó por DM. De noche actúen por DM; de día voten con /mafia votar @x. El creador avanza con /mafia noche o /mafia dia.`);
+        await ctx.reply(`🌃 *Mafia — ${state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ')}\nTu rol te llegó por DM. De noche actúen por DM; de día voten con /mafia votar @x.`);
         return;
       }
       if (sub === 'unirse') {
@@ -1746,7 +1749,7 @@ export const minijuegosCommands: CommandDef[] = [
           if (!ok) dmFail = true;
         }
         await ctx.reply(
-          `🌃 *¡Arrancó la Mafia! Noche ${state.day}.*\n\nLes mandé su rol secreto por DM a cada uno.\n\n🌙 Mafiosos: mándenme /mafia matar @x por DM. Doctor: /mafia curar @x. Detective: /mafia investigar @x.\n\nCuando estén listos, el creador avanza con /mafia noche.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándenme un mensaje primero para que les pueda escribir.' : ''}`,
+          `🌃 *¡Arrancó la Mafia! Noche ${state.day}.* Roles por DM.\n🌙 Mafia: /mafia matar @x · doctor: /mafia curar @x · detective: /mafia investigar @x (por DM).\nCreador avanza con /mafia noche.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándenme un mensaje primero para que les pueda escribir.' : ''}`,
         );
         return;
       }
@@ -1794,7 +1797,7 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         save(db, groupId, 'mafia', state);
-        await ctx.reply(`${deadMsg}\n\n☀️ *Día ${state.day}:* platiquen, acusen y voten con /mafia votar @sospechoso. Cuando todos voten o el creador lo decida, se avanza con /mafia dia.`);
+        await ctx.reply(`${deadMsg}\n☀️ *Día ${state.day}:* voten con /mafia votar @sospechoso. El creador cierra con /mafia dia.`);
         return;
       }
       if (sub === 'votar') {
@@ -1859,7 +1862,7 @@ export const minijuegosCommands: CommandDef[] = [
         state.day += 1;
         state.status = 'night';
         save(db, groupId, 'mafia', state);
-        await ctx.reply(`${msg}\n\n🌙 *Cae la noche ${state.day}.* Mafiosos, doctor y detective: actúen por DM. El creador avanza con /mafia noche.`);
+        await ctx.reply(`${msg}\n🌙 *Noche ${state.day}.* Actúen por DM; el creador avanza con /mafia noche.`);
         return;
       }
       if (sub === 'estado') {
@@ -1867,7 +1870,7 @@ export const minijuegosCommands: CommandDef[] = [
           await ctx.reply('No hay partida de Mafia, wey. Ábrela con /mafia.');
           return;
         }
-        await ctx.reply(`🌃 *Mafia — ${state.status === 'lobby' ? 'en lobby' : state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\n\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ') || state.players.map(short).join(', ')}\nVotos: ${Object.keys(state.votes).length}`);
+        await ctx.reply(`🌃 *Mafia — ${state.status === 'lobby' ? 'en lobby' : state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ') || state.players.map(short).join(', ')}\nVotos: ${Object.keys(state.votes).length}`);
         return;
       }
       if (['matar', 'curar', 'investigar'].includes(sub)) {
@@ -1900,7 +1903,7 @@ export const minijuegosCommands: CommandDef[] = [
       };
       save(ctx.db, ctx.groupId, 'triviagrupo', state);
       await ctx.reply(
-        `🏆 *¡Trivia en grupo!* 5 rondas, 1 punto por respuesta correcta. El que más puntos tenga se lleva *50 créditos*.\n\n*Ronda 1/5:*\n${triviaText(question)}`,
+        `🏆 *¡Trivia en grupo!* 5 rondas, 1 punto por acierto. El ganador +50 créditos.\n\n*Ronda 1/5:*\n${triviaText(question)}`,
       );
     },
   },
@@ -1914,14 +1917,14 @@ export const minijuegosCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const existing = load<WordState>(ctx.db, ctx.groupId, 'anagrama');
       if (existing) {
-        await ctx.reply(`Ya hay un anagrama en curso, wey: *${existing.shown.toUpperCase()}*\n\nEscribe la palabra ordenada en el chat. El primero gana *20 créditos*.`);
+        await ctx.reply(`Ya hay un anagrama en curso: *${existing.shown.toUpperCase()}*\nEscríbelo ordenado en el chat · 🥇 20 créditos.`);
         return;
       }
       const word = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
       const scrambled = scrambleWord(word);
       const state: WordState = { players: [ctx.senderJid], word, shown: scrambled };
       save(ctx.db, ctx.groupId, 'anagrama', state);
-      await ctx.reply(`🔤 *¡Anagrama!*\n\nOrdena estas letras: *${scrambled.toUpperCase()}*\n\nEscribe la palabra en el chat. El primero que la escriba bien gana *20 créditos*.`);
+      await ctx.reply(`🔤 *¡Anagrama!* Ordena estas letras: *${scrambled.toUpperCase()}*\nEscríbela en el chat · 🥇 20 créditos.`);
     },
   },
   {
@@ -1994,14 +1997,14 @@ export const minijuegosCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const existing = load<WordState>(ctx.db, ctx.groupId, 'completa');
       if (existing) {
-        await ctx.reply(`Ya hay una palabra en curso, wey: *${existing.shown.toUpperCase()}*\n\nEscribe la palabra completa en el chat. El primero gana *20 créditos*.`);
+        await ctx.reply(`Ya hay una palabra en curso: *${existing.shown.toUpperCase()}*\nEscríbela completa en el chat · 🥇 20 créditos.`);
         return;
       }
       const word = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
       const masked = maskWord(word);
       const state: WordState = { players: [ctx.senderJid], word, shown: masked };
       save(ctx.db, ctx.groupId, 'completa', state);
-      await ctx.reply(`🔤 *¡Completa la palabra!*\n\n*${masked.toUpperCase()}*\n\nEscribe la palabra completa en el chat. El primero que la escriba bien gana *20 créditos*.`);
+      await ctx.reply(`🔤 *¡Completa la palabra!* *${masked.toUpperCase()}*\nEscríbela completa en el chat · 🥇 20 créditos.`);
     },
   },
   {
@@ -2023,7 +2026,7 @@ export const minijuegosCommands: CommandDef[] = [
       const firstName = ch.name.split(' ')[0];
       const state: AdivinaPjState = { players: [ctx.senderJid], characterId: ch.id, characterName: ch.name, firstName };
       save(ctx.db, ctx.groupId, 'adivinapj', state);
-      await sendImage(ctx, pixelated, `🕵️ *¡Adivina el personaje!*\n\n¿Quién es este personaje de anime? Está todo pixelado, wey.\n\nEscribe su nombre en el chat. El primero que lo escriba bien gana *30 créditos*.`);
+      await sendImage(ctx, pixelated, `🕵️ *¡Adivina el personaje!* ¿Quién es este anime pixelado? Escríbelo en el chat.\n🥇 30 créditos para el primero que acierte.`);
     },
   },
 ];

@@ -149,18 +149,33 @@ export function evaluateRoulette(
 
 /* ---------------- blackjack ---------------- */
 
-/** Una carta es su valor 1-13 (1 = As, 11-13 = J/Q/K). */
+/**
+ * Una carta es un número del 0 al 51: palo * 13 + (valor - 1).
+ * Palo 0 = ♠, 1 = ♥, 2 = ♦, 3 = ♣. Valor 1 = As, 11-13 = J/Q/K.
+ */
+export const CARD_SUITS = ['♠', '♥', '♦', '♣'] as const;
+
+export function cardValue(c: number): number {
+  return (c % 13) + 1;
+}
+
+export function cardSuit(c: number): string {
+  return CARD_SUITS[Math.floor(c / 13) % 4];
+}
+
+/** Valor de la mano (ases valen 11 salvo que pasen de 21). */
 export function blackjackValue(cards: number[]): number {
   let total = 0;
   let aces = 0;
   for (const c of cards) {
-    if (c === 1) {
+    const v = cardValue(c);
+    if (v === 1) {
       aces += 1;
       total += 11;
-    } else if (c >= 11) {
+    } else if (v >= 11) {
       total += 10;
     } else {
-      total += c;
+      total += v;
     }
   }
   while (total > 21 && aces > 0) {
@@ -171,10 +186,7 @@ export function blackjackValue(cards: number[]): number {
 }
 
 export function newDeck(): number[] {
-  const deck: number[] = [];
-  for (let suit = 0; suit < 4; suit++) {
-    for (let v = 1; v <= 13; v++) deck.push(v);
-  }
+  const deck: number[] = Array.from({ length: 52 }, (_, i) => i);
   // Barajar (Fisher-Yates).
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -183,12 +195,11 @@ export function newDeck(): number[] {
   return deck;
 }
 
+/** Etiqueta corta con palo en emoji: A♠, 10♥, K♦. */
 export function cardLabel(c: number): string {
-  if (c === 1) return 'A';
-  if (c === 11) return 'J';
-  if (c === 12) return 'Q';
-  if (c === 13) return 'K';
-  return String(c);
+  const v = cardValue(c);
+  const rank = v === 1 ? 'A' : v === 11 ? 'J' : v === 12 ? 'Q' : v === 13 ? 'K' : String(v);
+  return `${rank}${cardSuit(c)}`;
 }
 
 export function formatHand(cards: number[]): string {
@@ -271,14 +282,15 @@ export function hangmanGuess(state: HangmanState, letterRaw: string): 'hit' | 'm
   return 'miss';
 }
 
+/** Dibujo compacto del ahorcado (4 líneas en monoespaciado, con emoji). */
 const HANGMAN_STAGES = [
-  '```\n  +---+\n      |\n      |\n      |\n      |\n      |\n=========```',
-  '```\n  +---+\n  O   |\n      |\n      |\n      |\n      |\n=========```',
-  '```\n  +---+\n  O   |\n  |   |\n      |\n      |\n      |\n=========```',
-  '```\n  +---+\n  O   |\n /|   |\n      |\n      |\n      |\n=========```',
-  '```\n  +---+\n  O   |\n /|\\  |\n      |\n      |\n      |\n=========```',
-  '```\n  +---+\n  O   |\n /|\\  |\n /    |\n      |\n      |\n=========```',
-  '```\n  +---+\n  O   |\n /|\\  |\n / \\  |\n      |\n      |\n=========```',
+  '```\n┌───┐\n│\n│\n┴───```',
+  '```\n┌───┐\n│ 😶\n│\n┴───```',
+  '```\n┌───┐\n│ 😶\n│ │\n┴───```',
+  '```\n┌───┐\n│ 😶\n│ ╱│\n┴───```',
+  '```\n┌───┐\n│ 😶\n│ ╱│╲\n┴───```',
+  '```\n┌───┐\n│ 😶\n│ ╱│╲\n┴ ╱```',
+  '```\n┌───┐\n│ 💀\n│ ╱│╲\n┴ ╱ ╲```',
 ];
 
 export function hangmanStage(wrong: number): string {
@@ -330,4 +342,9 @@ export function wordleEvaluate(guess: string, answer: string): string {
     }
   }
   return marks.map((m) => (m === 'green' ? '🟩' : m === 'yellow' ? '🟨' : '⬜')).join('');
+}
+
+/** Cuadrícula compacta del wordle: una línea por intento (cuadros + palabra). */
+export function wordleGrid(guesses: string[], answer: string): string {
+  return guesses.map((g) => `${wordleEvaluate(g, answer)}  ${g.toUpperCase()}`).join('\n');
 }

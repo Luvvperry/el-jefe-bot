@@ -4,8 +4,9 @@ import type Database from 'better-sqlite3';
 import express, { type Express, type Request, type Response, type NextFunction } from 'express';
 import type { BotConfig } from '../config';
 import { getBotState, formatUptime } from '../bot/state';
-import { listAllGroups, commandStats, recentAdminActions, addCredits } from '../database';
+import { listAllGroups, commandStats, recentAdminActions, addCredits, topUsers, getCounter } from '../database';
 import { arenaRanking, listArenaBattles } from '../database/cards';
+import { isCommandDisabled, setCommandDisabled, listDisabledCommands, groupMemberCount } from '../database/lote8';
 import {
   getTorreProgress,
   saveTorreProgress,
@@ -15,8 +16,8 @@ import { resolveFloor, applyFloorWin, applyFloorLoss, repeatReward, TORRE_MAX_PI
 import { arcadeGame, creditsForScore } from '../social/arcade';
 import { torreHtml, arcadeHubHtml, arcadeGameHtml, ciudadHtml } from './lote4';
 import { getRecentErrors } from '../utils/logger';
-import { commandCount } from '../commands/registry';
-import { dashboardHtml } from './views';
+import { commandCount, listCommands } from '../commands/registry';
+import { dashboardHtml, commandsHtml, statsHtml } from './views';
 import { getLogger } from '../utils/logger';
 
 const log = getLogger();
@@ -205,6 +206,49 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
     res.type('html').send(dashboardHtml());
   });
 
+  /** Lista de comandos con ligar/desligar por grupo (Lote 8). */
+  app.get('/comandos', (_req, res) => {
+    res.type('html').send(commandsHtml());
+  });
+
+  /** Estadísticas reales del bot (Lote 8). */
+  app.get('/estadisticas', (_req, res) => {
+    res.type('html').send(statsHtml());
+  });
+
+  /** Catálogo de comandos para la página /comandos. */
+  app.get('/api/commands', (_req, res) => {
+    res.json(
+      listCommands().map((c) => ({
+        name: c.name,
+        category: c.category,
+        description: c.description,
+        usage: c.usage,
+        aliases: c.aliases ?? [],
+      })),
+    );
+  });
+
+  /** Comandos apagados de un grupo. */
+  app.get('/api/groups/:id/commands', (req, res) => {
+    const id = decodeURIComponent(req.params.id);
+    res.json({ group: id, disabled: listDisabledCommands(db, id) });
+  });
+
+  /** Prende o apaga un comando en un grupo. /activar y /desactivar están protegidos. */
+  app.post('/api/groups/:id/commands/:cmd/toggle', (req, res) => {
+    const id = decodeURIComponent(req.params.id);
+    const cmd = decodeURIComponent(req.params.cmd).toLowerCase();
+    const disabled = req.body?.disabled === true;
+    const ok = setCommandDisabled(db, id, cmd, disabled);
+    if (!ok) {
+      res.status(400).json({ ok: false, error: `/${cmd} no se puede apagar: el grupo quedaría trabado.` });
+      return;
+    }
+    log.info(`Panel: comando /${cmd} en grupo ${id} ${disabled ? 'apagado' : 'prendido'}`);
+    res.json({ ok: true, group: id, command: cmd, disabled });
+  });
+
   app.get('/qr', (_req, res) => {
     const qrPath = path.join(config.dataDir, 'qr.png');
     if (fs.existsSync(qrPath)) {
@@ -219,6 +263,7 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
     const stats = commandStats(db);
     res.json({
       connected: state.connected,
+      botJid: state.botJid,
       qrAvailable: state.qrAvailable,
       uptime: formatUptime(),
       startedAt: state.startedAt.toISOString(),
@@ -226,11 +271,20 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
       commandsExecuted: state.commandsExecuted,
       aiCalls: state.aiCalls,
       stickersCreated: state.stickersCreated,
+      // Contadores persistentes (SQLite, sobreviven al reinicio; los de
+      // arriba son solo desde el arranque).
+      persistent: {
+        messagesProcessed: getCounter(db, 'messages_processed'),
+        commandsExecuted: getCounter(db, 'commands_executed'),
+        stickersCreated: getCounter(db, 'stickers_created'),
+        soundStickers: getCounter(db, 'sound_stickers'),
+      },
       aiAvailable,
       totalCommands: commandCount(),
       totalCommandUses: stats.total,
       topCommands: stats.byCommand,
-      groups: listAllGroups(db),
+      topXpUsers: topUsers(db, 10),
+      groups: listAllGroups(db).map((g) => ({ ...g, members: groupMemberCount(db, g.id) })),
       recentAdminActions: recentAdminActions(db, 10),
       recentErrors: getRecentErrors(),
       lastDisconnect: state.lastDisconnectAt ? { at: state.lastDisconnectAt.toISOString(), reason: state.lastDisconnectReason } : null,

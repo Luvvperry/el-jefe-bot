@@ -5,12 +5,12 @@
  * en créditos son del balance interno de EL JEFE (no hay precio oficial).
  * NO depende de ninguna API externa: todo está en este archivo.
  *
- * Imágenes: las cartas se generan LOCALMENTE con sharp (fondo por rareza +
- * nombre + serie + valor). No se descarga ninguna imagen de internet, así que
- * una carta nunca falla por falta de imagen. Si en el futuro se quiere arte
- * oficial por personaje, se puede añadir un campo `imageUrl` con URLs
- * estables y públicas (por ejemplo, de MyAnimeList / AniList) — pero hoy
- * ninguna URL externa es parte del sistema.
+ * Imágenes: cada personaje tiene su arte oficial en
+ * `src/data/character-images.json` (mapa nombre → URL de imagen, buscado en
+ * los wikis de Fandom; ver `scripts/fetch-character-images.mjs`). El render
+ * (`src/cards/render.ts`) descarga el arte bajo demanda con cache en disco
+ * (`data/card-art-cache/`, fuera de git) y compone la carta con sharp; si
+ * no hay URL o la descarga falla, usa un fallback visual por rareza.
  */
 
 export type Rarity = 'comun' | 'rara' | 'epica' | 'legendaria' | 'mitica';
@@ -283,6 +283,15 @@ export function randomCharacter(rng: () => number = Math.random): CharacterDef {
 export function cardValue(baseValue: number, level: number): number {
   return Math.round(baseValue * (1 + 0.15 * (level - 1)));
 }
+
+/** Nivel máximo de una carta. Al llegar aquí ya no sube con /mejorar: solo /despertar le sube estrellas. */
+export const CARD_MAX_LEVEL = 50;
+
+/** Despertares máximos por carta (cada uno +1 estrella). */
+export const MAX_AWAKENINGS = 3;
+
+/** Tope absoluto de estrellas (5 por nivel + 3 despertares). */
+export const CARD_MAX_STARS = 8;
 
 /** Estrellas de una carta: base de rareza +1 cada 5 niveles, tope 5. */
 export function cardStars(rarity: Rarity, level: number): number {

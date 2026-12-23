@@ -265,7 +265,7 @@ test('lote2: mejorar cuesta créditos y fragmentos y sube nivel y valor', async 
   addCredits(db, U1, 1000);
   addFragments(db, U1, 20);
   const up = await run('mejorar', ctx, [], 'naruto');
-  assert.match(up.replies.join('\n'), /subió de nivel/);
+  assert.match(up.sent[0]?.caption ?? up.replies.join('\n'), /subió de nivel/);
   assert.equal(getCredits(db, U1), 900);
   assert.equal(getFragments(db, U1), 15);
   const after = getUserCard(db, cardId)!;
@@ -286,8 +286,9 @@ test('lote2: mercado — vender, ver oferta, comprar y cancelar', async () => {
   addCredits(db, U2, 5000);
   const { ctx: seller } = makeCtx(db, { senderJid: U1 });
   const sold = await run('vender', seller, ['luffy', '3000'], 'luffy 3000');
-  assert.match(sold.replies.join('\n'), /Código de oferta: `([A-Z0-9]{4})`/);
-  const code = (sold.replies.join('\n').match(/Código de oferta: `([A-Z0-9]{4})`/) as RegExpMatchArray)[1];
+  const soldText = sold.sent[0]?.caption ?? sold.replies.join('\n');
+  assert.match(soldText, /Código de oferta: `([A-Z0-9]{4})`/);
+  const code = (soldText.match(/Código de oferta: `([A-Z0-9]{4})`/) as RegExpMatchArray)[1];
   assert.equal(listMarketOffers(db, G1).length, 1);
   assert.equal(getOffer(db, code)?.price, 3000);
   assert.equal(getUserCard(db, cardId)?.on_sale, 1);
@@ -304,7 +305,8 @@ test('lote2: mercado — vender, ver oferta, comprar y cancelar', async () => {
 
   // Compra: se mueve la carta y los créditos.
   const bought = await run('compraroferta', buyer, [code], code);
-  assert.match(bought.replies.join('\n'), /Carta comprada/);
+  assert.match(bought.sent[0]?.caption ?? bought.replies.join('\n'), /Carta comprada/);
+  assert.equal(bought.sent.length, 1, 'la compra muestra la carta con su arte');
   assert.equal(getCredits(db, U2), 2000);
   assert.equal(getCredits(db, U1), 3000);
   assert.equal(getUserCard(db, cardId)?.user_jid, U2);
@@ -326,7 +328,7 @@ test('lote2: /vender rechaza favorita y carta ajena; /mercado lista ofertas', as
   assert.match(fav.replies.join('\n'), /favorita/);
   clearFavorite(db, U1, cardId);
   const ok = await run('vender', ctx, ['goku', '100'], 'goku 100');
-  assert.match(ok.replies.join('\n'), /A la venta/);
+  assert.match(ok.sent[0]?.caption ?? ok.replies.join('\n'), /A la venta/);
   const market = await run('mercado', ctx);
   assert.match(market.replies.join('\n'), /Goku/);
   assert.match(market.replies.join('\n'), /100 créditos/);
@@ -399,7 +401,8 @@ test('lote2: /regalar transfiere la carta; /secuestrar respeta favorita y cooldo
   const cardId = giveCard(db, U1, 'Luffy');
   const { ctx } = makeCtx(db);
   const gift = await run('regalar', ctx, [], '@5210000000102 luffy', [U2]);
-  assert.match(gift.replies.join('\n'), /Regalo entregado/);
+  assert.match(gift.sent[0]?.caption ?? gift.replies.join('\n'), /Regalo entregado/);
+  assert.equal(gift.sent.length, 1, 'el regalo muestra la carta con su arte');
   assert.equal(getUserCard(db, cardId)?.user_jid, U2);
 
   // Robo a favorita: bloqueado sin gastar cooldown.
@@ -565,7 +568,7 @@ test('lote2: arena — poder, ranking y batalla con premio', async () => {
 
 /* ---------------- registro de comandos ---------------- */
 
-test('lote2: los 23 comandos nuevos están registrados, sin alias con punto (total actualizado por el Lote 6: 316)', () => {
+test('lote2: los 23 comandos nuevos están registrados, sin alias con punto (total actualizado por el Lote 7: 323)', () => {
   registerAllCommands();
   const expected: [string, string][] = [
     ['rw', 'cartas'],
@@ -599,5 +602,5 @@ test('lote2: los 23 comandos nuevos están registrados, sin alias con punto (tot
     assert.ok((cmd?.usage.length ?? 0) > 1, `/${name} sin uso`);
     assert.ok(!(cmd?.aliases ?? []).some((a) => a.includes('.')), `/${name} con alias con punto`);
   }
-  assert.equal(commandCount(), 316, `Se esperaban 316 comandos, hay ${commandCount()}`);
+  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
 });

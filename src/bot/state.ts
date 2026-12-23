@@ -2,6 +2,8 @@
 
 export interface BotState {
   connected: boolean;
+  /** JID del número conectado (ej: 56950413449@s.whatsapp.net), null si aún no conecta. */
+  botJid: string | null;
   startedAt: Date;
   lastDisconnectAt: Date | null;
   lastDisconnectReason: string | null;
@@ -15,6 +17,7 @@ export interface BotState {
 
 const state: BotState = {
   connected: false,
+  botJid: null,
   startedAt: new Date(),
   lastDisconnectAt: null,
   lastDisconnectReason: null,
@@ -35,6 +38,10 @@ export function setConnected(v: boolean): void {
   if (!v) {
     state.lastDisconnectAt = new Date();
   }
+}
+
+export function setBotJid(jid: string | null): void {
+  state.botJid = jid;
 }
 
 export function setDisconnectReason(reason: string): void {

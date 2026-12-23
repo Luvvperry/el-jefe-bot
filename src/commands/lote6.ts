@@ -668,11 +668,11 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.args[0]) {
         const sched = getGroupSchedule(ctx.db, ctx.groupId);
         if (!sched) {
-          await ctx.reply('Este grupo no tiene horario. Ponlo así: /horario 23:00 08:00 (cierra a las 23:00, abre a las 08:00, hora de México). Para quitarlo: /horario off');
+          await ctx.reply('sin horario, wey. /horario 23:00 08:00 (hora de México) · /horario off lo quita.');
           return;
         }
         await ctx.reply(
-          `🕐 *Horario del grupo*\n\n🔒 Cierra: ${sched.close_at}\n🔓 Abre: ${sched.open_at}\nEstado ahora: ${sched.last_state === 'cerrado' ? 'cerrado 🔒' : 'abierto 🔓'}\n(Hora de México. El bot revisa cada minuto y cambia solo el grupo.)\nPara quitarlo: /horario off`,
+          `🕐 *Horario* 🔒 cierra ${sched.close_at} · 🔓 abre ${sched.open_at} · ahora: ${sched.last_state === 'cerrado' ? 'cerrado 🔒' : 'abierto 🔓'} (hora de México)\n/horario off lo quita.`,
         );
         return;
       }
@@ -1168,7 +1168,7 @@ lote6Commands.push(
     category: 'general',
     handler: async (ctx) => {
       await ctx.reply(
-        '✅ EL JEFE está encendido, wey — si no, no te estaría contestando.\n\nEl /encender solo tiene sentido después de un /apagar: si el watchdog está activo, el bot se enciende solo en ~1 minuto. Si no se enciende, hay que arrancar el proceso a mano en el servidor.',
+        '✅ EL JEFE está encendido, wey — si no, no te estaría contestando.\n/encender solo sirve después de un /apagar (el watchdog lo prende solo en ~1 min).',
       );
     },
   },
@@ -1322,7 +1322,7 @@ lote6Commands.push(
       if (lang !== 'es' && lang !== 'en') {
         const current = getGroupLang(ctx.db, ctx.groupId);
         await ctx.reply(
-          `Idioma actual: ${current === 'es' ? 'español' : 'inglés (parcial)'}. Uso: /idioma es|en\n\nEL JEFE habla español de México. En inglés solo se traducen los mensajes principales de los comandos del Lote 6; el resto sigue en español. No finjo una traducción completa que no existe.`,
+          `idioma actual: ${current === 'es' ? 'español' : 'inglés (parcial)'} · /idioma es|en\nEL JEFE habla español de México; en inglés solo van los mensajes principales del Lote 6.`,
         );
         return;
       }
@@ -1370,7 +1370,7 @@ lote6Commands.push(
       }
       requestConfirmation(ctx.db, key, 'borrarbot', null, ctx.senderJid, ctx.groupId);
       await ctx.reply(
-        '⚠️💀 *¿SEGURO?* Esto cierra la sesión de WhatsApp del bot y *borra sus credenciales* (la carpeta auth/). Después de esto hay que vincular el número de nuevo con QR o código, y el bot deja de funcionar en TODOS los grupos.\n\nEscribe /borrarbot confirmar para hacerlo (tienes 2 minutos). Si no estás seguro, no lo hagas.',
+        '⚠️💀 *¿SEGURO?* Esto cierra la sesión y *borra las credenciales* (auth/). Hay que vincular el número de nuevo y el bot muere en TODOS los grupos.\n/borrarbot confirmar (2 min). Si dudas, no lo hagas.',
       );
     },
   },
@@ -1445,14 +1445,14 @@ lote6Commands.push(
       if (arg !== 'on' && arg !== 'off') {
         const on = isRiesgo(ctx.db, ctx.groupId, ctx.senderJid);
         await ctx.reply(
-          `🚔 Riesgo: ${on ? 'activado ✅ (ya estás en los robos y la policía)' : 'desactivado ❌ (no participas)'}\nUso: /riesgo on|off\nCon el riesgo prendido puedes patrullar (/patrullar), cobrar botines (/botin) e investigar casos (/investigar). Créditos ficticios, wey.`,
+          `🚔 riesgo: ${on ? 'activado ✅' : 'desactivado ❌'} · /riesgo on|off\nprendido: /patrullar, /botin, /investigar. créditos ficticios, wey.`,
         );
         return;
       }
       setRiesgo(ctx.db, ctx.groupId, ctx.senderJid, arg === 'on');
       await ctx.reply(
         arg === 'on'
-          ? '🚔 ¡Órale! Entraste a los robos y la policía. Ahora puedes patrullar con /patrullar y cazar ladrones. Cuídate, que aquí se roba en serio (con créditos ficticios, eso sí).'
+          ? '🚔 ¡órale! entraste a los robos y la policía. /patrullar para cazar ladrones (créditos ficticios, eso sí).'
           : '🚔 Saliste de los robos y la policía. Ya nadie te puede agarrar en una patrulla.',
       );
     },
@@ -1475,7 +1475,7 @@ lote6Commands.push(
         return;
       }
       await ctx.reply(
-        `🚓 *¡A patrullar, compa!* Tu ronda dura 20 minutos (termina a las ${new Date(res.endsAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}).\nSi agarras a un ladrón, se abre un caso (código POL-XXXX) y podrás cobrar el botín con /botin después de investigarlo. Revisa el resultado con /policia.`,
+        `🚓 *¡A patrullar, compa!* ronda de 20 min (termina ${new Date(res.endsAt).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}).\nsi agarras a un ladrón se abre un caso (POL-XXXX): /botin después de investigarlo. /policia para el resultado.`,
       );
     },
   },

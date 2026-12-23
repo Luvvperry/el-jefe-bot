@@ -220,11 +220,11 @@ test('lote1: /tienda lista objetos y /comprar debita y guarda en inventario', as
 
   // Sin feria no compra.
   const broke = await run('comprar', ctx, ['pocionxp'], 'pocionxp');
-  assert.match(broke.join('\n'), /No te alcanza/);
+  assert.match(broke.join('\n'), /no te alcanza/);
 
   addCredits(db, U1, 1000);
   const bought = await run('comprar', ctx, ['pocionxp'], 'pocionxp');
-  assert.match(bought.join('\n'), /Compra hecha/);
+  assert.match(bought.join('\n'), /comprado/);
   assert.equal(getCredits(db, U1), 850);
   assert.equal(getInventoryQty(db, U1, 'pocionxp'), 1);
   assert.equal(listTransactions(db, U1)[0].type, 'compra');
@@ -248,7 +248,7 @@ test('lote1: /usar pocionxp da XP y /usar armadura activa el blindaje', async ()
   assert.ok(hasActiveShield(db, U1));
   // Sin unidades ya no se puede usar.
   const again = await run('usar', ctx, ['armadura'], 'armadura');
-  assert.match(again.join('\n'), /No tienes/);
+  assert.match(again.join('\n'), /no tienes/);
   db.close();
 });
 
@@ -261,7 +261,7 @@ test('lote1: /usar pez vende la pesca y /inventario muestra objetos y pesca', as
   assert.match(inv.join('\n'), /Tu pesca/);
   assert.match(inv.join('\n'), /x3/);
   const sold = await run('usar', ctx, ['pez'], 'pez');
-  assert.match(sold.join('\n'), /Vendiste tu pesca/);
+  assert.match(sold.join('\n'), /vendiste 3 peces/);
   assert.equal(getCredits(db, U1), 45);
   assert.equal(getInventoryQty(db, U1, 'pez'), 0);
   db.close();
@@ -272,7 +272,7 @@ test('lote1: /pescar guarda un pez y /robar se bloquea con armadura', async () =
   registerAllCommands();
   const { ctx: ctx1 } = makeCtx(db, { senderJid: U1 });
   const fished = await run('pescar', ctx1);
-  assert.match(fished.join('\n'), /Pescaste un pez/);
+  assert.match(fished.join('\n'), /\+1 pez/);
   assert.equal(getInventoryQty(db, U1, 'pez'), 1);
 
   // Víctima con armadura activa: el robo no pasa y no gasta cooldown.
@@ -294,7 +294,7 @@ test('lote1: /economia muestra cooldowns y saldos; /registro lista movimientos',
   addCredits(db, U1, 250);
   const eco0 = await run('economia', ctx);
   assert.match(eco0.join('\n'), /\/trabajar — listo/);
-  assert.match(eco0.join('\n'), /Cartera: 250 créditos/);
+  assert.match(eco0.join('\n'), /cartera: 250/);
   await run('trabajar', ctx);
   const eco1 = await run('economia', ctx);
   assert.match(eco1.join('\n'), /\/trabajar — en/);
@@ -311,7 +311,7 @@ test('lote1: /prostituirse cobra cooldown de 25 min y no usa contenido explícit
   assert.ok(out.join('\n').length > 20);
   assert.equal(getCooldownRemaining(db, `prostituirse:${U1}`, 25 * 60 * 1000) > 0, true);
   const again = await run('prostituirse', ctx);
-  assert.match(again.join('\n'), /espérate/);
+  assert.match(again.join('\n'), /nel, wey, en/);
   db.close();
 });
 
@@ -320,11 +320,11 @@ test('lote1: perfil — /setbio, /setcolor, /setfondo y /perfil muestran los val
   registerAllCommands();
   const { ctx } = makeCtx(db);
   const bio = await run('setbio', ctx, [], 'Soy el jefe del grupo 😎');
-  assert.match(bio.join('\n'), /Bio guardada/);
+  assert.match(bio.join('\n'), /bio guardada/);
   const color = await run('setcolor', ctx, ['rojo'], 'rojo');
   assert.match(color.join('\n'), /#E53935/);
   const badColor = await run('setcolor', ctx, ['colorinventado'], 'colorinventado');
-  assert.match(badColor.join('\n'), /no lo conozco/);
+  assert.match(badColor.join('\n'), /no existe/);
   const fondo = await run('setfondo', ctx, ['atardecer'], 'atardecer');
   assert.match(fondo.join('\n'), /atardecer/);
   const hex = await run('setcolor', ctx, ['#FF5733'], '#FF5733');
@@ -335,7 +335,7 @@ test('lote1: perfil — /setbio, /setcolor, /setfondo y /perfil muestran los val
   assert.match(text, /#FF5733/);
   assert.match(text, /atardecer/);
   const edit = await run('editarperfil', ctx, ['bio', 'Nueva', 'bio'], 'bio Nueva bio');
-  assert.match(edit.join('\n'), /Bio guardada/);
+  assert.match(edit.join('\n'), /bio guardada/);
   assert.equal(getProfileFields(db, U1).bio, 'Nueva bio');
   db.close();
 });
@@ -352,7 +352,7 @@ test('lote1: /ranking ordena por XP y marca tu puesto', async () => {
   const text = rank.join('\n');
   assert.match(text, /Ranking del grupo/);
   assert.ok(text.indexOf('900 XP') < text.indexOf('300 XP'), 'el de más XP va primero');
-  assert.match(text, /puesto #2/);
+  assert.match(text, /vas #2/);
   const global = await run('ranking', ctx, ['global'], 'global');
   assert.match(global.join('\n'), /Ranking global/);
   db.close();

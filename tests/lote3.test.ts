@@ -377,7 +377,7 @@ test('lote3: invitaciones — crear, buscar por rival y borrar', () => {
 
 /* ---------------- registro de comandos ---------------- */
 
-test('lote3: los 21 comandos nuevos están registrados, sin alias con punto (total actualizado por el Lote 6: 316)', () => {
+test('lote3: los 21 comandos nuevos están registrados, sin alias con punto (total actualizado por el Lote 7: 323)', () => {
   registerAllCommands();
   const expected: [string, string][] = [
     ['trivia', 'juegos'],
@@ -418,5 +418,5 @@ test('lote3: los 21 comandos nuevos están registrados, sin alias con punto (tot
   // /adivinanza sigue existiendo y /adivina es otro comando.
   assert.ok(getCommand('adivinanza'), '/adivinanza debe seguir existiendo');
   assert.notEqual(getCommand('adivina'), getCommand('adivinanza'));
-  assert.equal(commandCount(), 316, `Se esperaban 316 comandos, hay ${commandCount()}`);
+  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
 });

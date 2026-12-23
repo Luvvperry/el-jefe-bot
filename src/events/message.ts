@@ -15,7 +15,9 @@ import {
   isMessageProcessed,
   markMessageProcessed,
   findAutorespuesta,
+  incrementCounter,
 } from '../database';
+import { isCommandDisabled } from '../database/lote8';
 import { getAfk, clearAfk, recordActivity, matchesFilter, getGroupFlag, isMessageOk } from '../database/lote6';
 import { grantMessageXp } from '../social/xp';
 import { checkFlood, checkRepeatedMessage, containsLink, logModeration } from '../admin/antispam';
@@ -70,6 +72,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
       markMessageProcessed(db, messageId);
     }
     bump('messagesProcessed');
+    incrementCounter(db, 'messages_processed'); // persistente: sobrevive al reinicio
 
     const isGroup = chatId.endsWith('@g.us');
     const groupId = isGroup ? chatId : null;
@@ -259,6 +262,13 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
         return; // silencio: el bot no está activado aquí.
       }
 
+      // Comando apagado en este grupo desde el panel (Lote 8). /activar y
+      // /desactivar nunca se pueden apagar (el panel los protege).
+      if (groupId && isCommandDisabled(db, groupId, def.name)) {
+        await ctx.reply('Nel, wey. Ese comando está desactivado en este grupo por un admin. Se vuelve a prender desde el panel de EL JEFE.');
+        return;
+      }
+
       if (def.groupOnly && !isGroup) {
         await ctx.reply('Ese comando solo funciona en grupos, wey.');
         return;
@@ -281,6 +291,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
       ctx.text = parsed.text;
       logCommand(db, groupId, senderJid, def.name);
       bump('commandsExecuted');
+      incrementCounter(db, 'commands_executed'); // persistente: sobrevive al reinicio
       try {
         await def.handler(ctx);
       } catch (err) {
