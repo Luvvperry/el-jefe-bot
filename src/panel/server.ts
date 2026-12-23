@@ -1,0 +1,262 @@
+import fs from 'fs';
+import path from 'path';
+import type Database from 'better-sqlite3';
+import express, { type Express, type Request, type Response, type NextFunction } from 'express';
+import type { BotConfig } from '../config';
+import { getBotState, formatUptime } from '../bot/state';
+import { listAllGroups, commandStats, recentAdminActions, addCredits } from '../database';
+import { arenaRanking, listArenaBattles } from '../database/cards';
+import {
+  getTorreProgress,
+  saveTorreProgress,
+  issueArcadeCode,
+} from '../database/lote4';
+import { resolveFloor, applyFloorWin, applyFloorLoss, repeatReward, TORRE_MAX_PISO } from '../social/torre';
+import { arcadeGame, creditsForScore } from '../social/arcade';
+import { torreHtml, arcadeHubHtml, arcadeGameHtml, ciudadHtml } from './lote4';
+import { getRecentErrors } from '../utils/logger';
+import { commandCount } from '../commands/registry';
+import { dashboardHtml } from './views';
+import { getLogger } from '../utils/logger';
+
+const log = getLogger();
+
+function escHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Página pública de la arena de un grupo: ranking de poder y últimas batallas. */
+export function arenaHtml(groupId: string, groupName: string | null, db: Database.Database): string {
+  const ranking = arenaRanking(db, groupId, 10);
+  const battles = listArenaBattles(db, groupId, 10);
+  const rows = ranking
+    .map(
+      (r, i) =>
+        `<tr><td>${i + 1}</td><td>${escHtml(r.name ?? r.user_jid.split('@')[0])}</td><td>${r.power.toLocaleString('es-MX')}</td><td>${r.cards}</td></tr>`,
+    )
+    .join('\n');
+  const battleRows = battles
+    .map(
+      (b) =>
+        `<li><b>${escHtml(b.winner_jid.split('@')[0])}</b> le ganó a <b>${escHtml(b.loser_jid.split('@')[0])}</b> (${b.winner_power.toLocaleString('es-MX')} vs ${b.loser_power.toLocaleString('es-MX')}) — ${escHtml(b.created_at.slice(0, 16).replace('T', ' '))}</li>`,
+    )
+    .join('\n');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena — EL JEFE</title>
+<style>body{font-family:sans-serif;background:#111318;color:#eee;max-width:720px;margin:0 auto;padding:24px}h1{color:#ffd700}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:8px;text-align:left}a{color:#ffd700}</style></head>
+<body><h1>⚔️ Arena de EL JEFE</h1><p>Grupo: <b>${escHtml(groupName ?? groupId)}</b></p>
+<h2>Top de poder</h2>
+${ranking.length === 0 ? '<p>Nadie tiene cartas todavía. ¡Saca la primera con /rw!</p>' : `<table><tr><th>#</th><th>Jugador</th><th>Poder</th><th>Cartas</th></tr>${rows}</table>`}
+<h2>Últimas batallas</h2>
+${battles.length === 0 ? '<p>Sin batallas todavía. Reta a alguien con /arena @persona.</p>' : `<ul>${battleRows}</ul>`}
+<p>El poder es la suma del valor de las 3 mejores cartas de cada jugador. Retos con /arena @persona en el grupo.</p>
+</body></html>`;
+}
+
+/** Autenticación básica: usuario "admin" + PANEL_PASSWORD. */
+function basicAuth(password: string) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const header = req.headers.authorization ?? '';
+    const [scheme, encoded] = header.split(' ');
+    if (scheme === 'Basic' && encoded) {
+      const decoded = Buffer.from(encoded, 'base64').toString('utf-8');
+      const sep = decoded.indexOf(':');
+      const user = decoded.slice(0, sep);
+      const pass = decoded.slice(sep + 1);
+      if (user === 'admin' && pass === password) {
+        next();
+        return;
+      }
+    }
+    res.setHeader('WWW-Authenticate', 'Basic realm="EL JEFE"');
+    res.status(401).send('Nel, wey. Pon la contraseña del panel.');
+  };
+}
+
+export function createPanel(config: BotConfig, db: Database.Database, aiAvailable: boolean): Express {
+  const app = express();
+  app.use(express.json());
+
+  // Health check público para o host (Render): responde 200 sem senha,
+  // para o deploy saber que o processo está vivo.
+  app.get('/healthz', (_req, res) => {
+    res.status(200).send('ok');
+  });
+
+  // La arena es pública por diseño: solo muestra el ranking del grupo y las
+  // batallas (nombres y poder), sin datos personales ni controles.
+  app.get('/arena', (req, res) => {
+    const groupId = String(req.query.group ?? '');
+    if (!groupId) {
+      res.status(400).send('Falta el grupo: /arena?group=<id del grupo>.');
+      return;
+    }
+    const group = listAllGroups(db).find((g) => g.id === groupId);
+    res.type('html').send(arenaHtml(groupId, group?.name ?? null, db));
+  });
+
+  // Lote 4 — páginas públicas de La Torre, Bazar Neón y Ciudad Neón.
+  // Mismo modelo que /arena: solo muestran el estado del juego del grupo,
+  // sin datos personales ni controles. Los juegos reportan su resultado y
+  // el servidor valida piso/modo y calcula la recompensa.
+  app.get('/torre', (req, res) => {
+    const groupId = String(req.query.group ?? '');
+    const userJid = String(req.query.user ?? '');
+    if (!groupId || !userJid) {
+      res.status(400).send('Falta el grupo o el usuario: abre el link que te manda el bot con /torre.');
+      return;
+    }
+    res.type('html').send(torreHtml(db, groupId, userJid));
+  });
+
+  app.get('/arcade', (req, res) => {
+    const groupId = String(req.query.group ?? '');
+    const userJid = String(req.query.user ?? '');
+    if (!groupId || !userJid) {
+      res.status(400).send('Falta el grupo o el usuario: abre el link que te manda el bot con /arcade.');
+      return;
+    }
+    res.type('html').send(arcadeHubHtml(groupId, userJid));
+  });
+
+  app.get('/arcade/:game', (req, res) => {
+    const gameId = String(req.params.game ?? '');
+    if (!arcadeGame(gameId)) {
+      res.status(404).send('Ese juego no existe, wey. Vuelve al Bazar Neón: /arcade.');
+      return;
+    }
+    res.type('html').send(arcadeGameHtml(gameId));
+  });
+
+  app.get('/ciudad', (req, res) => {
+    const groupId = String(req.query.group ?? '');
+    if (!groupId) {
+      res.status(400).send('Falta el grupo: /ciudad?group=<id del grupo>.');
+      return;
+    }
+    const group = listAllGroups(db).find((g) => g.id === groupId);
+    res.type('html').send(ciudadHtml(db, groupId, group?.name ?? null));
+  });
+
+  /** Resultado de un piso jugado en la web de La Torre. */
+  app.post('/api/torre/result', (req, res) => {
+    const groupId = String(req.body?.group ?? '');
+    const userJid = String(req.body?.user ?? '');
+    const mode = String(req.body?.mode ?? '');
+    const won = req.body?.won === true;
+    if (!groupId || !userJid || (mode !== 'subir' && mode !== 'repetir')) {
+      res.status(400).json({ error: 'Datos incompletos.' });
+      return;
+    }
+    const p = getTorreProgress(db, userJid, groupId);
+    const floor = mode === 'subir' ? p.piso + 1 : p.piso;
+    if (floor <= 0 || floor > TORRE_MAX_PISO) {
+      res.status(400).json({ error: 'No hay piso que jugar.' });
+      return;
+    }
+    // La recompensa se calcula en el servidor (el cliente solo reporta si
+    // ganó o perdió el minijuego de canvas).
+    const res2 = resolveFloor(p, floor, 99);
+    if (mode === 'repetir') {
+      const reward = repeatReward(floor, won);
+      const next = { ...p, esencia: p.esencia + reward.esencia, brasas: p.brasas + reward.brasas };
+      saveTorreProgress(db, next);
+      if (reward.credits > 0) {
+        addCredits(db, userJid, reward.credits);
+      }
+      res.json({ win: won, repeat: true, floor, credits: reward.credits, esencia: reward.esencia, brasas: reward.brasas, piso: next.piso });
+      return;
+    }
+    if (won) {
+      const next = applyFloorWin(p, res2);
+      saveTorreProgress(db, next);
+      addCredits(db, userJid, res2.credits);
+      res.json({ win: true, floor, boss: res2.boss, credits: res2.credits, esencia: res2.esencia, mana: res2.mana, piso: next.piso });
+    } else {
+      const next = applyFloorLoss(p, res2);
+      saveTorreProgress(db, next);
+      res.json({ win: false, floor, boss: res2.boss, piso: next.piso });
+    }
+  });
+
+  /** Fin de una partida del arcade: genera el código de premio. */
+  app.post('/api/arcade/finish', (req, res) => {
+    const gameId = String(req.body?.game ?? '');
+    const groupId = String(req.body?.group ?? '') || null;
+    const userJid = String(req.body?.user ?? '');
+    const score = Number(req.body?.score);
+    const game = arcadeGame(gameId);
+    if (!game || !userJid || !Number.isFinite(score)) {
+      res.status(400).json({ error: 'Datos incompletos.' });
+      return;
+    }
+    const credits = creditsForScore(game, score);
+    if (credits === null) {
+      res.status(400).json({ error: 'Ese puntaje no es válido, wey.' });
+      return;
+    }
+    const code = issueArcadeCode(db, userJid, groupId, gameId, Math.floor(score), credits);
+    res.json({ code: code.code, credits, score: Math.floor(score), game: gameId });
+  });
+
+  app.use(basicAuth(config.panelPassword));
+
+  app.get('/', (_req, res) => {
+    res.type('html').send(dashboardHtml());
+  });
+
+  app.get('/qr', (_req, res) => {
+    const qrPath = path.join(config.dataDir, 'qr.png');
+    if (fs.existsSync(qrPath)) {
+      res.sendFile(qrPath);
+    } else {
+      res.status(404).send('No hay QR pendiente. El bot ya está conectado o todavía no genera uno.');
+    }
+  });
+
+  app.get('/api/status', (_req, res) => {
+    const state = getBotState();
+    const stats = commandStats(db);
+    res.json({
+      connected: state.connected,
+      qrAvailable: state.qrAvailable,
+      uptime: formatUptime(),
+      startedAt: state.startedAt.toISOString(),
+      messagesProcessed: state.messagesProcessed,
+      commandsExecuted: state.commandsExecuted,
+      aiCalls: state.aiCalls,
+      stickersCreated: state.stickersCreated,
+      aiAvailable,
+      totalCommands: commandCount(),
+      totalCommandUses: stats.total,
+      topCommands: stats.byCommand,
+      groups: listAllGroups(db),
+      recentAdminActions: recentAdminActions(db, 10),
+      recentErrors: getRecentErrors(),
+      lastDisconnect: state.lastDisconnectAt ? { at: state.lastDisconnectAt.toISOString(), reason: state.lastDisconnectReason } : null,
+    });
+  });
+
+  app.post('/api/groups/:id/toggle', (req, res) => {
+    const id = decodeURIComponent(req.params.id);
+    const enabled = req.body?.enabled === true;
+    const { setGroupEnabled } = require('../database');
+    setGroupEnabled(db, id, enabled);
+    log.info(`Panel: grupo ${id} ${enabled ? 'activado' : 'desactivado'}`);
+    res.json({ ok: true, id, enabled });
+  });
+
+  return app;
+}
+
+export function startPanel(config: BotConfig, db: Database.Database, aiAvailable: boolean): ReturnType<Express['listen']> | null {
+  if (!config.panelEnabled) {
+    log.info('Panel web desactivado (PANEL_ENABLED=false).');
+    return null;
+  }
+  const app = createPanel(config, db, aiAvailable);
+  const server = app.listen(config.panelPort, () => {
+    log.info(`Panel de EL JEFE en http://localhost:${config.panelPort} (usuario: admin, contraseña en PANEL_PASSWORD)`);
+  });
+  return server;
+}

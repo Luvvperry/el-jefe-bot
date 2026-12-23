@@ -1,0 +1,16 @@
+services:
+  el-jefe:
+    build: .
+    container_name: el-jefe-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    volumes:
+      # Sesión de WhatsApp (QR escaneado) — NO la borres o tendrás que escanear de nuevo
+      - ./auth:/app/auth
+      # Base de datos SQLite, packs de stickers y QR
+      - ./data:/app/data
+      # Logs
+      - ./logs:/app/logs

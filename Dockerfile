@@ -1,0 +1,32 @@
+# EL JEFE — Bot de WhatsApp para grupos
+FROM node:20-slim
+
+# ffmpeg (stickers animados y audio30) + herramientas para compilar better-sqlite3
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    python3 \
+    make \
+    g++ \
+    curl \
+  && rm -rf /var/lib/apt/lists/*
+
+# yt-dlp en el PATH (el bot usa ./bin/yt-dlp si existe, si no, el del PATH).
+# Versión fijada igual a la instalada localmente (2026.12.12).
+RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp \
+    -o /usr/local/bin/yt-dlp && chmod +x /usr/local/bin/yt-dlp
+
+WORKDIR /app
+
+# Dependencias primero (caché de capas)
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Código y build
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+# Sesión de WhatsApp, base de datos y logs persistentes
+VOLUME ["/app/auth", "/app/data", "/app/logs"]
+EXPOSE 3000
+
+CMD ["node", "dist/src/index.js"]

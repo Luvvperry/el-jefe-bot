@@ -1,0 +1,24 @@
+# EL JEFE — deploy no Render (plano gratuito, sem API key: via Blueprint no painel).
+# O deploy é feito pelo painel do Render a partir do repositório GitHub.
+services:
+  - type: web
+    name: el-jefe-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PANEL_ENABLED
+        value: "true"
+      # A porta vem do ambiente do Render ($PORT); o bot lê process.env.PORT.
+      # Preencher no painel do Render (Environment):
+      #   GEMINI_API_KEY  — chave do Gemini (IA do bot)
+      #   PANEL_PASSWORD  — senha do painel web
+      #   PAIRING_PHONE   — número secundário do bot, só dígitos com DDI (ex. 56950413449)
+      # Na primeira subida sem sessão salva, o bot gera um código de
+      # vinculação de 8 dígitos no log — é só digitar no WhatsApp do número
+      # secundário (Dispositivos vinculados). No plano gratuito o disco é
+      # efêmero: a cada novo deploy é preciso vincular de novo.

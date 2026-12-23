@@ -1,0 +1,1036 @@
+import type { CommandDef, CommandContext } from '../types';
+import {
+  addCredits,
+  getCredits,
+  claimCooldown,
+  getCooldownRemaining,
+  logTransaction,
+  ensureUser,
+} from '../database';
+import {
+  getCharacter,
+  findCharacter,
+  countCharacters,
+  listCharacters,
+  addUserCard,
+  getUserCard,
+  findUserCardByName,
+  listUserCards,
+  countUserCards,
+  listGroupCards,
+  userCardValue,
+  userPower,
+  setFavorite,
+  clearFavorite,
+  getFavorite,
+  releaseCard,
+  transferCard,
+  upgradeCardCost,
+  upgradeCard,
+  setSpawn,
+  getSpawn,
+  claimSpawn,
+  createOffer,
+  getOffer,
+  listMarketOffers,
+  countMarketOffers,
+  cancelOffer,
+  buyOffer,
+  addWish,
+  removeWish,
+  listWishes,
+  createAuction,
+  getActiveAuction,
+  placeBid,
+  settleExpiredAuctions,
+  assignVillageJob,
+  listVillage,
+  harvestVillage,
+  getFragments,
+  addFragments,
+  createTrade,
+  getTrade,
+  acceptTrade,
+  recordBattle,
+  listArenaBattles,
+  arenaRanking,
+  VILLAGE_JOBS,
+  VILLAGE_MAX_MINUTES_PER_DAY,
+  AUCTION_DURATION_MS,
+  SPAWN_DURATION_MS,
+  type UserCardRow,
+} from '../database/cards';
+import { randomCharacter, RARITY_META, normalizeName, type Rarity } from '../data/characters';
+import { renderCard, renderUserCard, renderCollectionGrid } from '../cards/render';
+import { sanitize, shortJid, extractJidFromMention } from '../utils/text';
+
+const RW_COOLDOWN_MS = 60 * 1000;
+const STEAL_COOLDOWN_MS = 60 * 60 * 1000;
+const STEAL_CHANCE = 0.35;
+const ARENA_COOLDOWN_MS = 10 * 60 * 1000;
+const ARENA_PRIZE = 50;
+
+function displayName(ctx: CommandContext, jid: string): string {
+  if (jid === ctx.senderJid) return ctx.senderName;
+  return `@${shortJid(jid)}`;
+}
+
+function rarityLine(ch: { rarity: Rarity }): string {
+  const meta = RARITY_META[ch.rarity];
+  return `${meta.emoji} ${meta.label}`;
+}
+
+/** Envía una imagen de carta; en tests (sin socket real) cae a texto. */
+async function sendCardImage(ctx: CommandContext, buffer: Buffer, caption: string): Promise<void> {
+  const send = (ctx.sock as unknown as { sendMessage?: unknown })?.sendMessage;
+  if (typeof send === 'function') {
+    try {
+      await (send as (chatId: string, msg: unknown, opts?: unknown) => Promise<void>).call(ctx.sock, ctx.chatId, { image: buffer, caption }, { quoted: ctx.msg });
+      return;
+    } catch {
+      /* cae al texto */
+    }
+  }
+  await ctx.reply(caption);
+}
+
+function cardCaption(card: UserCardRow, ownerName?: string): string {
+  const value = userCardValue(card);
+  const lines = [
+    `🃏 *${card.name}*`,
+    `📺 Serie: ${card.series}`,
+    `${rarityLine(card)} · ${'★'.repeat(card.stars)}${'☆'.repeat(Math.max(0, 5 - card.stars))}`,
+    `🆙 Nivel ${card.level} · XP ${card.xp}/100`,
+    `🪙 Valor: ${value.toLocaleString('es-MX')} créditos`,
+  ];
+  if (card.favorite === 1) lines.push('❤️ Carta favorita (protegida)');
+  if (ownerName) lines.push(`👤 Dueño: ${ownerName}`);
+  return lines.join('\n');
+}
+
+/** Cierra subastas vencidas del grupo y mueve créditos/cartas. Devuelve los avisos. */
+async function settleAuctions(ctx: CommandContext): Promise<void> {
+  if (!ctx.groupId) return;
+  const settled = settleExpiredAuctions(ctx.db, ctx.groupId);
+  for (const s of settled) {
+    const a = s.auction;
+    if (s.winnerJid && s.amount > 0) {
+      const balance = getCredits(ctx.db, s.winnerJid);
+      if (balance < s.amount) {
+        // El ganador ya no tiene la feria: la carta vuelve al vendedor.
+        transferCard(ctx.db, a.card_id, a.seller_jid);
+        await ctx.send(
+          `⏰ *Subasta cerrada: ${a.name}*\n\nEl ganador @${shortJid(s.winnerJid)} ya no tenía los ${s.amount} créditos, así que la carta se quedó con @${shortJid(a.seller_jid)}.`,
+        );
+        continue;
+      }
+      addCredits(ctx.db, s.winnerJid, -s.amount);
+      addCredits(ctx.db, a.seller_jid, s.amount);
+      logTransaction(ctx.db, s.winnerJid, ctx.groupId, 'compra', -s.amount, `Ganó subasta: ${a.name}`);
+      logTransaction(ctx.db, a.seller_jid, ctx.groupId, 'ganancia', s.amount, `Vendió en subasta: ${a.name}`);
+      await ctx.send(
+        `⏰ *¡Subasta cerrada!*\n\n🃏 *${a.name}* (${rarityLine(a)}) se la llevó @${shortJid(s.winnerJid)} por *${s.amount} créditos*.\n💰 @${shortJid(a.seller_jid)} cobró la feria. ¡Felicidades, crack!`,
+      );
+    } else {
+      await ctx.send(
+        `⏰ *Subasta cerrada: ${a.name}*\n\nNadie pujó, wey. La carta se quedó con @${shortJid(a.seller_jid)}.`,
+      );
+    }
+  }
+}
+
+/** Resuelve el objetivo de un comando: mención o @número en el texto. */
+function targetJid(ctx: CommandContext): string | null {
+  return ctx.mentionedJids[0] ?? extractJidFromMention(ctx.text) ?? null;
+}
+
+function parsePrice(raw: string | undefined): number | null {
+  if (!raw) return null;
+  const n = Number.parseInt(raw.replace(/[^0-9]/g, ''), 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export const cartasCommands: CommandDef[] = [
+  {
+    name: 'rw',
+    description: 'Sacar un personaje aleatorio: queda suelto 2 min para que alguien lo reclame con /c.',
+    usage: '/rw',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const cd = claimCooldown(ctx.db, `rw:${groupId}`, RW_COOLDOWN_MS);
+      if (!cd.ok) {
+        const s = Math.ceil((cd.nextAt - Date.now()) / 1000);
+        await ctx.reply(`Tranquilo, wey. El próximo personaje sale en ${s}s.`);
+        return;
+      }
+      const ch = randomCharacter();
+      setSpawn(ctx.db, groupId, ch.id);
+      const img = await renderCard(ch);
+      await sendCardImage(
+        ctx,
+        img,
+        `🎲 *¡Salió un personaje, weyes!*\n\n🃏 *${ch.name}* — ${ch.series}\n${rarityLine(ch)} · 🪙 ${ch.baseValue.toLocaleString('es-MX')} créditos\n\n¡El primero que escriba /c se lo queda! Tienen 2 minutos ⏳`,
+      );
+    },
+  },
+  {
+    name: 'c',
+    description: 'Reclamar el personaje que salió con /rw (solo si aún no tiene dueño).',
+    usage: '/c',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const res = claimSpawn(ctx.db, groupId, ctx.senderJid);
+      if (!res.ok) {
+        if (res.reason === 'claimed') {
+          await ctx.reply('Nel, wey, ese personaje ya tiene dueño. Espera al próximo /rw.');
+        } else {
+          await ctx.reply('No hay ningún personaje suelto ahorita, wey. Saca uno con /rw.');
+        }
+        return;
+      }
+      const ch = getCharacter(ctx.db, res.characterId);
+      const cardId = addUserCard(ctx.db, ctx.senderJid, groupId, res.characterId);
+      const card = getUserCard(ctx.db, cardId);
+      const img = card ? await renderUserCard(card, ctx.senderName) : null;
+      const caption =
+        `🎉 *¡${ctx.senderName} reclamó la carta!*\n\n` +
+        (card ? cardCaption(card, ctx.senderName) : `🃏 *${ch?.name ?? '???'}*`) +
+        `\n\nMira tu colección con /coleccion`;
+      if (img) await sendCardImage(ctx, img, caption);
+      else await ctx.reply(caption);
+    },
+  },
+  {
+    name: 'coleccion',
+    description: 'Tu colección de cartas en imagen (9 por página).',
+    usage: '/coleccion [página]',
+    category: 'cartas',
+    handler: async (ctx) => {
+      const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
+      const total = countUserCards(ctx.db, ctx.senderJid, ctx.groupId ?? undefined);
+      if (total === 0) {
+        await ctx.reply('No tienes cartas todavía, wey. Saca una con /rw y reclámala con /c.');
+        return;
+      }
+      const pages = Math.ceil(total / 9);
+      const cards = listUserCards(ctx.db, ctx.senderJid, ctx.groupId ?? undefined, page, 9);
+      const grid = await renderCollectionGrid(cards);
+      const totalValue = listUserCards(ctx.db, ctx.senderJid, ctx.groupId ?? undefined, 1, 1000).reduce((a, c) => a + userCardValue(c), 0);
+      const caption =
+        `🃏 *Tu colección* — página ${Math.min(page, pages)}/${pages}\n` +
+        `📦 ${total} ${total === 1 ? 'carta' : 'cartas'} · 💰 Valor total: ${totalValue.toLocaleString('es-MX')} créditos\n` +
+        (pages > 1 ? `Usa /coleccion ${Math.min(page + 1, pages)} para ver la siguiente página.` : '');
+      if (grid) await sendCardImage(ctx, grid, caption);
+      else await ctx.reply(caption);
+    },
+  },
+  {
+    name: 'carta',
+    description: 'Ficha de un personaje: imagen, rareza, valor, nivel y dueño.',
+    usage: '/carta <nombre>',
+    category: 'cartas',
+    handler: async (ctx) => {
+      const query = sanitize(ctx.text, 100);
+      if (!query) {
+        await ctx.reply('¿Qué carta quieres ver, wey? Uso: /carta <nombre> (ej: /carta goku).');
+        return;
+      }
+      const ch = findCharacter(ctx.db, query);
+      if (!ch) {
+        await ctx.reply(`Nel, no conozco a "${query}", wey. Mira todos con /personajes.`);
+        return;
+      }
+      const mine = ctx.groupId ? findUserCardByName(ctx.db, ctx.senderJid, ctx.groupId, ch.name) : null;
+      if (mine) {
+        const img = await renderUserCard(mine, ctx.senderName);
+        await sendCardImage(ctx, img, cardCaption(mine, ctx.senderName));
+        return;
+      }
+      const img = await renderCard(ch);
+      await sendCardImage(
+        ctx,
+        img,
+        `🃏 *${ch.name}*\n📺 Serie: ${ch.series}\n${rarityLine(ch)} · ${'★'.repeat(RARITY_META[ch.rarity].stars)}\n🪙 Valor base: ${ch.baseValue.toLocaleString('es-MX')} créditos\n\nNo la tienes todavía, wey. ¡Cázala con /rw!`,
+      );
+    },
+  },
+  {
+    name: 'deseos',
+    description: 'Tu lista de deseos: /deseos <nombre> agrega, /deseos quitar <nombre> quita, /deseos lista los tuyos.',
+    usage: '/deseos [nombre | quitar <nombre>]',
+    category: 'cartas',
+    handler: async (ctx) => {
+      const text = sanitize(ctx.text, 100);
+      if (!text) {
+        const wishes = listWishes(ctx.db, ctx.senderJid);
+        if (wishes.length === 0) {
+          await ctx.reply('No tienes deseos todavía, wey. Agrega uno con /deseos <nombre> (ej: /deseos gojo).');
+          return;
+        }
+        const lines = wishes.map((w) => `• ${w.name} — ${w.series} · ${rarityLine(w)}`);
+        await ctx.reply(`💭 *Tu lista de deseos*\n\n${lines.join('\n')}\n\nPara quitar uno: /deseos quitar <nombre>`);
+        return;
+      }
+      const quitar = text.match(/^quitar\s+(.+)$/i);
+      const name = quitar ? quitar[1] : text;
+      const ch = findCharacter(ctx.db, name);
+      if (!ch) {
+        await ctx.reply(`Nel, no conozco a "${name}", wey. Mira todos con /personajes.`);
+        return;
+      }
+      if (quitar) {
+        const ok = removeWish(ctx.db, ctx.senderJid, ch.id);
+        await ctx.reply(ok ? `Ya quité a *${ch.name}* de tus deseos, wey.` : `*${ch.name}* ni estaba en tus deseos, wey.`);
+        return;
+      }
+      const added = addWish(ctx.db, ctx.senderJid, ch.id);
+      await ctx.reply(added ? `💭 *${ch.name}* ya está en tu lista de deseos, wey. ¡Ojalá te salga en /rw!` : `*${ch.name}* ya estaba en tu lista de deseos, wey.`);
+    },
+  },
+  {
+    name: 'album',
+    description: 'Cartas con dueño en este grupo: quién tiene qué.',
+    usage: '/album [página]',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
+      const cards = listGroupCards(ctx.db, groupId, page, 30);
+      if (cards.length === 0) {
+        await ctx.reply('Nadie tiene cartas en este grupo todavía, wey. ¡Saca la primera con /rw!');
+        return;
+      }
+      const byOwner = new Map<string, UserCardRow[]>();
+      for (const c of cards) {
+        const list = byOwner.get(c.user_jid) ?? [];
+        list.push(c);
+        byOwner.set(c.user_jid, list);
+      }
+      const lines: string[] = [`📖 *Álbum del grupo* — página ${page}`, ''];
+      for (const [jid, list] of byOwner) {
+        lines.push(`👤 ${displayName(ctx, jid)} (${list.length}):`);
+        for (const c of list) {
+          lines.push(`   • ${c.name} — ${rarityLine(c)} · Nv ${c.level}`);
+        }
+        lines.push('');
+      }
+      lines.push('Usa /album 2 para ver más.');
+      await ctx.reply(lines.join('\n'));
+    },
+  },
+  {
+    name: 'mercado',
+    description: 'Cartas a la venta en este grupo, con precio y vendedor.',
+    usage: '/mercado [página]',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      await settleAuctions(ctx);
+      const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
+      const total = countMarketOffers(ctx.db, groupId);
+      if (total === 0) {
+        await ctx.reply('El mercado está vacío, wey. Vende una carta con /vender <nombre> <precio>.');
+        return;
+      }
+      const offers = listMarketOffers(ctx.db, groupId, page, 10);
+      const lines: string[] = [`🛒 *Mercado del grupo* — ${total} ${total === 1 ? 'oferta' : 'ofertas'}`, ''];
+      for (const o of offers) {
+        lines.push(`• 🃏 *${o.name}* — ${rarityLine(o)} · Nv ${o.level} · ${'★'.repeat(o.stars)}`);
+        lines.push(`   💰 ${o.price.toLocaleString('es-MX')} créditos · Vende: ${displayName(ctx, o.seller_jid)} · Código: \`${o.code}\``);
+      }
+      lines.push('');
+      lines.push('Para comprar: /compraroferta <código> · Detalle: /oferta <código>');
+      await ctx.reply(lines.join('\n'));
+    },
+  },
+  {
+    name: 'vender',
+    description: 'Poner una carta tuya a la venta en el mercado del grupo.',
+    usage: '/vender <nombre> <precio>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const price = parsePrice(ctx.args[ctx.args.length - 1]);
+      const name = sanitize(ctx.args.slice(0, -1).join(' '), 100);
+      if (!price || !name) {
+        await ctx.reply('Uso: /vender <nombre> <precio> (ej: /vender goku 5000).');
+        return;
+      }
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey. Mira tu colección con /coleccion.`);
+        return;
+      }
+      if (card.favorite === 1) {
+        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. Usa /favorita ${card.name} otra vez para quitarle la protección y luego véndela.`);
+        return;
+      }
+      const code = createOffer(ctx.db, groupId, ctx.senderJid, card.id, price);
+      if (!code) {
+        await ctx.reply('No se pudo poner en venta, wey. ¿Ya está en venta o en subasta?');
+        return;
+      }
+      await ctx.reply(
+        `🛒 *¡A la venta, wey!*\n\n🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 Precio: ${price.toLocaleString('es-MX')} créditos\n🔑 Código de oferta: \`${code}\`\n\nAlguien la puede comprar con /compraroferta ${code}. Para quitarla: /cancelaroferta ${code}.`,
+      );
+    },
+  },
+  {
+    name: 'oferta',
+    description: 'Ver el detalle de una oferta del mercado por su código.',
+    usage: '/oferta <código>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
+      if (!code) {
+        await ctx.reply('Uso: /oferta <código> (ej: /oferta AB12). Mira el mercado con /mercado.');
+        return;
+      }
+      const offer = getOffer(ctx.db, code);
+      if (!offer) {
+        await ctx.reply(`Nel, no hay ninguna oferta con el código \`${code}\`, wey.`);
+        return;
+      }
+      const ch = getCharacter(ctx.db, offer.character_id);
+      const img = ch ? await renderCard(ch, { level: offer.level, stars: offer.stars, value: Math.round(offer.base_value * (1 + 0.15 * (offer.level - 1))) }) : null;
+      const caption =
+        `🛒 *Oferta \`${offer.code}\`*\n\n🃏 *${offer.name}* — ${offer.series}\n${rarityLine(offer)} · ${'★'.repeat(offer.stars)} · Nv ${offer.level}\n` +
+        `💰 Precio: ${offer.price.toLocaleString('es-MX')} créditos\n👤 Vende: ${displayName(ctx, offer.seller_jid)}\n\nPara comprarla: /compraroferta ${offer.code}`;
+      if (img) await sendCardImage(ctx, img, caption);
+      else await ctx.reply(caption);
+    },
+  },
+  {
+    name: 'compraroferta',
+    description: 'Comprar una carta del mercado por su código de oferta.',
+    usage: '/compraroferta <código>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
+      if (!code) {
+        await ctx.reply('Uso: /compraroferta <código> (ej: /compraroferta AB12). Mira el mercado con /mercado.');
+        return;
+      }
+      const offer = getOffer(ctx.db, code);
+      if (!offer) {
+        await ctx.reply(`Nel, no hay ninguna oferta con el código \`${code}\`, wey.`);
+        return;
+      }
+      if (offer.seller_jid === ctx.senderJid) {
+        await ctx.reply('Esa oferta es tuya, wey. Para quitarla usa /cancelaroferta.');
+        return;
+      }
+      const balance = getCredits(ctx.db, ctx.senderJid);
+      if (balance < offer.price) {
+        await ctx.reply(`No te alcanza, wey. *${offer.name}* cuesta ${offer.price.toLocaleString('es-MX')} créditos y tienes ${balance}. Gana feria con /trabajar o /pescar.`);
+        return;
+      }
+      const bought = buyOffer(ctx.db, code, ctx.senderJid);
+      if (!bought) {
+        await ctx.reply('Alguien te la ganó, wey. Esa oferta ya no existe.');
+        return;
+      }
+      addCredits(ctx.db, ctx.senderJid, -offer.price);
+      addCredits(ctx.db, offer.seller_jid, offer.price);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'compra', -offer.price, `Compró carta en mercado: ${offer.name}`);
+      logTransaction(ctx.db, offer.seller_jid, groupId, 'ganancia', offer.price, `Vendió carta en mercado: ${offer.name}`);
+      await ctx.reply(
+        `🎉 *¡Carta comprada, wey!*\n\n🃏 *${offer.name}* ahora es tuya.\n💰 Pagaste ${offer.price.toLocaleString('es-MX')} créditos a ${displayName(ctx, offer.seller_jid)}.\n\nMírala en tu colección con /coleccion.`,
+      );
+    },
+  },
+  {
+    name: 'cancelaroferta',
+    description: 'Cancelar una oferta tuya del mercado por su código.',
+    usage: '/cancelaroferta <código>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
+      if (!code) {
+        await ctx.reply('Uso: /cancelaroferta <código> (ej: /cancelaroferta AB12).');
+        return;
+      }
+      const ok = cancelOffer(ctx.db, code, ctx.senderJid);
+      await ctx.reply(ok ? `Listo, wey. La oferta \`${code}\` quedó cancelada y la carta volvió a tu colección.` : `Nel, no hay una oferta \`${code}\` que sea tuya, wey.`);
+    },
+  },
+  {
+    name: 'regalar',
+    description: 'Regalar una carta tuya a alguien del grupo.',
+    usage: '/regalar @persona <nombre>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const to = targetJid(ctx);
+      if (!to) {
+        await ctx.reply('¿A quién le regalas, wey? Uso: /regalar @persona <nombre>.');
+        return;
+      }
+      if (to === ctx.senderJid) {
+        await ctx.reply('Nel, wey, no te puedes regalar a ti mismo. Qué chiste.');
+        return;
+      }
+      const name = sanitize(ctx.text.replace(/@\d{6,20}/g, '').trim(), 100);
+      if (!name) {
+        await ctx.reply('¿Qué carta le regalas, wey? Uso: /regalar @persona <nombre>.');
+        return;
+      }
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        return;
+      }
+      if (card.favorite === 1) {
+        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. No se puede regalar ni vender.`);
+        return;
+      }
+      if (card.on_sale === 1) {
+        await ctx.reply(`*${card.name}* está en venta o en subasta, wey. Quítala primero.`);
+        return;
+      }
+      ensureUser(ctx.db, to);
+      transferCard(ctx.db, card.id, to);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Regaló ${card.name} a ${to}`);
+      await ctx.reply(
+        `🎁 *¡Regalo entregado, crack!*\n\n${ctx.senderName} le regaló 🃏 *${card.name}* a ${displayName(ctx, to)}.\n¡Qué detalle, wey!`,
+      );
+    },
+  },
+  {
+    name: 'secuestrar',
+    description: 'Intentar robar una carta de alguien (35% de éxito, 1 h de espera; la favorita está protegida).',
+    usage: '/secuestrar @persona <nombre>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const victim = targetJid(ctx);
+      if (!victim) {
+        await ctx.reply('¿A quién quieres secuestrarle la carta, wey? Uso: /secuestrar @persona <nombre>.');
+        return;
+      }
+      if (victim === ctx.senderJid) {
+        await ctx.reply('Nel, wey, no te puedes robar a ti mismo.');
+        return;
+      }
+      const name = sanitize(ctx.text.replace(/@\d{6,20}/g, '').trim(), 100);
+      if (!name) {
+        await ctx.reply('¿Qué carta quieres secuestrar, wey? Uso: /secuestrar @persona <nombre>.');
+        return;
+      }
+      const card = findUserCardByName(ctx.db, victim, groupId, name);
+      if (!card) {
+        await ctx.reply(`${displayName(ctx, victim)} no tiene a "${name}" en este grupo, wey.`);
+        return;
+      }
+      if (card.favorite === 1) {
+        await ctx.reply(`Nel, wey. *${card.name}* es la favorita de ${displayName(ctx, victim)}: está protegida y no se puede robar.`);
+        return;
+      }
+      if (card.on_sale === 1) {
+        await ctx.reply(`*${card.name}* está en venta o en subasta, wey. No se puede secuestrar.`);
+        return;
+      }
+      const cd = claimCooldown(ctx.db, `secuestrar:${ctx.senderJid}`, STEAL_COOLDOWN_MS);
+      if (!cd.ok) {
+        const mins = Math.ceil((cd.nextAt - Date.now()) / 60000);
+        await ctx.reply(`Tranquilo, ratero. Ya intentaste hace poco: espera ${mins} min para volver a secuestrar.`);
+        return;
+      }
+      if (Math.random() < STEAL_CHANCE) {
+        transferCard(ctx.db, card.id, ctx.senderJid);
+        logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Secuestró ${card.name} a ${victim}`);
+        await ctx.reply(
+          `🥷 *¡Secuestro exitoso, wey!*\n\n${ctx.senderName} se llevó 🃏 *${card.name}* de ${displayName(ctx, victim)}.\n¡Qué rata, pero qué crack! La carta ya es tuya.`,
+        );
+      } else {
+        await ctx.reply(
+          `🚨 *¡Te cacharon, wey!*\n\n${ctx.senderName} intentó secuestrar a *${card.name}* y ${displayName(ctx, victim)} lo mandó a volar.\nLa carta se quedó con su dueño. Inténtalo en 1 hora.`,
+        );
+      }
+    },
+  },
+  {
+    name: 'aldea',
+    description: 'Aldea AFK: tus cartas trabajan solas (mandado, pesca, mina, patrulla, expedición), máx. 8 h por carta al día.',
+    usage: '/aldea [nombre] [trabajo]',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const jobs = Object.entries(VILLAGE_JOBS).map(([k, j]) => `${j.emoji} ${k} (${j.creditsPerHour} 🪙/h, ${j.xpPerHour} XP/h)`).join('\n');
+      if (ctx.args.length < 2) {
+        const rows = listVillage(ctx.db, ctx.senderJid);
+        const frags = getFragments(ctx.db, ctx.senderJid);
+        const lines: string[] = ['🏡 *Tu aldea*', ''];
+        if (rows.length === 0) {
+          lines.push('Nadie está trabajando ahorita, wey.');
+        } else {
+          for (const r of rows) {
+            const job = VILLAGE_JOBS[r.job];
+            const mins = Math.floor((Date.now() - r.started_at) / 60000);
+            const doneToday = r.minutes_today >= VILLAGE_MAX_MINUTES_PER_DAY;
+            lines.push(
+              doneToday
+                ? `• 🃏 *${r.name}* (Nv ${r.level}) — ${job?.emoji ?? ''} ${job?.label ?? r.job} · ya cumplió sus 8 h de hoy 😴`
+                : `• 🃏 *${r.name}* (Nv ${r.level}) — ${job?.emoji ?? ''} ${job?.label ?? r.job} · lleva ${mins} min`,
+            );
+          }
+          lines.push('');
+          lines.push('Cobra lo ganado con /cosechar.');
+        }
+        lines.push('');
+        lines.push(`💠 Fragmentos: ${frags}`);
+        lines.push(`Trabajos (máx. ${VILLAGE_MAX_MINUTES_PER_DAY / 60} h por carta al día):`);
+        lines.push(jobs);
+        lines.push('');
+        lines.push('Para mandar a trabajar: /aldea <nombre> <trabajo> (ej: /aldea goku mina).');
+        await ctx.reply(lines.join('\n'));
+        return;
+      }
+      const job = normalizeName(ctx.args[ctx.args.length - 1]);
+      const name = sanitize(ctx.args.slice(0, -1).join(' '), 100);
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        return;
+      }
+      const res = assignVillageJob(ctx.db, ctx.senderJid, card.id, job);
+      if (!res.ok) {
+        await ctx.reply(`Nel, wey: ${res.reason}.\n\nTrabajos: ${Object.keys(VILLAGE_JOBS).join(', ')}`);
+        return;
+      }
+      const j = VILLAGE_JOBS[job];
+      await ctx.reply(
+        `🏡 *¡A trabajar, wey!*\n\n🃏 *${card.name}* se fue a ${j.label.toLowerCase()} ${j.emoji}.\nGana ${j.creditsPerHour} créditos y ${j.xpPerHour} XP de carta por hora, hasta 8 h al día.\nCobra con /cosechar cuando quieras.`,
+      );
+    },
+  },
+  {
+    name: 'cosechar',
+    description: 'Cobrar lo que tus cartas ganaron trabajando en la aldea (créditos, XP de carta y fragmentos).',
+    usage: '/cosechar',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const res = harvestVillage(ctx.db, ctx.senderJid);
+      if (res.perCard.length === 0) {
+        await ctx.reply('No tienes cartas trabajando en la aldea, wey. Manda una con /aldea <nombre> <trabajo>.');
+        return;
+      }
+      const totalMinutes = res.perCard.reduce((a, p) => a + p.minutes, 0);
+      if (totalMinutes === 0) {
+        await ctx.reply('Tus cartas apenas empezaron, wey. Déjalas trabajar un rato y vuelve con /cosechar.');
+        return;
+      }
+      if (res.credits > 0) {
+        addCredits(ctx.db, ctx.senderJid, res.credits);
+        logTransaction(ctx.db, ctx.senderJid, groupId, 'ganancia', res.credits, 'Cosecha de la aldea');
+      }
+      if (res.fragments > 0) addFragments(ctx.db, ctx.senderJid, res.fragments);
+      const lines: string[] = ['🌾 *¡Cosecha lista, wey!*', ''];
+      for (const p of res.perCard) {
+        if (p.minutes === 0) continue;
+        const up = p.leveledUp > 0 ? ` · 🆙 ¡subió ${p.leveledUp} ${p.leveledUp === 1 ? 'nivel' : 'niveles'}!` : '';
+        lines.push(`• 🃏 *${p.name}* (${p.job}): ${p.minutes} min → +${p.credits} 🪙, +${p.xp} XP${up}${p.done ? ' · ya cumplió sus 8 h de hoy' : ''}`);
+      }
+      lines.push('');
+      lines.push(`💰 Total: +${res.credits} créditos${res.fragments > 0 ? ` · 💠 +${res.fragments} fragmentos` : ''}`);
+      lines.push(`Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`);
+      await ctx.reply(lines.join('\n'));
+    },
+  },
+  {
+    name: 'arena',
+    description: 'Arena del grupo: ranking de poder, batallas y página web. /arena @persona para retar.',
+    usage: '/arena [@persona]',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const panelUrl = `http://localhost:${ctx.config.panelPort}/arena?group=${encodeURIComponent(groupId)}`;
+      const rival = targetJid(ctx);
+      if (!rival) {
+        const ranking = arenaRanking(ctx.db, groupId, 5);
+        const battles = listArenaBattles(ctx.db, groupId, 3);
+        const lines: string[] = ['⚔️ *Arena del grupo*', ''];
+        if (ranking.length === 0) {
+          lines.push('Nadie tiene cartas todavía, wey. ¡Saca la primera con /rw!');
+        } else {
+          lines.push('*Top de poder:*');
+          ranking.forEach((r, i) => {
+            lines.push(`${i + 1}. ${displayName(ctx, r.user_jid)} — ${r.power.toLocaleString('es-MX')} de poder (${r.cards} cartas)`);
+          });
+          lines.push('');
+        }
+        if (battles.length > 0) {
+          lines.push('*Últimas batallas:*');
+          for (const b of battles) {
+            lines.push(`• ${displayName(ctx, b.winner_jid)} le ganó a ${displayName(ctx, b.loser_jid)} (${b.winner_power} vs ${b.loser_power})`);
+          }
+          lines.push('');
+        }
+        lines.push('Para retar a alguien: /arena @persona (el ganador se lleva 50 créditos).');
+        lines.push(`🌐 Arena web del grupo: ${panelUrl}`);
+        lines.push('(La página vive en el panel del bot; ábrela donde corre el bot.)');
+        await ctx.reply(lines.join('\n'));
+        return;
+      }
+      if (rival === ctx.senderJid) {
+        await ctx.reply('Nel, wey, no puedes pelear contra ti mismo.');
+        return;
+      }
+      const myPower = userPower(ctx.db, ctx.senderJid, groupId);
+      const rivalPower = userPower(ctx.db, rival, groupId);
+      if (myPower === 0) {
+        await ctx.reply('No tienes cartas, wey. Saca una con /rw primero.');
+        return;
+      }
+      if (rivalPower === 0) {
+        await ctx.reply(`${displayName(ctx, rival)} no tiene cartas, wey. No hay con qué pelear.`);
+        return;
+      }
+      const cd = claimCooldown(ctx.db, `arena:${ctx.senderJid}`, ARENA_COOLDOWN_MS);
+      if (!cd.ok) {
+        const mins = Math.ceil((cd.nextAt - Date.now()) / 60000);
+        await ctx.reply(`Tranquilo, guerrero. Tu próxima batalla es en ${mins} min.`);
+        return;
+      }
+      const myRoll = myPower * (0.85 + Math.random() * 0.3);
+      const rivalRoll = rivalPower * (0.85 + Math.random() * 0.3);
+      const iWin = myRoll >= rivalRoll;
+      const winner = iWin ? ctx.senderJid : rival;
+      const loser = iWin ? rival : ctx.senderJid;
+      const winnerPower = iWin ? myPower : rivalPower;
+      const loserPower = iWin ? rivalPower : myPower;
+      recordBattle(ctx.db, groupId, winner, loser, winnerPower, loserPower);
+      const loserBalance = getCredits(ctx.db, loser);
+      const prize = Math.min(ARENA_PRIZE, loserBalance);
+      if (prize > 0) {
+        addCredits(ctx.db, loser, -prize);
+        addCredits(ctx.db, winner, prize);
+        logTransaction(ctx.db, winner, groupId, 'ganancia', prize, `Ganó batalla de arena vs ${loser}`);
+        logTransaction(ctx.db, loser, groupId, 'gasto', -prize, `Perdió batalla de arena vs ${winner}`);
+      }
+      await ctx.reply(
+        `⚔️ *¡BATALLA EN LA ARENA!*\n\n` +
+        `🥊 ${displayName(ctx, ctx.senderJid)} (${myPower.toLocaleString('es-MX')} de poder) vs ${displayName(ctx, rival)} (${rivalPower.toLocaleString('es-MX')} de poder)\n\n` +
+        `🏆 *¡Ganó ${displayName(ctx, winner)}!* (${Math.round(iWin ? myRoll : rivalRoll).toLocaleString('es-MX')} vs ${Math.round(iWin ? rivalRoll : myRoll).toLocaleString('es-MX')})\n` +
+        (prize > 0 ? `💰 Se lleva ${prize} créditos de ${displayName(ctx, loser)}.` : `💰 ${displayName(ctx, loser)} no tenía feria que perder, wey.`) +
+        `\n\nMira el ranking con /arena y la página web: ${panelUrl}`,
+      );
+    },
+  },
+  {
+    name: 'subasta',
+    description: 'Subastar una carta 10 minutos: las pujas son números sueltos en el chat.',
+    usage: '/subasta <nombre> <precio inicial>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      await settleAuctions(ctx);
+      const price = parsePrice(ctx.args[ctx.args.length - 1]);
+      const name = sanitize(ctx.args.slice(0, -1).join(' '), 100);
+      if (!price || !name) {
+        await ctx.reply('Uso: /subasta <nombre> <precio inicial> (ej: /subasta goku 1000).');
+        return;
+      }
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        return;
+      }
+      if (card.favorite === 1) {
+        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. No se puede subastar.`);
+        return;
+      }
+      const auction = createAuction(ctx.db, groupId, ctx.senderJid, card.id, price);
+      if (!auction) {
+        await ctx.reply('No se pudo crear la subasta, wey. ¿Ya hay una activa en el grupo o la carta está en venta?');
+        return;
+      }
+      const img = await renderUserCard(card, ctx.senderName);
+      await sendCardImage(
+        ctx,
+        img,
+        `🔨 *¡SUBASTA ABIERTA, WEYES!*\n\n🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 Precio inicial: ${price.toLocaleString('es-MX')} créditos\n⏰ Dura 10 minutos — termina a las ${new Date(auction.ends_at).toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' })}\n\nPara pujar, escriban un número en el chat (mínimo +10 créditos sobre la puja actual).\nEl mejor postor se la lleva y el vendedor cobra. ¡A pujar!`,
+      );
+    },
+  },
+  {
+    name: 'mejorar',
+    description: 'Subir de nivel una carta: cuesta créditos y fragmentos, y aumenta su valor.',
+    usage: '/mejorar <nombre>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const name = sanitize(ctx.text, 100);
+      if (!name) {
+        await ctx.reply('¿Qué carta mejoras, wey? Uso: /mejorar <nombre> (ej: /mejorar goku).');
+        return;
+      }
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        return;
+      }
+      const cost = upgradeCardCost(card);
+      const balance = getCredits(ctx.db, ctx.senderJid);
+      const frags = getFragments(ctx.db, ctx.senderJid);
+      if (balance < cost.credits || frags < cost.fragments) {
+        await ctx.reply(
+          `No te alcanza, wey.\n\nMejorar *${card.name}* a Nv ${card.level + 1} cuesta ${cost.credits} créditos y ${cost.fragments} fragmentos.\nTienes ${balance} créditos y ${frags} fragmentos.\nGana fragmentos trabajando en la aldea con /aldea y /cosechar.`,
+        );
+        return;
+      }
+      addCredits(ctx.db, ctx.senderJid, -cost.credits);
+      addFragments(ctx.db, ctx.senderJid, -cost.fragments);
+      const upgraded = upgradeCard(ctx.db, card.id);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Mejoró carta: ${card.name} a Nv ${upgraded?.level ?? card.level + 1}`);
+      const newValue = upgraded ? userCardValue(upgraded) : 0;
+      await ctx.reply(
+        `🆙 *¡${card.name} subió de nivel!*\n\nAhora es Nv ${upgraded?.level} · ${'★'.repeat(upgraded?.stars ?? card.stars)}\n🪙 Nuevo valor: ${newValue.toLocaleString('es-MX')} créditos\n💰 Te costó ${cost.credits} créditos y ${cost.fragments} fragmentos.`,
+      );
+    },
+  },
+  {
+    name: 'personajes',
+    description: 'Lista de todos los personajes del catálogo (20 por página).',
+    usage: '/personajes [página]',
+    category: 'cartas',
+    handler: async (ctx) => {
+      const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
+      const total = countCharacters(ctx.db);
+      const pages = Math.ceil(total / 20);
+      const chars = listCharacters(ctx.db, Math.min(page, pages), 20);
+      const lines: string[] = [`📚 *Personajes* — página ${Math.min(page, pages)}/${pages} (${total} en total)`, ''];
+      for (const c of chars) {
+        lines.push(`${RARITY_META[c.rarity].emoji} *${c.name}* — ${c.series} · ${c.baseValue.toLocaleString('es-MX')} 🪙`);
+      }
+      lines.push('');
+      lines.push(pages > 1 ? `Usa /personajes ${Math.min(page + 1, pages)} para ver más.` : '');
+      await ctx.reply(lines.join('\n'));
+    },
+  },
+  {
+    name: 'favorita',
+    description: 'Proteger una carta: tu favorita no se puede robar, vender ni regalar.',
+    usage: '/favorita <nombre>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const name = sanitize(ctx.text, 100);
+      if (!name) {
+        const fav = getFavorite(ctx.db, ctx.senderJid, groupId);
+        if (!fav) {
+          await ctx.reply('No tienes favorita todavía, wey. Uso: /favorita <nombre>.');
+          return;
+        }
+        await ctx.reply(`❤️ Tu favorita es *${fav.name}* (Nv ${fav.level}). Está protegida: nadie te la puede robar ni la puedes vender.`);
+        return;
+      }
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        return;
+      }
+      const current = getFavorite(ctx.db, ctx.senderJid, groupId);
+      if (current && current.id === card.id) {
+        clearFavorite(ctx.db, ctx.senderJid, card.id);
+        await ctx.reply(`Listo, wey. *${card.name}* ya no es tu favorita: ahora sí se puede robar, vender o regalar.`);
+        return;
+      }
+      setFavorite(ctx.db, ctx.senderJid, card.id);
+      await ctx.reply(`❤️ *${card.name}* ahora es tu carta favorita, wey.\nEstá protegida: no se puede robar con /secuestrar, ni vender, ni regalar, ni subastar.`);
+    },
+  },
+  {
+    name: 'liberar',
+    description: 'Vender una carta al banco por el 50% de su valor.',
+    usage: '/liberar <nombre>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const name = sanitize(ctx.text, 100);
+      if (!name) {
+        await ctx.reply('¿Qué carta liberas, wey? Uso: /liberar <nombre> (ej: /liberar yamcha).');
+        return;
+      }
+      const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
+      if (!card) {
+        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        return;
+      }
+      if (card.favorite === 1) {
+        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. No se puede liberar.`);
+        return;
+      }
+      if (card.on_sale === 1) {
+        await ctx.reply(`*${card.name}* está en venta o en subasta, wey. Quítala primero.`);
+        return;
+      }
+      const res = releaseCard(ctx.db, card.id);
+      if (!res) {
+        await ctx.reply('No se pudo liberar esa carta, wey.');
+        return;
+      }
+      const balance = addCredits(ctx.db, ctx.senderJid, res.paid);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'ganancia', res.paid, `Liberó carta: ${card.name}`);
+      await ctx.reply(
+        `💸 *Carta liberada, wey.*\n\n🃏 *${card.name}* valía ${res.value.toLocaleString('es-MX')} créditos y el banco te pagó *${res.paid} créditos* (50%).\n💰 Saldo actual: ${balance} créditos.`,
+      );
+    },
+  },
+  {
+    name: 'cambio',
+    description: 'Proponer un intercambio de cartas: el otro acepta con /aceptarcambio <código>.',
+    usage: '/cambio @persona <tu carta> por <su carta> [créditos que tú le das]',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const to = targetJid(ctx);
+      if (!to) {
+        await ctx.reply('¿Con quién cambias, wey? Uso: /cambio @persona <tu carta> por <su carta> [créditos].');
+        return;
+      }
+      if (to === ctx.senderJid) {
+        await ctx.reply('Nel, wey, no puedes cambiar contigo mismo.');
+        return;
+      }
+      const rest = sanitize(ctx.text.replace(/@\d{6,20}/g, '').trim(), 200);
+      const m = rest.match(/^(.+?)\s+por\s+(.+)$/i);
+      if (!m) {
+        await ctx.reply('Uso: /cambio @persona <tu carta> por <su carta> [créditos] (ej: /cambio @juan goku por vegeta 100).');
+        return;
+      }
+      const myName = m[1].trim();
+      let theirPart = m[2].trim();
+      let credits = 0;
+      const creditMatch = theirPart.match(/^(.*?)\s+(\d+)$/);
+      if (creditMatch) {
+        theirPart = creditMatch[1].trim();
+        credits = Number.parseInt(creditMatch[2], 10);
+      }
+      const myCard = findUserCardByName(ctx.db, ctx.senderJid, groupId, myName);
+      if (!myCard) {
+        await ctx.reply(`Nel, no tienes a "${myName}" en este grupo, wey.`);
+        return;
+      }
+      const theirCard = findUserCardByName(ctx.db, to, groupId, theirPart);
+      if (!theirCard) {
+        await ctx.reply(`${displayName(ctx, to)} no tiene a "${theirPart}" en este grupo, wey.`);
+        return;
+      }
+      if (credits > 0 && getCredits(ctx.db, ctx.senderJid) < credits) {
+        await ctx.reply(`No te alcanza, wey: quieres dar ${credits} créditos y tienes ${getCredits(ctx.db, ctx.senderJid)}.`);
+        return;
+      }
+      const code = createTrade(ctx.db, groupId, ctx.senderJid, to, myCard.id, theirCard.id, credits);
+      if (!code) {
+        await ctx.reply('No se pudo crear el cambio, wey. ¿Una de las cartas es favorita o está en venta?');
+        return;
+      }
+      await ctx.reply(
+        `🔄 *¡Propuesta de cambio!*\n\n${ctx.senderName} ofrece 🃏 *${myCard.name}* (Nv ${myCard.level}) por 🃏 *${theirCard.name}* (Nv ${theirCard.level}) de ${displayName(ctx, to)}` +
+          (credits > 0 ? ` + ${credits} créditos` : '') +
+          `.\n\n🔑 Código: \`${code}\` (vence en 10 min)\n${displayName(ctx, to)}, acepta con /aceptarcambio ${code}`,
+      );
+    },
+  },
+  {
+    name: 'aceptarcambio',
+    description: 'Aceptar un intercambio propuesto con /cambio.',
+    usage: '/aceptarcambio <código>',
+    category: 'cartas',
+    groupOnly: true,
+    handler: async (ctx) => {
+      const groupId = ctx.groupId as string;
+      const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
+      if (!code) {
+        await ctx.reply('Uso: /aceptarcambio <código> (ej: /aceptarcambio AB12).');
+        return;
+      }
+      const trade = getTrade(ctx.db, code);
+      if (!trade) {
+        await ctx.reply(`Nel, no hay ningún cambio con el código \`${code}\`, wey.`);
+        return;
+      }
+      if (trade.credits > 0 && getCredits(ctx.db, trade.from_jid) < trade.credits) {
+        await ctx.reply(`Nel, wey: ${displayName(ctx, trade.from_jid)} ya no tiene los ${trade.credits} créditos del trato.`);
+        return;
+      }
+      const res = acceptTrade(ctx.db, code, ctx.senderJid);
+      if (!res.ok) {
+        await ctx.reply(`Nel, wey: ${res.reason}.`);
+        return;
+      }
+      if (trade.credits > 0) {
+        addCredits(ctx.db, trade.from_jid, -trade.credits);
+        addCredits(ctx.db, trade.to_jid, trade.credits);
+        logTransaction(ctx.db, trade.from_jid, groupId, 'gasto', -trade.credits, `Cambio ${code}: créditos al otro`);
+        logTransaction(ctx.db, trade.to_jid, groupId, 'ganancia', trade.credits, `Cambio ${code}: créditos recibidos`);
+      }
+      const myCard = getUserCard(ctx.db, trade.to_card_id);
+      const theirCard = getUserCard(ctx.db, trade.from_card_id);
+      await ctx.reply(
+        `🔄 *¡Cambio hecho, weyes!*\n\n${displayName(ctx, trade.from_jid)} ahora tiene 🃏 *${myCard?.name ?? '???'}* y ${displayName(ctx, trade.to_jid)} tiene 🃏 *${theirCard?.name ?? '???'}*` +
+          (trade.credits > 0 ? ` + ${trade.credits} créditos` : '') +
+          `.\n¡Trato justo, compas!`,
+      );
+    },
+  },
+];
+
+/**
+ * Pujas de subasta: un número suelto en el chat es una puja si hay una
+ * subasta activa en el grupo. Devuelve true si el mensaje era una puja.
+ */
+export async function handleAuctionBid(ctx: CommandContext, text: string): Promise<boolean> {
+  if (!ctx.groupId || !/^\d+$/.test(text.trim())) return false;
+  const auction = getActiveAuction(ctx.db, ctx.groupId);
+  if (!auction) return false;
+  // Cerrar primero si ya venció (la puja llega tarde).
+  await settleAuctions(ctx);
+  const active = getActiveAuction(ctx.db, ctx.groupId);
+  if (!active || active.id !== auction.id) return true; // se cerró con la puja
+  const amount = Number.parseInt(text.trim(), 10);
+  if (getCredits(ctx.db, ctx.senderJid) < amount) {
+    await ctx.reply(`Nel, wey: quieres pujar ${amount} créditos y no te alcanza. Gana feria primero.`);
+    return true;
+  }
+  const res = placeBid(ctx.db, active.id, ctx.senderJid, amount);
+  if (!res.ok) {
+    await ctx.reply(`Nel, wey: ${res.reason}.`);
+    return true;
+  }
+  const minsLeft = Math.max(0, Math.ceil((active.ends_at - Date.now()) / 60000));
+  await ctx.reply(
+    `🔨 *¡Puja registrada!*\n\n${ctx.senderName} pujó *${amount.toLocaleString('es-MX')} créditos* por 🃏 *${active.name}*.\nQuedan ~${minsLeft} min de subasta.`,
+  );
+  return true;
+}
+
+/** ¿Hay una subasta activa en el grupo? (para el router, antes de llamar al hook). */
+export function hasActiveAuction(db: CommandContext['db'], groupId: string): boolean {
+  return getActiveAuction(db, groupId) !== null;
+}
+
+export { SPAWN_DURATION_MS, AUCTION_DURATION_MS };
