@@ -1,0 +1,11 @@
+# Nada de segredos ou estado local vai para a imagem do Render.
+node_modules/
+dist/
+.env
+auth/
+data/
+logs/
+.git/
+*.log
+bin/
+tests/

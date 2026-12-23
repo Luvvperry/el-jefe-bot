@@ -2,12 +2,16 @@
 FROM node:20-slim
 
 # ffmpeg (stickers animados y audio30) + herramientas para compilar better-sqlite3
+# ca-certificates es obligatorio: sin él, curl falla con error 77
+# ("error setting certificate file") ao baixar o yt-dlp — foi o que
+# quebrou o primeiro deploy no Render (dep-dcm4v556e07s73cn4o0g).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     python3 \
     make \
     g++ \
     curl \
+    ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
 # yt-dlp en el PATH (el bot usa ./bin/yt-dlp si existe, si no, el del PATH).
