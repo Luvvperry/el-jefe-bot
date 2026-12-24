@@ -216,6 +216,11 @@ test('lote2: /rw deja un personaje suelto 2 min y /c lo reclama una sola vez', a
   assert.equal(rw.sent.length, 1);
   assert.equal(rw.sent[0].hasImage, true);
   assert.match(rw.sent[0].caption ?? '', /Salió un personaje/);
+  // Leyenda estilo FMA: nombre, valor, estado, fuente e ID en el texto.
+  assert.match(rw.sent[0].caption ?? '', /❀ Nombre » /);
+  assert.match(rw.sent[0].caption ?? '', /✰ Valor » /);
+  assert.match(rw.sent[0].caption ?? '', /♡ Estado » Libre/);
+  assert.match(rw.sent[0].caption ?? '', /✦ ID: \*/);
   const spawn = getSpawn(db, G1);
   assert.ok(spawn);
   assert.equal(spawn?.expires_at - spawn!.spawned_at, SPAWN_DURATION_MS);
@@ -227,7 +232,7 @@ test('lote2: /rw deja un personaje suelto 2 min y /c lo reclama una sola vez', a
   // Reclamo: una sola vez.
   const { ctx: ctx2 } = makeCtx(db, { senderJid: U2 });
   const claimed = await run('c', ctx2);
-  assert.match(claimed.sent[0]?.caption ?? claimed.replies.join('\n'), /agarró la carta/);
+  assert.match(claimed.sent[0]?.caption ?? claimed.replies.join('\n'), /reclamó a /);
   assert.equal(countUserCards(db, U2, G1), 1);
   const again = await run('c', ctx);
   assert.match(again.replies.join('\n'), /ya tiene dueño/);

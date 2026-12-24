@@ -1,5 +1,6 @@
 import type { CommandDef } from '../types';
 import { replyWithGif } from '../media/gifs';
+import { renderSlots, renderHangman, replyImage } from '../media/visual';
 import {
   fraseAleatoria,
   roastAleatorio,
@@ -16,7 +17,6 @@ import {
   hangmanWon,
   hangmanLost,
   hangmanGuess,
-  hangmanStage,
   type HangmanState,
   WORDLE_MAX_TRIES,
   wordleWordForDay,
@@ -124,12 +124,17 @@ export const juegosCommands: CommandDef[] = [
       let newBalance = addCredits(ctx.db, ctx.senderJid, -bet);
       if (payout > 0) newBalance = addCredits(ctx.db, ctx.senderJid, payout);
       const line = symbols.join(' | ');
-      if (result === 'jackpot') {
-        await ctx.reply(`🎰 *¡JACKPOT!* 🎰\n\n${line}\n\n¡Tres iguales! Ganaste *${payout} créditos* (apostaste ${bet}).\nSaldo ahora: ${newBalance} créditos. ¡Brutal! 💰`);
-      } else if (result === 'refund') {
-        await ctx.reply(`🎰 *Tragamonedas*\n\n${line}\n\nDos iguales. Recuperas tu apuesta de ${bet} créditos, ni ganas ni pierdes.\nSaldo ahora: ${newBalance} créditos.`);
-      } else {
-        await ctx.reply(`🎰 *Tragamonedas*\n\n${line}\n\nNada. Perdiste ${bet} créditos. 😅\nSaldo ahora: ${newBalance} créditos. ¿Otra o te rindes?`);
+      const caption =
+        result === 'jackpot'
+          ? `🎰 *¡JACKPOT!* ${line}\n¡Tres iguales! Ganaste *${payout} créditos* (apostaste ${bet}).\nSaldo: ${newBalance} créditos.`
+          : result === 'refund'
+            ? `🎰 *Tragamonedas* ${line}\nDos iguales. Recuperas tu apuesta de ${bet} créditos.\nSaldo: ${newBalance} créditos.`
+            : `🎰 *Tragamonedas* ${line}\nNada. Perdiste ${bet} créditos. 😅\nSaldo: ${newBalance} créditos.`;
+      try {
+        const img = await renderSlots(symbols, result, bet, payout, newBalance);
+        await replyImage(ctx, img, caption);
+      } catch {
+        await ctx.reply(caption);
       }
     },
   },
@@ -396,8 +401,10 @@ export async function handleHangmanGuess(ctx: Parameters<import('../types').Comm
   }
   if (!letter) {
     saveHangman(ctx.db, ctx.groupId, JSON.stringify(state));
-    await ctx.reply(
-      `🪢 *${isNew ? '¡Ahorcado!' : 'Ahorcado en curso'}*\n${hangmanStage(state.wrong)}\nPalabra: *${hangmanDisplay(state)}*\n❌ ${state.wrong}/${HANGMAN_MAX_WRONG} · letras: ${state.guessed.join(', ') || 'ninguna'}\nAdivina con /ahorcado <letra>`,
+    await replyHangman(
+      ctx,
+      state,
+      `🪢 *${isNew ? '¡Ahorcado!' : 'Ahorcado en curso'}*\nPalabra: *${hangmanDisplay(state)}* · ❌ ${state.wrong}/${HANGMAN_MAX_WRONG} · letras: ${state.guessed.join(', ') || 'ninguna'}\nAdivina con /ahorcado <letra>`,
     );
     return true;
   }
@@ -410,26 +417,46 @@ export async function handleHangmanGuess(ctx: Parameters<import('../types').Comm
   if (hangmanWon(state)) {
     clearHangman(ctx.db, ctx.groupId);
     const balance = addCredits(ctx.db, ctx.senderJid, 30);
-    await replyWithGif(
-      ctx,
-      'win',
-      `🎉 *¡Adivinaron!* Palabra: *${state.word.toUpperCase()}* — @${ctx.senderJid.split('@')[0]} ganó *30 créditos* 💰 Saldo: ${balance}\nManda /ahorcado para otra.`,
-    );
+    const caption = `🎉 *¡Adivinaron!* Palabra: *${state.word.toUpperCase()}* — @${ctx.senderJid.split('@')[0]} ganó *30 créditos* 💰 Saldo: ${balance}\nManda /ahorcado para otra.`;
+    try {
+      const img = await renderHangman(state);
+      await replyImage(ctx, img, caption);
+    } catch {
+      await replyWithGif(ctx, 'win', caption);
+    }
     return true;
   }
   if (hangmanLost(state)) {
     clearHangman(ctx.db, ctx.groupId);
-    await replyWithGif(
-      ctx,
-      'lose',
-      `💀 *¡Ahorcado!* La palabra era *${state.word.toUpperCase()}*.\n${hangmanStage(state.wrong)}\nManda /ahorcado para otra.`,
-    );
+    const caption = `💀 *¡Ahorcado!* La palabra era *${state.word.toUpperCase()}*.\nManda /ahorcado para otra.`;
+    try {
+      const img = await renderHangman(state);
+      await replyImage(ctx, img, caption);
+    } catch {
+      await replyWithGif(ctx, 'lose', caption);
+    }
     return true;
   }
   saveHangman(ctx.db, ctx.groupId, JSON.stringify(state));
   const note = res === 'hit' ? `¡La *${letter}* sí está!` : `No, la *${letter}* no está.`;
-  await ctx.reply(
-    `🪢 ${note}\n${hangmanStage(state.wrong)}\nPalabra: *${hangmanDisplay(state)}* · ❌ ${state.wrong}/${HANGMAN_MAX_WRONG} · ${state.guessed.join(', ')}`,
+  await replyHangman(
+    ctx,
+    state,
+    `🪢 ${note}\nPalabra: *${hangmanDisplay(state)}* · ❌ ${state.wrong}/${HANGMAN_MAX_WRONG} · ${state.guessed.join(', ')}`,
   );
   return true;
+}
+
+/** Dibuja el ahorcado como imagen; si falla, el texto con el dibujo ASCII. */
+async function replyHangman(
+  ctx: Parameters<import('../types').CommandDef['handler']>[0],
+  state: HangmanState,
+  caption: string,
+): Promise<void> {
+  try {
+    const img = await renderHangman(state);
+    await replyImage(ctx, img, caption);
+  } catch {
+    await ctx.reply(caption);
+  }
 }

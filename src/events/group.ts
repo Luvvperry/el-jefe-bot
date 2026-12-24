@@ -4,6 +4,7 @@ import { getGroupSettings, ensureGroup, recordGroupJoin, recentJoins, pruneGroup
 import { logMembership } from '../database/lote6';
 import { getLogger } from '../utils/logger';
 import { sendGifMessage } from '../media/gifs';
+import { renderWelcome, fetchAvatar, sendImage } from '../media/visual';
 
 const log = getLogger();
 
@@ -85,17 +86,46 @@ export async function handleGroupParticipants(
       if (action === 'add') logMembership(db, groupId, jid, 'join');
       else logMembership(db, groupId, jid, 'leave');
       if (action === 'add' && settings.welcome) {
-        await sock.sendMessage(groupId, {
-          text: fill(settings.welcomeText, name, metaName),
-          mentions: [jid],
-        });
+        const text = fill(settings.welcomeText, name, metaName);
+        // Banner con el nombre del miembro (foto de perfil si se puede ver).
+        let sentBanner = false;
+        try {
+          const avatar = await fetchAvatar(sock, jid);
+          const img = await renderWelcome({
+            name: jid.split('@')[0],
+            groupName: metaName,
+            memberCount,
+            kind: 'welcome',
+            avatar,
+          });
+          sentBanner = await sendImage(sock, groupId, img, text, [jid]);
+        } catch {
+          sentBanner = false;
+        }
+        if (!sentBanner) {
+          await sock.sendMessage(groupId, { text, mentions: [jid] });
+        }
         // 1 GIF de bienvenida por entrada (si hay GIF; si no, solo el texto).
         await sendGifMessage(sock, groupId, 'welcome');
       } else if ((action === 'remove' || action === 'leave') && settings.goodbye) {
-        await sock.sendMessage(groupId, {
-          text: fill(settings.goodbyeText, name, metaName),
-          mentions: [jid],
-        });
+        const text = fill(settings.goodbyeText, name, metaName);
+        let sentBanner = false;
+        try {
+          const avatar = await fetchAvatar(sock, jid);
+          const img = await renderWelcome({
+            name: jid.split('@')[0],
+            groupName: metaName,
+            memberCount,
+            kind: 'goodbye',
+            avatar,
+          });
+          sentBanner = await sendImage(sock, groupId, img, text, [jid]);
+        } catch {
+          sentBanner = false;
+        }
+        if (!sentBanner) {
+          await sock.sendMessage(groupId, { text, mentions: [jid] });
+        }
         // 1 GIF de despedida por salida (si hay GIF; si no, solo el texto).
         await sendGifMessage(sock, groupId, 'goodbye');
       }

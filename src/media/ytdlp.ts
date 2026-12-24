@@ -2,8 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
-import { safeUnlink } from '../utils/files';
-import { downloadTikTokNoWatermark } from './tikwm';
+import { safeUnlink, tempFile } from '../utils/files';
+import {
+  downloadTikTokVideo,
+  defaultTikTokSources,
+  type TikTokSource,
+} from './tiktok';
 
 const execFileAsync = promisify(execFile);
 
@@ -94,6 +98,10 @@ export interface YtInfo {
   webpage_url?: string;
   extractor?: string;
   formats?: YtFormat[];
+  thumbnail?: string;
+  thumbnails?: { url: string; width?: number; height?: number }[];
+  uploader?: string;
+  channel?: string;
 }
 
 /** Tamaño conocido de un formato (o null si yt-dlp no lo sabe). */
@@ -150,6 +158,258 @@ export function parseYtJson(stdout: string): YtInfo | null {
   return null;
 }
 
+/** Todas las líneas JSON de un --dump-json (una por resultado de búsqueda). */
+export function parseYtJsonLines(stdout: string): YtInfo[] {
+  const out: YtInfo[] = [];
+  for (const line of stdout.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('{')) continue;
+    try {
+      out.push(JSON.parse(trimmed) as YtInfo);
+    } catch {
+      /* línea rota: seguir con la siguiente */
+    }
+  }
+  return out;
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Normalizar texto para comparar/buscar: sin acentos, minúsculas, solo
+ * letras y números. "Chuyín" y "chuyin" buscan igual.
+ */
+export function normalizeSearchText(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function searchTokens(s: string): string[] {
+  return normalizeSearchText(s).split(' ').filter(Boolean);
+}
+
+/**
+ * Variantes de una búsqueda, en orden: la original, sin acentos, y con
+ * artista/título invertidos cuando el usuario escribió "artista - título".
+ * Puro y testeable.
+ */
+export function buildSearchVariants(query: string): string[] {
+  const q = query.trim().replace(/\s+/g, ' ');
+  const out: string[] = [];
+  const push = (v: string): void => {
+    const s = v.trim();
+    if (s && !out.includes(s)) out.push(s);
+  };
+  push(q);
+  push(normalizeSearchText(q));
+  const dash = q.indexOf('-');
+  if (dash > 0) {
+    const a = q.slice(0, dash).trim();
+    const b = q.slice(dash + 1).trim();
+    if (a && b) {
+      push(`${b} ${a}`);
+      push(`${normalizeSearchText(b)} ${normalizeSearchText(a)}`);
+    }
+  }
+  return out.slice(0, 4);
+}
+
+/**
+ * Qué tanto se parece un resultado a la búsqueda (0–1, más bonus).
+ * Coincidencia de palabras del título + artista en el canal/uploader.
+ * Penaliza videos de más de 20 min (el /play no los baja).
+ * Puro y testeable.
+ */
+export function scoreSearchResult(info: YtInfo, query: string): number {
+  const q = searchTokens(query);
+  if (q.length === 0) return 0;
+  const titleSet = new Set(searchTokens(info.title ?? ''));
+  let matched = 0;
+  for (const t of q) if (titleSet.has(t)) matched += 1;
+  let score = matched / q.length;
+  const artistPart = query.split('-')[0] ?? query;
+  const artistTokens = searchTokens(artistPart);
+  const whoSet = new Set(searchTokens(`${info.uploader ?? ''} ${info.channel ?? ''}`));
+  if (artistTokens.length > 0 && artistTokens.some((t) => whoSet.has(t))) score += 0.15;
+  // Preferir el video oficial al video con letra (el audio es el mismo,
+  // pero el oficial es el que el usuario espera cuando pide la canción).
+  const titleNorm = normalizeSearchText(info.title ?? '');
+  if (/\b(oficial|official)\b/.test(titleNorm)) score += 0.1;
+  if (/\b(letra|lyric|lyrics)\b/.test(titleNorm)) score -= 0.15;
+  if (info.duration && info.duration > 20 * 60) score -= 0.2;
+  return score;
+}
+
+/**
+ * Mejor resultado de una lista para la búsqueda, o null si ninguno tiene
+ * nada que ver con lo pedido (evita mandar un video al azar).
+ */
+export function pickBestSearchResult(results: YtInfo[], query: string): YtInfo | null {
+  if (results.length === 0) return null;
+  let best: YtInfo | null = null;
+  let bestScore = -1;
+  for (const r of results) {
+    const s = scoreSearchResult(r, query);
+    if (s > bestScore) {
+      bestScore = s;
+      best = r;
+    }
+  }
+  if (searchTokens(query).length >= 2 && bestScore <= 0) return null;
+  return best;
+}
+
+/**
+ * Clientes de YouTube que yt-dlp puede usar para buscar. El web falla
+ * con 403 desde IPs de datacenter (Render); tv_embedded y android
+ * suelen pasar. Se prueban en orden.
+ */
+export const SEARCH_CLIENTS = ['tv_embedded', 'android', 'web'] as const;
+/** Timeout por intento de búsqueda (la cascata reintenta con otro cliente). */
+export const SEARCH_ATTEMPT_TIMEOUT_MS = 30_000;
+
+/**
+ * Buscar en YouTube y devolver hasta `count` resultados.
+ * Usa --flat-playlist: solo metadatos (id, título, duración, portada),
+ * sin extraer formatos. Sin eso, el --dump-json completo tarda ~18 s
+ * por búsqueda y los clientes android/web fallan con "Requested format
+ * is not available" (verificado en vivo 2026-12-24), dejando stdout
+ * vacío y haciendo que el bot diga que la música "no existe".
+ * - Si un cliente devuelve stdout vacío dos veces, YouTube respondió sin
+ *   resultados: se devuelve [] (no es error).
+ * - Si todos los clientes fallan (timeout, 403, red), lanza el último error.
+ */
+export async function searchYouTubeMany(query: string, count = 5): Promise<YtInfo[]> {
+  const target = `ytsearch${count}:${query}`;
+  let lastError: Error | null = null;
+  let emptyHits = 0;
+  for (let i = 0; i < SEARCH_CLIENTS.length; i++) {
+    const client = SEARCH_CLIENTS[i];
+    try {
+      const { stdout } = await runYtDlp(
+        [
+          '--extractor-args', `youtube:player_client=${client}`,
+          '--no-playlist', '--flat-playlist', '--dump-json', '--no-warnings', target,
+        ],
+        SEARCH_ATTEMPT_TIMEOUT_MS,
+      );
+      const results = parseYtJsonLines(stdout);
+      // La búsqueda plana no trae `thumbnail`, solo `thumbnails`: rellenar
+      // con la mejor para que la portada del /play funcione igual.
+      for (const r of results) {
+        if (!r.thumbnail && r.thumbnails && r.thumbnails.length > 0) {
+          r.thumbnail = r.thumbnails[r.thumbnails.length - 1].url;
+        }
+      }
+      if (results.length > 0) return results;
+      // stdout vacío con exit 0: YouTube respondió sin resultados (o con
+      // página de verificación). Dos vacíos seguidos = no hay nada.
+      emptyHits += 1;
+      if (emptyHits >= 2) return [];
+    } catch (err) {
+      lastError = err as Error;
+    }
+    if (i < SEARCH_CLIENTS.length - 1) await sleep(700 * (i + 1));
+  }
+  if (lastError) throw lastError;
+  return [];
+}
+
+export type SearchManyFn = (query: string, count: number) => Promise<YtInfo[]>;
+
+/**
+ * Búsqueda robusta en cascata para el /play:
+ *  1. variantes de la búsqueda (original, sin acentos, artista/título
+ *     invertidos), cada una con varios resultados y elección por puntaje;
+ *  2. si una variante falla de forma transitoria (timeout, 403, red),
+ *     se pasa a la siguiente con backoff;
+ *  3. solo se devuelve null cuando todas las variantes se agotaron sin
+ *     ningún resultado que se parezca a lo pedido.
+ * Lanza Error('SEARCH_FAILED') cuando TODAS las variantes fallaron por
+ * error transitorio (el bot debe decir que YouTube no dejó buscar, no
+ * que la música "no existe").
+ */
+export async function searchYouTubeCascade(
+  query: string,
+  searchMany: SearchManyFn = searchYouTubeMany,
+): Promise<YtInfo | null> {
+  const variants = buildSearchVariants(query);
+  const deadline = Date.now() + 60_000;
+  let sawTransientFailure = false;
+  let sawAnyList = false;
+  for (const variant of variants) {
+    if (Date.now() > deadline) break;
+    let results: YtInfo[];
+    try {
+      results = await searchMany(variant, 5);
+    } catch {
+      sawTransientFailure = true;
+      await sleep(800);
+      continue;
+    }
+    sawAnyList = true;
+    const best = pickBestSearchResult(results, query);
+    if (best) return best;
+    // Sin resultados para esta variante: probar la siguiente.
+  }
+  // Si al menos una variante devolvió lista (aunque vacía), YouTube está
+  // respondiendo y de verdad no hay nada parecido: null. Si TODAS las
+  // variantes tiraron error, es fallo transitorio (bloqueo/red).
+  if (sawTransientFailure && !sawAnyList) {
+    throw new Error('SEARCH_FAILED');
+  }
+  return null;
+}
+
+/** URL de la portada (JPG, 480x360, siempre existe) de un video. */
+export function coverUrlFor(info: YtInfo | null | undefined): string | null {
+  if (!info?.id) return null;
+  return `https://i.ytimg.com/vi/${info.id}/hqdefault.jpg`;
+}
+
+export interface ThumbnailFetcher {
+  (url: string, init?: { signal?: AbortSignal }): Promise<{
+    ok: boolean;
+    headers: { get(name: string): string | null };
+    arrayBuffer(): Promise<ArrayBuffer>;
+  }>;
+}
+
+/**
+ * Bajar la portada de un video a un archivo temporal. Nunca lanza:
+ * devuelve null si no se pudo (el audio se manda igual, sin portada).
+ */
+export async function downloadThumbnail(
+  url: string,
+  tempDir: string,
+  fetchFn: ThumbnailFetcher = fetch as unknown as ThumbnailFetcher,
+  timeoutMs = 10_000,
+): Promise<string | null> {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    let res: Awaited<ReturnType<ThumbnailFetcher>>;
+    try {
+      res = await fetchFn(url, { signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 1024) return null;
+    const ext = (res.headers.get('content-type') ?? '').includes('png') ? '.png' : '.jpg';
+    const file = tempFile(tempDir, ext);
+    fs.writeFileSync(file, buf);
+    return file;
+  } catch {
+    return null;
+  }
+}
+
 /** ¿Es una URL? */
 export function isUrl(s: string): boolean {
   return /^https?:\/\/\S+$/i.test(s.trim());
@@ -167,15 +427,9 @@ export function detectPlatform(url: string): Platform | null {
   return null;
 }
 
-/** Buscar en YouTube y devolver el primer resultado (o null). */
+/** Buscar en YouTube y devolver el mejor resultado (o null). Usa la cascata. */
 export async function searchYouTube(query: string): Promise<YtInfo | null> {
-  const target = `ytsearch1:${query}`;
-  const { stdout } = await runYtDlpFor(
-    ['--no-playlist', '--dump-json', '--no-warnings', target],
-    target,
-    45_000,
-  );
-  return parseYtJson(stdout);
+  return searchYouTubeCascade(query);
 }
 
 /** Información (sin descargar) de cualquier enlace soportado por yt-dlp. */
@@ -186,6 +440,51 @@ export async function getInfo(url: string): Promise<YtInfo | null> {
     60_000,
   );
   return parseYtJson(stdout);
+}
+
+/**
+ * yt-dlp directo en un link de TikTok, UN solo intento y sin el getInfo
+ * previo de 60 s. CON marca de agua: el yt-dlp 2026.12.12 no expone
+ * ningún formato sin marca para TikTok actual (verificado en vivo
+ * 2026-12-24: solo `download`, "Untested, watermarked", y play_addr con
+ * marca). Último recurso de la cadena — el comando avisa al usuario.
+ * Timeout firme de 120 s (antes 240 s por intento x 3 alturas).
+ */
+export async function downloadTikTokViaYtDlp(
+  url: string,
+  tempDir: string,
+  maxBytes: number = 50 * 1024 * 1024,
+): Promise<{ file: string; title: string; duration: number | null }> {
+  const token = runToken();
+  const outTemplate = path.join(tempDir, `dl-${token}.%(ext)s`);
+  await runYtDlp(
+    [
+      '--no-playlist',
+      '-f', 'bestvideo[height<=720]+bestaudio/best',
+      '--merge-output-format', 'mp4',
+      '--no-warnings',
+      '-o', outTemplate,
+      url,
+    ],
+    120_000,
+  );
+  const files = collectRunFiles(tempDir, token);
+  if (files.length === 0) throw new Error('No conseguí bajar ese video de TikTok.');
+  const file = files[0];
+  if (fs.statSync(file).size > maxBytes) {
+    safeUnlink(file);
+    throw new Error('TOO_BIG');
+  }
+  return { file, title: 'video de TikTok', duration: null };
+}
+
+export function tikTokYtDlpSource(): TikTokSource {
+  return { name: 'yt-dlp', watermarked: true, fn: downloadTikTokViaYtDlp };
+}
+
+/** Cadena completa de TikTok: tikwm → Drummerduck (sin marca) → yt-dlp (con marca). */
+export function tikTokChainSources(): TikTokSource[] {
+  return [...defaultTikTokSources(), tikTokYtDlpSource()];
 }
 
 function runToken(): string {
@@ -261,17 +560,14 @@ export async function downloadVideo(
   maxBytes: number = 50 * 1024 * 1024,
 ): Promise<DownloadedVideo> {
   return withDownloadSlot(async () => {
-    // TikTok: primero el tikwm (SIN marca d'agua). El yt-dlp 2026.12.12 no
-    // expõe formato sin marca (verificado en vivo 2026-12-23) — se o
-    // tikwm falhar, cae para el yt-dlp (que baja CON marca) en vez de falhar.
+    // TikTok: cadena con failover (tikwm → Drummerduck → yt-dlp) y cache.
+    // Antes: un intento de tikwm y caída al yt-dlp con getInfo 60 s + 3
+    // intentos x 240 s (~13 min en el peor caso, sin aviso).
     if (detectPlatform(url) === 'tiktok') {
-      try {
-        const noWm = await downloadTikTokNoWatermark(url, tempDir, maxBytes);
-        return { file: noWm.file, title: noWm.title, duration: noWm.duration };
-      } catch (err) {
-        if (err instanceof Error && err.message === 'TOO_BIG') throw err;
-        // TIKWM_FAIL: seguir para el yt-dlp abajo.
-      }
+      const dl = await downloadTikTokVideo(url, tempDir, maxBytes, {
+        sources: tikTokChainSources(),
+      });
+      return { file: dl.file, title: dl.title, duration: dl.duration };
     }
     const info = await getInfo(url);
     if (!info) throw new Error('No conseguí leer ese link.');
@@ -323,19 +619,15 @@ export async function downloadVideo(
 export async function downloadMedia(
   url: string,
   tempDir: string,
-): Promise<{ files: string[]; title: string }> {
+): Promise<{ files: string[]; title: string; watermarked?: boolean }> {
   return withDownloadSlot(async () => {
-    // TikTok: primero el tikwm (SIN marca d'agua) — ver downloadVideo.
-    // Se falhar, cae para el yt-dlp (CON marca) en vez de falhar.
+    // TikTok: cadena con failover (tikwm → Drummerduck → yt-dlp) y cache.
     const normalizedUrl = url.replace(/^https?:\/\/(www\.)?x\.com\//i, 'https://twitter.com/');
     if (detectPlatform(normalizedUrl) === 'tiktok') {
-      try {
-        const noWm = await downloadTikTokNoWatermark(normalizedUrl, tempDir, MAX_SEND_VIDEO_BYTES);
-        return { files: [noWm.file], title: noWm.title };
-      } catch (err) {
-        if (err instanceof Error && err.message === 'TOO_BIG') throw err;
-        // TIKWM_FAIL: seguir para el yt-dlp abajo.
-      }
+      const dl = await downloadTikTokVideo(normalizedUrl, tempDir, MAX_SEND_VIDEO_BYTES, {
+        sources: tikTokChainSources(),
+      });
+      return { files: [dl.file], title: dl.title, watermarked: dl.watermarked };
     }
     // x.com se atasca en este proxy; twitter.com funciona: normalizar.
     const info = await getInfo(normalizedUrl);

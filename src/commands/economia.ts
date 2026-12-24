@@ -18,6 +18,7 @@ import {
 import { pick, mentionOf, sanitize } from '../utils/text';
 import { evaluateRoulette, rouletteColor, type RouletteColor, newDeck, blackjackValue, formatHand, dealerPlay, resolveBlackjack, cardLabel } from '../social/games';
 import { renderRoulette, rouletteResultCaption } from '../media/roulette';
+import { renderBankCard, renderResultCard, renderBlackjack, replyImage } from '../media/visual';
 import { replyWithGif } from '../media/gifs';
 import { getLogger } from '../utils/logger';
 
@@ -139,6 +140,23 @@ interface BjState {
   player: number[];
   dealer: number[];
   deck: number[];
+}
+
+/** Mesa de blackjack como imagen; si el render falla, texto (o GIF en el final). */
+async function replyBlackjack(
+  ctx: CommandContext,
+  state: BjState,
+  hideHole: boolean,
+  caption: string,
+  gifKind?: 'win' | 'lose',
+): Promise<void> {
+  try {
+    const img = await renderBlackjack({ player: state.player, dealer: state.dealer, hideHole });
+    await replyImage(ctx, img, caption);
+  } catch {
+    if (gifKind) await replyWithGif(ctx, gifKind, caption);
+    else await ctx.reply(caption);
+  }
 }
 
 function bjStateFromDb(raw: string): BjState {
@@ -412,14 +430,27 @@ export const economiaCommands: CommandDef[] = [
         return;
       }
       const result = Math.random() < 0.5 ? 'cara' : 'cruz';
-      if (result === choice) {
+      const won = result === choice;
+      if (won) {
         const newBalance = addCredits(ctx.db, ctx.senderJid, bet);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', bet, `Apuesta ganada (${choice})`);
-        await replyWithGif(ctx, 'win', `🪙 ${result} · ganaste +${bet} 🪙 · saldo: ${newBalance}`);
+        const caption = `🪙 ${result} · ganaste +${bet} 🪙 · saldo: ${newBalance}`;
+        try {
+          const img = await renderResultCard({ title: '¡GANASTE!', subtitle: `salió ${result} · apostaste ${choice}`, amount: bet, balance: newBalance, outcome: 'win' });
+          await replyImage(ctx, img, caption);
+        } catch {
+          await replyWithGif(ctx, 'win', caption);
+        }
       } else {
         const newBalance = addCredits(ctx.db, ctx.senderJid, -bet);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', -bet, `Apuesta perdida (${choice})`);
-        await replyWithGif(ctx, 'lose', `🪙 ${result} · perdiste -${bet} 🪙 · saldo: ${newBalance}`);
+        const caption = `🪙 ${result} · perdiste -${bet} 🪙 · saldo: ${newBalance}`;
+        try {
+          const img = await renderResultCard({ title: 'PERDISTE', subtitle: `salió ${result} · apostaste ${choice}`, amount: -bet, balance: newBalance, outcome: 'lose' });
+          await replyImage(ctx, img, caption);
+        } catch {
+          await replyWithGif(ctx, 'lose', caption);
+        }
       }
     },
   },
@@ -461,7 +492,13 @@ export const economiaCommands: CommandDef[] = [
     handler: async (ctx) => {
       const wallet = getCredits(ctx.db, ctx.senderJid);
       const vault = getVault(ctx.db, ctx.senderJid);
-      await ctx.reply(`🏦 *Banco*\n🪙 cartera: ${wallet} · 🔒 bóveda: ${vault} · 💵 total: ${wallet + vault}\n/depositar <cantidad|todo> · /retirar <cantidad>`);
+      const caption = `🏦 *Banco*\n🪙 cartera: ${wallet} · 🔒 bóveda: ${vault} · 💵 total: ${wallet + vault}\n/depositar <cantidad|todo> · /retirar <cantidad>`;
+      try {
+        const img = await renderBankCard({ name: ctx.senderName, wallet, vault, total: wallet + vault });
+        await replyImage(ctx, img, caption);
+      } catch {
+        await ctx.reply(caption);
+      }
     },
   },
   {
@@ -599,10 +636,21 @@ export const economiaCommands: CommandDef[] = [
         const payout = Math.floor(bet * 2.5);
         const newBalance = addCredits(ctx.db, ctx.senderJid, payout);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', payout - bet, 'Blackjack natural');
-        await ctx.reply(`🃏 *BLACKJACK!* tú: ${formatHand(player)} (${pv}) · yo: ${formatHand(dealer)} (${blackjackValue(dealer)})\n21 de una! +${payout} 🪙 · saldo: ${newBalance}`);
+        await replyBlackjack(
+          ctx,
+          state,
+          false,
+          `🃏 *BLACKJACK!* tú: ${formatHand(player)} (${pv}) · yo: ${formatHand(dealer)} (${blackjackValue(dealer)})\n21 de una! +${payout} 🪙 · saldo: ${newBalance}`,
+          'win',
+        );
         return;
       }
-      await ctx.reply(`🃏 tú: ${formatHand(player)} (${pv}) · yo: ${cardLabel(dealer[0])} + ❓\napuesta: ${bet} 🪙 (5 min) · /bj pedir · /bj plantarse`);
+      await replyBlackjack(
+        ctx,
+        state,
+        true,
+        `🃏 tú: ${formatHand(player)} (${pv}) · yo: ${cardLabel(dealer[0])} + ❓\napuesta: ${bet} 🪙 (5 min) · /bj pedir · /bj plantarse`,
+      );
       void dv;
     },
   },
@@ -639,7 +687,13 @@ export const economiaCommands: CommandDef[] = [
           clearBlackjack(ctx.db, ctx.senderJid);
           logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', -state.bet, 'Blackjack: te pasaste de 21');
           const balance = getCredits(ctx.db, ctx.senderJid);
-          await replyWithGif(ctx, 'lose', `🃏 te pasaste. tú: ${formatHand(state.player)} (${pv}) · yo: ${formatHand(state.dealer)} (${blackjackValue(state.dealer)})\nperdió -${state.bet} 🪙 · saldo: ${balance}`);
+          await replyBlackjack(
+            ctx,
+            state,
+            false,
+            `🃏 te pasaste. tú: ${formatHand(state.player)} (${pv}) · yo: ${formatHand(state.dealer)} (${blackjackValue(state.dealer)})\nperdió -${state.bet} 🪙 · saldo: ${balance}`,
+            'lose',
+          );
           return;
         }
         if (pv === 21) {
@@ -648,7 +702,12 @@ export const economiaCommands: CommandDef[] = [
           return;
         }
         saveBlackjack(ctx.db, ctx.senderJid, JSON.stringify(state), saved.expiresAt);
-        await ctx.reply(`🃏 tú: ${formatHand(state.player)} (${pv}) · yo: ${cardLabel(state.dealer[0])} + ❓\n/bj pedir · /bj plantarse`);
+        await replyBlackjack(
+          ctx,
+          state,
+          true,
+          `🃏 tú: ${formatHand(state.player)} (${pv}) · yo: ${cardLabel(state.dealer[0])} + ❓\n/bj pedir · /bj plantarse`,
+        );
         return;
       }
       await finishBlackjack(ctx, state);
@@ -662,23 +721,25 @@ async function finishBlackjack(ctx: CommandContext, state: BjState): Promise<voi
   const outcome = resolveBlackjack(state.player, dealerHand);
   const pv = blackjackValue(state.player);
   const dv = blackjackValue(dealerHand);
+  // La imagen muestra la mano final del crupier, no las 2 cartas iniciales.
+  const display: BjState = { ...state, dealer: dealerHand };
   const base = `🃏 tú: ${formatHand(state.player)} (${pv}) · yo: ${formatHand(dealerHand)} (${dv})\n`;
   if (outcome === 'blackjack') {
     const payout = Math.floor(state.bet * 2.5);
     const balance = addCredits(ctx.db, ctx.senderJid, payout);
     logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', payout - state.bet, 'Blackjack ganancia');
-    await replyWithGif(ctx, 'win', `${base}BLACKJACK! +${payout} 🪙 · saldo: ${balance}`);
+    await replyBlackjack(ctx, display, false, `${base}BLACKJACK! +${payout} 🪙 · saldo: ${balance}`, 'win');
   } else if (outcome === 'win') {
     const payout = state.bet * 2;
     const balance = addCredits(ctx.db, ctx.senderJid, payout);
     logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', state.bet, 'Blackjack ganancia');
-    await replyWithGif(ctx, 'win', `${base}ganaste +${payout} 🪙 · saldo: ${balance}`);
+    await replyBlackjack(ctx, display, false, `${base}ganaste +${payout} 🪙 · saldo: ${balance}`, 'win');
   } else if (outcome === 'push') {
     const balance = addCredits(ctx.db, ctx.senderJid, state.bet);
-    await ctx.reply(`${base}empate, te devolvo ${state.bet} 🪙 · saldo: ${balance}`);
+    await replyBlackjack(ctx, display, false, `${base}empate, te devolvo ${state.bet} 🪙 · saldo: ${balance}`);
   } else {
     const balance = getCredits(ctx.db, ctx.senderJid);
     logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', -state.bet, 'Blackjack perdido');
-    await replyWithGif(ctx, 'lose', `${base}perdiste -${state.bet} 🪙 😅 · saldo: ${balance}`);
+    await replyBlackjack(ctx, display, false, `${base}perdiste -${state.bet} 🪙 😅 · saldo: ${balance}`, 'lose');
   }
 }

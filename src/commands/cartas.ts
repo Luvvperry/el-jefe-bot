@@ -62,8 +62,8 @@ import {
 } from '../database/cards';
 import { awakenCard, awakenCardCost } from '../database/lote8';
 import { CARD_MAX_LEVEL, MAX_AWAKENINGS } from '../data/characters';
-import { randomCharacter, RARITY_META, normalizeName, type Rarity } from '../data/characters';
-import { renderCard, renderUserCard, renderCollectionGrid } from '../cards/render';
+import { randomCharacter, RARITY_META, normalizeName, type CharacterDef, type Rarity } from '../data/characters';
+import { renderCard, renderUserCard, renderCollectionGrid, getCharacterArt } from '../cards/render';
 import { sanitize, shortJid, extractJidFromMention } from '../utils/text';
 
 const RW_COOLDOWN_MS = 60 * 1000;
@@ -96,17 +96,36 @@ async function sendCardImage(ctx: CommandContext, buffer: Buffer, caption: strin
   await ctx.reply(caption);
 }
 
+/**
+ * Leyenda estilo FMA para un personaje suelto: en el bot viejo la foto del
+ * /rw es el arte crudo del personaje (a sangre, sin marco ni texto dentro
+ * de la imagen) y todos los datos van en el texto, con estos símbolos:
+ * ❀ Nombre, ✰ Valor, ♡ Estado, ❖ Fuente (serie) y ✦ ID. Aquí se suma la
+ * rareza con estrellas (nuestro sistema, que el FMA no publica).
+ */
+export function fmaRollCaption(ch: CharacterDef): string {
+  const meta = RARITY_META[ch.rarity];
+  return [
+    `❀ Nombre » *${ch.name}*`,
+    `${meta.emoji} Rareza » *${meta.label}* · ${'★'.repeat(meta.stars)}${'☆'.repeat(Math.max(0, 5 - meta.stars))}`,
+    `✰ Valor » *${ch.baseValue.toLocaleString('es-ES')}* créditos`,
+    `♡ Estado » Libre`,
+    `❖ Fuente » *${ch.series}*`,
+    `✦ ID: *${ch.id}*`,
+  ].join('\n');
+}
+
 function cardCaption(card: UserCardRow, ownerName?: string): string {
   const value = userCardValue(card);
   const lines = [
-    `🃏 *${card.name}*`,
-    `📺 Serie: ${card.series}`,
+    `❀ Nombre » *${card.name}*`,
+    `❖ Fuente » *${card.series}*`,
     `${rarityLine(card)} · ${'★'.repeat(card.stars)}${'☆'.repeat(Math.max(0, 5 - card.stars))}`,
     `🆙 Nivel ${card.level} · XP ${card.xp}/100`,
-    `🪙 Valor: ${value.toLocaleString('es-ES')} créditos`,
+    `✰ Valor » *${value.toLocaleString('es-ES')}* créditos`,
   ];
   if (card.favorite === 1) lines.push('❤️ Carta favorita (protegida)');
-  if (ownerName) lines.push(`👤 Dueño: ${ownerName}`);
+  if (ownerName) lines.push(`♡ Dueño » ${ownerName}`);
   return lines.join('\n');
 }
 
@@ -231,12 +250,17 @@ export const cartasCommands: CommandDef[] = [
       }
       const ch = randomCharacter();
       setSpawn(ctx.db, groupId, ch.id);
+      // Estilo FMA: la foto es el arte crudo a sangre y los datos van en la
+      // leyenda. Si el arte falla, cae para la carta renderizada.
+      const caption =
+        `${fmaRollCaption(ch)}\n\n🎲 *Salió un personaje!* El primero que escriba /c queda con él. Tienen 2 minutos ⏳`;
+      const art = await getCharacterArt(ch.name);
+      if (art) {
+        await sendCardImage(ctx, art, caption);
+        return;
+      }
       const img = await renderCard(ch);
-      await sendCardImage(
-        ctx,
-        img,
-        `🎲 *Salió un personaje, gente!*\n\n🃏 *${ch.name}* — ${ch.series}\n${rarityLine(ch)} · 🪙 ${ch.baseValue.toLocaleString('es-ES')} créditos\n\nEl primero que escribir /c queda con él! Tienen 2 minutos ⏳`,
-      );
+      await sendCardImage(ctx, img, caption);
     },
   },
   {
@@ -261,8 +285,8 @@ export const cartasCommands: CommandDef[] = [
       const card = getUserCard(ctx.db, cardId);
       const img = card ? await renderUserCard(card, ctx.senderName) : null;
       const caption =
-        `🎉 *${ctx.senderName} agarró la carta!*\n\n` +
-        (card ? cardCaption(card, ctx.senderName) : `🃏 *${ch?.name ?? '???'}*`) +
+        `✦ *${ctx.senderName} reclamó a ${card?.name ?? ch?.name ?? '???'}!*\n\n` +
+        (card ? cardCaption(card, ctx.senderName) : `❀ Nombre » *${ch?.name ?? '???'}*`) +
         `\n\nVe tu colección con /coleccion`;
       if (img) await sendCardImage(ctx, img, caption);
       else await ctx.reply(caption);
@@ -318,7 +342,7 @@ export const cartasCommands: CommandDef[] = [
       await sendCardImage(
         ctx,
         img,
-        `🃏 *${ch.name}*\n📺 Serie: ${ch.series}\n${rarityLine(ch)} · ${'★'.repeat(RARITY_META[ch.rarity].stars)}\n🪙 Valor base: ${ch.baseValue.toLocaleString('es-ES')} créditos\n\nTodavía no la tienes. ¡Consíguela con /rw!`,
+        `${fmaRollCaption(ch)}\n\nTodavía no la tienes. ¡Consíguela con /rw!`,
       );
     },
   },

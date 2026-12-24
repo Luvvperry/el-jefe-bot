@@ -7,6 +7,7 @@ import { getBotState, formatUptime } from '../bot/state';
 import { getXpInfo, topUsers, getCredits, getProfileFields, setProfileField } from '../database';
 import { mentionOf, sanitize, shortJid } from '../utils/text';
 import { downloadQuotedOrOwnMedia } from './helpers';
+import { renderMenuBanner, renderProfileCard, fetchAvatar, replyImage } from '../media/visual';
 
 /** Colores por nombre (español) para la tarjeta de perfil. */
 const COLOR_NAMES: Record<string, string> = {
@@ -62,6 +63,23 @@ const CATEGORY_SHORT: Record<string, string> = {
 /** Orden fijo de las categorías en el menú. */
 const CATEGORY_ORDER = ['economia', 'cartas', 'juegos', 'interacciones', 'general', 'ia', 'stickers', 'social', 'admin', 'musica', 'descargas', 'utilidades', 'policia'];
 
+/** Etiqueta sin emoji por categoría (para el banner del menú: en SVG no salen emojis). */
+const CATEGORY_LABEL: Record<string, string> = {
+  general: 'general',
+  ia: 'ia',
+  stickers: 'stickers',
+  juegos: 'juegos',
+  social: 'social',
+  admin: 'admin',
+  musica: 'música',
+  descargas: 'descargas',
+  economia: 'economía',
+  cartas: 'cartas',
+  interacciones: 'interacciones',
+  utilidades: 'utilidades',
+  policia: 'policía',
+};
+
 /** Comandos por página en la vista de categoría. */
 const MENU_PAGE_SIZE = 25;
 
@@ -113,7 +131,22 @@ export const generalCommands: CommandDef[] = [
       const prefix = ctx.config.commandPrefix;
       const arg = ctx.args[0];
       if (!arg) {
-        await ctx.reply(buildMenuCompact(prefix));
+        const text = buildMenuCompact(prefix);
+        try {
+          const counts = new Map<string, number>();
+          for (const c of listCommands()) counts.set(c.category, (counts.get(c.category) ?? 0) + 1);
+          const chips = [
+            ...CATEGORY_ORDER.filter((cat) => counts.get(cat)).map((cat) => `${CATEGORY_LABEL[cat] ?? cat} (${counts.get(cat)})`),
+            ...[...counts.entries()]
+              .filter(([cat]) => !CATEGORY_ORDER.includes(cat))
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([cat, n]) => `${CATEGORY_LABEL[cat] ?? cat} (${n})`),
+          ];
+          const img = await renderMenuBanner(listCommands().length, chips);
+          await replyImage(ctx, img, text);
+        } catch {
+          await ctx.reply(text);
+        }
         return;
       }
       const cat = [...new Set(listCommands().map((c) => c.category))].find((c) => normalizeCat(c) === normalizeCat(arg));
@@ -217,13 +250,43 @@ export const generalCommands: CommandDef[] = [
         profile.color ? `• 🎨 Color: ${profile.color}` : null,
         profile.background ? `• 🖼️ Fondo: ${profile.background}` : null,
       ].filter(Boolean);
-      await ctx.reply(
+      const caption =
         `*Perfil de ${targetName}*\n` +
-          `nivel ${info.level} · XP ${info.xp} (faltan ${info.xpForNextLevel - info.xp} para el ${info.level + 1}) · 🪙 ${credits}\n` +
-          `ranking: ${rank > 0 ? `#${rank}` : 'sin clasificación'} · ⚠️ ${warns} · logros: ${achievements.length > 0 ? achievements.join(', ') : 'ninguno'}` +
-          (profileLines.length > 0 ? `\n${profileLines.join('\n')}` : '') +
-          (targetJid === ctx.senderJid ? `\n/editarperfil para personalizar tu tarjeta.` : ''),
-      );
+        `nivel ${info.level} · XP ${info.xp} (faltan ${info.xpForNextLevel - info.xp} para el ${info.level + 1}) · 🪙 ${credits}\n` +
+        `ranking: ${rank > 0 ? `#${rank}` : 'sin clasificación'} · ⚠️ ${warns} · logros: ${achievements.length > 0 ? achievements.join(', ') : 'ninguno'}` +
+        (profileLines.length > 0 ? `\n${profileLines.join('\n')}` : '') +
+        (targetJid === ctx.senderJid ? `\n/editarperfil para personalizar tu tarjeta.` : '');
+      try {
+        const avatar = await fetchAvatar(ctx.sock, targetJid);
+        let bgImage: Buffer | undefined;
+        if (profile.background === 'imagen') {
+          try {
+            const file = path.join(ctx.config.dataDir, 'profile-bg', `${shortJid(targetJid)}.jpg`);
+            if (fs.existsSync(file)) bgImage = fs.readFileSync(file);
+          } catch {
+            /* sin fondo: se usa el gradiente */
+          }
+        }
+        const img = await renderProfileCard({
+          name: targetName.replace(/^@/, ''),
+          level: info.level,
+          xp: info.xp,
+          xpForNextLevel: info.xpForNextLevel,
+          xpIntoLevel: info.xpIntoLevel,
+          credits,
+          rank: rank > 0 ? rank : null,
+          warns,
+          achievements,
+          bio: profile.bio,
+          color: profile.color,
+          background: profile.background,
+          avatar,
+          bgImage,
+        });
+        await replyImage(ctx, img, caption);
+      } catch {
+        await ctx.reply(caption);
+      }
     },
   },
   {

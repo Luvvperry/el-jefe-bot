@@ -1,9 +1,11 @@
 import fs from 'fs';
 import path from 'path';
+import type { WASocket } from '@whiskeysockets/baileys';
 import type { CommandDef, CommandContext } from '../types';
-import { downloadMedia, downloadVideo, detectPlatform, isUrl, MAX_SEND_VIDEO_BYTES } from '../media/ytdlp';
+import { downloadMedia, downloadVideo, detectPlatform, isUrl, MAX_SEND_VIDEO_BYTES, tikTokYtDlpSource, withDownloadSlot } from '../media/ytdlp';
+import { downloadTikTokVideo, defaultTikTokSources } from '../media/tiktok';
 import { downloadQuotedOrOwnMedia } from './helpers';
-import { tempFile, safeUnlink, fileSizeOk } from '../utils/files';
+import { tempFile, safeUnlink, fileSizeOk, withTimeout } from '../utils/files';
 import { buildSoundSticker, sendBuiltSoundSticker } from '../stickers/sound';
 import { sanitize } from '../utils/text';
 import { getLogger } from '../utils/logger';
@@ -13,6 +15,33 @@ import { incrementCounter } from '../database';
 const log = getLogger();
 
 const MAX_SAPRO_SECONDS = 30;
+/** Presupuesto total del /sapro (descarga + armado + envío). Antes no
+ * había tope: el peor caso (fallback yt-dlp) pasaba de 13 min sin aviso. */
+const SAPRO_OVERALL_TIMEOUT_MS = 240_000;
+
+/**
+ * "Escribiendo..." continuo: el dispatcher lo manda una vez al inicio y
+ * WhatsApp lo apaga a los pocos segundos. Mientras el /sapro trabaja
+ * (descarga + encode del WebP, 20-60 s en el buen caso) se refresca cada
+ * 8 s para que el usuario no vea el bot "trabado" en silencio.
+ */
+function startTypingKeepAlive(sock: WASocket, chatId: string): { stop: () => void } {
+  const tick = (): void => {
+    void sock.sendPresenceUpdate('composing', chatId).catch(() => {});
+  };
+  tick();
+  const timer = setInterval(tick, 8_000);
+  timer.unref?.();
+  let stopped = false;
+  return {
+    stop(): void {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(timer);
+      void sock.sendPresenceUpdate('paused', chatId).catch(() => {});
+    },
+  };
+}
 
 function extFromMime(mime: string): string {
   if (mime.includes('mp4')) return '.mp4';
@@ -53,30 +82,65 @@ async function handleSapro(ctx: CommandContext): Promise<void> {
   }
   const link = args.join(' ').trim();
 
+  const typing = startTypingKeepAlive(ctx.sock, ctx.chatId);
+  try {
+    await withTimeout(handleSaproInner(ctx, link, seconds), SAPRO_OVERALL_TIMEOUT_MS, 'sapro');
+  } catch (err) {
+    const msg = (err as Error)?.message ?? '';
+    if (msg.startsWith('TIMEOUT')) {
+      await ctx.reply('tardó demasiado (más de 4 minutos). intenta con otro video o más tarde.').catch(() => {});
+    } else {
+      log.error({ err }, 'Error en /sapro');
+      await ctx.reply('No conseguí armar tu sticker con sonido. Intenta con otro video.').catch(() => {});
+    }
+  } finally {
+    typing.stop();
+  }
+}
+
+async function handleSaproInner(ctx: CommandContext, link: string, seconds: number): Promise<void> {
   let inputPath: string | null = null;
   let ownTemp = false;
+  let watermarked = false;
 
   if (link && isUrl(link)) {
     const platform = detectPlatform(link);
     if (!platform) {
-      await ctx.reply('Ese link no es de TikTok, Instagram, X ni YouTube. Manda un dessas redes.');
+      await ctx.reply('Ese link no es de TikTok, Instagram, X ni YouTube. Manda uno de esas redes.');
       return;
     }
-    await ctx.reply('🎵 Baixando tu video para el sticker con audio... me da unos segundos.');
+    await ctx.reply('🎵 Descargando tu video para el sticker con audio... dame unos segundos.');
     try {
-      const video = await downloadVideo(link, ctx.config.tempDir, 720, 50 * 1024 * 1024);
-      inputPath = video.file;
+      if (platform === 'tiktok') {
+        // Cadena con failover: si la fuente principal falla, la siguiente
+        // asume sin que el usuario lo note (se le avisa con una línea).
+        // Dentro del slot de descargas (máx. 2 a la vez), como antes.
+        const video = await withDownloadSlot(() =>
+          downloadTikTokVideo(link, ctx.config.tempDir, 50 * 1024 * 1024, {
+            sources: [...defaultTikTokSources(), tikTokYtDlpSource()],
+            onFallback: () => {
+              void ctx.reply('la primera fuente falló, probando otra forma…').catch(() => {});
+            },
+          }),
+        );
+        inputPath = video.file;
+        watermarked = video.watermarked;
+      } else {
+        const video = await downloadVideo(link, ctx.config.tempDir, 720, 50 * 1024 * 1024);
+        inputPath = video.file;
+      }
       ownTemp = true;
     } catch (err) {
       const e = err as Error;
       if (e.message === 'BUSY') {
-        await ctx.reply('no, ya estoy baixando otras 2 cosas. espera un poco.');
+        await ctx.reply('ya estoy descargando otras 2 cosas. espera un poco.');
         return;
       }
       if (e.message === 'TOO_BIG') {
-        await ctx.reply('Ese video está mucho pesado para el WhatsApp (más de 50 MB).');
+        await ctx.reply('Ese video pesa demasiado para WhatsApp (más de 50 MB).');
         return;
       }
+      if (e.message.startsWith('TIMEOUT')) throw e;
       await ctx.reply('no conseguí bajar ese video. verifica si el link es público.');
       return;
     }
@@ -106,9 +170,13 @@ await ctx.reply('para el /sapro manda un link (TikTok, Instagram, X o YouTube) o
     bump('stickersCreated');
     incrementCounter(ctx.db, 'stickers_created');
     incrementCounter(ctx.db, 'sound_stickers');
+    if (watermarked) {
+      await ctx.reply('⚠️ este video salió con la marca de agua de TikTok: las fuentes sin marca fallaron.');
+    }
   } catch (err) {
-    log.error({ err }, 'Error en /sapro');
     const msg = (err as Error)?.message ?? '';
+    if (msg.startsWith('TIMEOUT')) throw err;
+    log.error({ err }, 'Error en /sapro');
     if (msg === 'NO_AUDIO') {
       await ctx.reply('ese video no tiene sonido. manda otro con audio.');
     } else if (msg === 'TOO_BIG') {
@@ -155,13 +223,13 @@ function downloadCommand(
         return;
       }
       await ctx.reply(`⬇️ Baixando eso de ${label}... me da unos segundos.`);
-      let downloaded: { files: string[]; title: string } | null = null;
+      let downloaded: { files: string[]; title: string; watermarked?: boolean } | null = null;
       try {
         downloaded = await downloadMedia(link, ctx.config.tempDir);
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('no, ya estoy baixando otras 2 cosas. espera un poco.');
+          await ctx.reply('no, ya estoy descargando otras 2 cosas. espera un poco.');
           return;
         }
         if (e.message === 'TOO_BIG') {
@@ -186,8 +254,11 @@ await ctx.reply('no conseguí bajar eso del Instagram. solo contas públicas.');
         if (downloaded.files.length > 10) {
           await ctx.reply(`...y más ${downloaded.files.length - 10} archivos. El post es grande.`);
         }
+        if (downloaded.watermarked) {
+          await ctx.reply('⚠️ este video salió con la marca de agua de TikTok: las fuentes sin marca fallaron.');
+        }
       } catch {
-        await ctx.reply('Baixei pero no conseguí mandar. Inténtalo de nuevo.');
+        await ctx.reply('La descargué pero no pude enviarla. Inténtalo de nuevo.');
       } finally {
         for (const f of downloaded.files) safeUnlink(f);
       }

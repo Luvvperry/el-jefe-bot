@@ -77,6 +77,7 @@ import {
 } from '../social/minigames';
 import { jugarPpt } from '../social/games';
 import { renderTtt, renderC4, renderDamas, renderNaval, renderDistinto, pixelateImage } from '../media/boards';
+import { renderResultCard, renderDuel, replyImage } from '../media/visual';
 import { renderCard } from '../cards/render';
 import { randomCharacter } from '../data/characters';
 
@@ -122,6 +123,39 @@ function award(db: Database.Database, jid: string, groupId: string | null, credi
   if (xp > 0) addXp(db, jid, xp);
   if (credits !== 0) logTransaction(db, jid, groupId, credits > 0 ? 'ganancia' : 'gasto', credits, why);
   return balance;
+}
+
+/** Tarjeta de resultado (victoria/derrota) como imagen; si falla, texto. */
+async function replyResult(
+  ctx: CommandContext,
+  opts: { title: string; subtitle?: string; amount: number; balance: number; outcome: 'win' | 'lose' | 'draw' | 'info' },
+  caption: string,
+): Promise<void> {
+  try {
+    const img = await renderResultCard(opts);
+    await replyImage(ctx, img, caption);
+  } catch {
+    await ctx.reply(caption);
+  }
+}
+
+/** Tarjeta del duelo (barras de HP) como imagen; si falla, texto. */
+async function replyDuel(
+  ctx: CommandContext,
+  state: DueloState,
+  caption: string,
+): Promise<void> {
+  try {
+    const img = await renderDuel({
+      names: [short(state.players[0]), short(state.players[1])],
+      hp: [state.hp[state.players[0]] ?? 0, state.hp[state.players[1]] ?? 0],
+      pot: state.pot,
+      turnName: short(state.players[state.turnIdx]),
+    });
+    await replyImage(ctx, img, caption);
+  } catch {
+    await ctx.reply(caption);
+  }
 }
 
 async function sendImage(ctx: CommandContext, img: Buffer, caption: string): Promise<void> {
@@ -332,7 +366,11 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (trivia && checkTriviaAnswer(trivia.question, text) === 'correct') {
     clearGameSession(db, groupId, 'trivia');
     const balance = award(db, ctx.senderJid, groupId, 25, 10, 'Trivia');
-    await ctx.reply(`🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`);
+    await replyResult(
+      ctx,
+      { title: '¡TRIVIA!', subtitle: `Respuesta: ${trivia.question.options[trivia.question.answer]}`, amount: 25, balance, outcome: 'win' },
+      `🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`,
+    );
     return true;
   }
 
@@ -350,9 +388,9 @@ async function finishTriviaGrupoRound(ctx: CommandContext, state: TriviaGrupoSta
     const [winner, points] = entries[0];
     const balance = award(db, winner, groupId, 50, 20, 'Trivia en grupo');
     const board = entries.map(([jid, p], i) => `${i + 1}. ${short(jid)} — ${p} pts`).join('\n');
-    await replyWithGif(
+    await replyResult(
       ctx,
-      'win',
+      { title: '¡FIN DE LA TRIVIA!', subtitle: `${short(winner)} · ${points} puntos`, amount: 50, balance, outcome: 'win' },
       `🏆 *¡Se acabó la trivia!*\nÚltima: *${correct}* (supo ${short(ctx.senderJid)})\n${board}\n${short(winner)} ganó *50 créditos* con ${points} puntos 💰 Saldo: ${balance}`,
     );
     return true;
@@ -385,7 +423,9 @@ async function finishMatesRound(ctx: CommandContext, state: MatesState): Promise
     const [winner, points] = entries[0];
     const balance = award(db, winner, groupId, 50, 20, 'Carrera de mates');
     const board = entries.map(([jid, p], i) => `${i + 1}. ${short(jid)} — ${p} pts`).join('\n');
-    await ctx.reply(
+    await replyResult(
+      ctx,
+      { title: '¡CARRERA DE MATES!', subtitle: `${short(winner)} · ${points} puntos`, amount: 50, balance, outcome: 'win' },
       `🏆 *¡Se acabó la carrera de mates!*\n${board}\n${short(winner)} fue el más rápido con ${points} puntos — +50 créditos 💰 Saldo: ${balance}`,
     );
     return true;
@@ -520,7 +560,11 @@ export const minijuegosCommands: CommandDef[] = [
       }
       clearGameSession(ctx.db, ctx.groupId, 'trivia');
       const balance = award(ctx.db, ctx.senderJid, ctx.groupId, 25, 10, 'Trivia');
-      await ctx.reply(`🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`);
+      await replyResult(
+        ctx,
+        { title: '¡TRIVIA!', subtitle: `Respuesta: ${trivia.question.options[trivia.question.answer]}`, amount: 25, balance, outcome: 'win' },
+        `🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`,
+      );
     },
   },
   {
@@ -710,7 +754,11 @@ export const minijuegosCommands: CommandDef[] = [
         if (hand.length === 0) {
           clearGameSession(db, groupId, 'uno');
           const balance = award(db, ctx.senderJid, groupId, 100, 30, 'Ganó el UNO');
-          await replyWithGif(ctx, 'win', `🏆 *¡UNO!* ${short(ctx.senderJid)} se quedó sin cartas con ${unoCardEmoji(played)} ${unoCardLabel(played)} — +100 créditos 💰 Saldo: ${balance}\n¿Otra? Abre mesa con /uno.`);
+          await replyResult(
+            ctx,
+            { title: '¡UNO!', subtitle: `${short(ctx.senderJid)} se quedó sin cartas`, amount: 100, balance, outcome: 'win' },
+            `🏆 *¡UNO!* ${short(ctx.senderJid)} se quedó sin cartas con ${unoCardEmoji(played)} ${unoCardLabel(played)} — +100 créditos 💰 Saldo: ${balance}\n¿Otra? Abre mesa con /uno.`,
+          );
           return;
         }
         // Efectos.
@@ -1019,7 +1067,9 @@ export const minijuegosCommands: CommandDef[] = [
           const filled = Math.round(hp / 10);
           return '❤️'.repeat(Math.max(0, filled)) + '🤍'.repeat(Math.max(0, 10 - filled));
         };
-        await ctx.reply(
+        await replyDuel(
+          ctx,
+          state,
           `⚔️ *Duelo — bote: ${state.pot} créditos*\n\n${short(state.players[0])}: ${state.hp[state.players[0]]} HP\n${hpBar(state.hp[state.players[0]])}\n${short(state.players[1])}: ${state.hp[state.players[1]]} HP\n${hpBar(state.hp[state.players[1]])}\n\nLe toca a ${short(state.players[state.turnIdx])}.`,
         );
         return;
@@ -1056,13 +1106,19 @@ export const minijuegosCommands: CommandDef[] = [
       if (state.hp[foe] <= 0) {
         clearGameSession(db, groupId, 'duelo');
         const balance = award(db, me, groupId, state.pot, 20, 'Ganó el duelo');
-        await ctx.reply(`${line}\n\n🏆 *¡${short(me)} ganó el duelo!*\n\n${short(foe)} quedó con 0 HP. Bote: *${state.pot} créditos*. 💰 Saldo: ${balance} créditos.`);
+        await replyResult(
+          ctx,
+          { title: '¡GANÓ EL DUELO!', subtitle: `${short(me)} vs ${short(foe)}`, amount: state.pot, balance, outcome: 'win' },
+          `${line}\n\n🏆 *¡${short(me)} ganó el duelo!*\n\n${short(foe)} quedó con 0 HP. Bote: *${state.pot} créditos*. 💰 Saldo: ${balance} créditos.`,
+        );
         return;
       }
       state.turnIdx = state.turnIdx === 0 ? 1 : 0;
       save(db, groupId, 'duelo', state);
       const hpBar = (hp: number): string => '❤️'.repeat(Math.max(0, Math.round(hp / 10))) + '🤍'.repeat(Math.max(0, 10 - Math.round(hp / 10)));
-      await ctx.reply(
+      await replyDuel(
+        ctx,
+        state,
         `${line}\n\n${short(state.players[0])}: ${state.hp[state.players[0]]} HP ${hpBar(state.hp[state.players[0]])}\n${short(state.players[1])}: ${state.hp[state.players[1]]} HP ${hpBar(state.hp[state.players[1]])}\n\nLe toca a ${short(state.players[state.turnIdx])}.`,
       );
     },

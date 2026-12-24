@@ -31,7 +31,10 @@ export async function mediaToAnimatedSticker(
     '-c:v', 'libwebp',
     '-lossless', '0',
     '-quality', '75',
-    '-compression_level', '6',
+    // Nivel 4 en vez de 6: medido 2026-12-24, ~10 s por pase contra ~49 s
+    // con nivel 6 en esta VM, con solo +2% de tamaño. El nivel 6 era el
+    // mayor costo del /sapro (un sticker tardaba 20-50 s solo en el WebP).
+    '-compression_level', '4',
     '-loop', '0',
     '-pix_fmt', 'yuva420p',
     '-an',

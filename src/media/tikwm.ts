@@ -1,5 +1,4 @@
-import fs from 'fs';
-import { tempFile } from '../utils/files';
+import { tempFile, downloadUrlToFile, withTimeout } from '../utils/files';
 
 /**
  * LOTE 7 — TikTok SIN marca de agua, de verdad (API pública tikwm).
@@ -22,8 +21,16 @@ import { tempFile } from '../utils/files';
  */
 
 export const TIKWM_API = 'https://www.tikwm.com/api/?url=';
-const FETCH_TIMEOUT_MS = 20_000;
-const DOWNLOAD_TIMEOUT_MS = 120_000;
+const FETCH_TIMEOUT_MS = 15_000;
+const DOWNLOAD_TIMEOUT_MS = 90_000;
+/** Reintentos de la consulta de info: el tikwm falla de forma intermitente
+ * (verificado en vivo 2026-12-24: un video devolvió NULL y 1 minuto después
+ * OK con la misma URL). Sin reintento, esa falla caía directo al yt-dlp
+ * lento y con marca — de ahí el "a veces funciona, a veces trava". */
+export const TIKWM_INFO_ATTEMPTS = 3;
+const TIKWM_INFO_BACKOFF_MS = [600, 1_500];
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 export interface TikwmVideo {
   play: string;
@@ -62,8 +69,8 @@ export function parseTikwmResponse(json: unknown): TikwmVideo | null {
   };
 }
 
-/** Pregunta al tikwm cuál es el video sin marca. Null se la API falhar. */
-export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
+/** Un intento de preguntar al tikwm cuál es el video sin marca. Null si falla. */
+async function fetchTikwmInfoOnce(url: string): Promise<TikwmVideo | null> {
   try {
     const res = await fetch(`${TIKWM_API}${encodeURIComponent(url)}`, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -77,8 +84,25 @@ export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
 }
 
 /**
+ * Pregunta al tikwm cuál es el video sin marca. Reintenta hasta
+ * TIKWM_INFO_ATTEMPTS veces con backoff: la API falla de forma
+ * intermitente y un solo intento desperdiciaba la fuente más rápida.
+ * Null solo si todos los intentos fallan.
+ */
+export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
+  for (let attempt = 0; attempt < TIKWM_INFO_ATTEMPTS; attempt++) {
+    const info = await fetchTikwmInfoOnce(url);
+    if (info) return info;
+    if (attempt < TIKWM_INFO_ATTEMPTS - 1) await sleep(TIKWM_INFO_BACKOFF_MS[attempt] ?? 1_500);
+  }
+  return null;
+}
+
+/**
  * Baja el video del TikTok SIN marca d'agua veía tikwm.
  * Prefere `hdplay` (HD sin marca) y cae para `play` (sin marca).
+ * Descarga por streaming (antes `arrayBuffer()` cargaba el archivo entero
+ * en memoria) con timeout firme de 90 s por intento.
  * Lança Error('TIKWM_FAIL') se la API no responder o el archivo salir vacío,
  * y Error('TOO_BIG') se pasar de maxBytes.
  */
@@ -91,22 +115,17 @@ export async function downloadTikTokNoWatermark(
   if (!info) throw new Error('TIKWM_FAIL');
   const videoUrl = info.hdplay ?? info.play;
   const out = tempFile(tempDir, '.mp4');
-  let res: Response;
   try {
-    res = await fetch(videoUrl, {
-      signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-      headers: { 'User-Agent': 'EL-JEFE-Bot/1.0' },
-    });
-  } catch {
+    const bytes = await withTimeout(
+      downloadUrlToFile(videoUrl, out, { timeoutMs: DOWNLOAD_TIMEOUT_MS, maxBytes }),
+      DOWNLOAD_TIMEOUT_MS + 5_000,
+      'download',
+    );
+    if (bytes === 0) throw new Error('TIKWM_FAIL');
+  } catch (err) {
+    if (err instanceof Error && err.message === 'TOO_BIG') throw err;
     throw new Error('TIKWM_FAIL');
   }
-  if (!res.ok || !res.body) {
-    throw new Error('TIKWM_FAIL');
-  }
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length === 0) throw new Error('TIKWM_FAIL');
-  if (buf.length > maxBytes) throw new Error('TOO_BIG');
-  fs.writeFileSync(out, buf);
   return { file: out, title: info.title, duration: info.duration };
 }
 

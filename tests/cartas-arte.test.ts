@@ -72,16 +72,20 @@ test('cartas-arte: render con arte compone la imagen del personaje (480x640)', a
     const i = (y * info.width + x) * info.channels;
     return [data[i], data[i + 1], data[i + 2]];
   };
-  // (240,440) es arte rojo seguro: el recorte "attention" centra la franja
-  // azul del arte de prueba y cubre la zona central (y=100..300).
+  // (240,440) es arte rojo seguro: el recorte "cover" a 480x640 es exacto
+  // (escala 1.6) y la franja azul del arte de prueba queda en y=240..400.
   const [r, g, b] = px(240, 440);
   assert.ok(r > 150 && g < 90 && b < 90, `el arte debe verse en la carta, pixel central ${r},${g},${b}`);
-  // El arte es el protagonista: ocupa casi toda la carta (de y=8 a y=468).
-  const [r2, g2, b2] = px(240, 300);
-  assert.ok(r2 > 150 && g2 < 90 && b2 < 90, `el arte debe llegar casi hasta la franja inferior, pixel ${r2},${g2},${b2}`);
-  // La franja inferior es enxuta: a y=600 ya no hay arte (fondo del gradiente).
+  // El arte va a sangre: llega hasta arriba y hasta abajo de la carta.
+  const [r2, g2, b2] = px(240, 180);
+  assert.ok(r2 > 150 && g2 < 90 && b2 < 90, `el arte debe llegar casi hasta arriba, pixel ${r2},${g2},${b2}`);
+  // La franja azul del arte de prueba se ve en el medio (y=300).
+  const [rB, gB, bB] = px(240, 300);
+  assert.ok(bB > 120 && rB < 90, `el arte debe cubrir el medio de la carta, pixel ${rB},${gB},${bB}`);
+  // Abajo hay sombra sobre el arte (para leer estrellas/valor): a y=600 el
+  // rojo del arte queda oscurecido, no puro.
   const [r3, g3, b3] = px(240, 600);
-  assert.ok(!(r3 > 150 && g3 < 90 && b3 < 90), `la franja inferior no debe tener arte, pixel ${r3},${g3},${b3}`);
+  assert.ok(!(r3 > 150 && g3 < 90 && b3 < 90), `la sombra inferior debe oscurecer el arte, pixel ${r3},${g3},${b3}`);
 });
 
 test('cartas-arte: marco por rareza y render de personajes nuevos', async () => {

@@ -1,50 +1,112 @@
 import fs from 'fs';
 import type { CommandDef, CommandContext } from '../types';
-import { searchYouTube, downloadAudio, downloadVideo, isUrl, getInfo, MAX_SEND_VIDEO_BYTES } from '../media/ytdlp';
+import {
+  searchYouTubeCascade,
+  downloadAudio,
+  downloadVideo,
+  isUrl,
+  getInfo,
+  coverUrlFor,
+  downloadThumbnail,
+  MAX_SEND_VIDEO_BYTES,
+} from '../media/ytdlp';
 import { safeUnlink, probeDuration } from '../utils/files';
 import { sanitize } from '../utils/text';
 import { trimMedia } from '../media/editor';
 
 const MAX_PLAY_SECONDS = 20 * 60;
 
-async function resolveQuery(ctx: CommandContext, query: string): Promise<{ url: string; title: string } | null> {
+interface ResolvedTarget {
+  url: string;
+  title: string;
+  coverUrl: string | null;
+}
+
+async function resolveQuery(query: string): Promise<ResolvedTarget | null> {
   if (isUrl(query)) {
     const info = await getInfo(query);
-    return { url: query, title: info?.title ?? query };
+    return { url: query, title: info?.title ?? query, coverUrl: coverUrlFor(info) };
   }
-  const found = await searchYouTube(query);
+  const found = await searchYouTubeCascade(query);
   if (!found) return null;
-  return { url: found.webpage_url ?? `https://www.youtube.com/watch?v=${found.id}`, title: found.title };
+  return {
+    url: found.webpage_url ?? `https://www.youtube.com/watch?v=${found.id}`,
+    title: found.title,
+    coverUrl: coverUrlFor(found),
+  };
+}
+
+/** Mensaje cuando la búsqueda falló por bloqueo/red (no es "no existe"). */
+async function replySearchFailed(ctx: CommandContext, what: string): Promise<void> {
+  await ctx.reply(`YouTube no me dejó buscar ${what} ahora. Inténtalo de nuevo en un rato.`);
+}
+
+/** Enviar el audio del /play con su portada como imagen (cuando se pudo bajar). */
+export async function sendPlayResult(
+  ctx: CommandContext,
+  audio: { file: string; title: string },
+  target: ResolvedTarget,
+): Promise<void> {
+  const buffer = fs.readFileSync(audio.file);
+  let coverFile: string | null = null;
+  if (target.coverUrl) {
+    coverFile = await downloadThumbnail(target.coverUrl, ctx.config.tempDir);
+  }
+  try {
+    if (coverFile) {
+      await ctx.sock.sendMessage(
+        ctx.chatId,
+        { image: fs.readFileSync(coverFile), caption: `🎧 *${audio.title}*` },
+        { quoted: ctx.msg },
+      );
+    }
+    await ctx.sock.sendMessage(
+      ctx.chatId,
+      { audio: buffer, mimetype: 'audio/mpeg', fileName: `${audio.title}.mp3` },
+      { quoted: ctx.msg },
+    );
+    await ctx.reply(`🎧 *${audio.title}*\n🔗 ${target.url}`);
+  } finally {
+    if (coverFile) safeUnlink(coverFile);
+  }
 }
 
 export const musicaCommands: CommandDef[] = [
   {
     name: 'play',
     aliases: ['song', 'cancion', 'ytmp3'],
-    description: 'Buscar y tocar una música del YouTube (audio). Sin limites.',
-    usage: '/play [artista - música ou link do YouTube]',
+    description: 'Buscar y tocar una música de YouTube (audio). Sin limites.',
+    usage: '/play [artista - música o link de YouTube]',
     category: 'musica',
     handler: async (ctx) => {
       const query = sanitize(ctx.text, 300);
       if (!query) {
-        await ctx.reply('Cuál música quieres? Uso: /play Luis Miguel - La Incondicional');
+        await ctx.reply('Qué música quieres? Uso: /play Luis Miguel - La Incondicional');
         return;
       }
-      await ctx.reply('🎵 Buscando tu música... me da unos segundos.');
-      let target: { url: string; title: string } | null = null;
+      await ctx.reply('🎵 Buscando tu música... dame unos segundos.');
+      let target: ResolvedTarget | null = null;
       try {
-        target = await resolveQuery(ctx, query);
+        target = await resolveQuery(query);
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('No, ya estoy baixando otras 2 músicas. Espera un poco y pide de nuevo.');
+          await ctx.reply('Ya estoy descargando otras 2 músicas. Espera un poco y pide de nuevo.');
           return;
         }
-        await ctx.reply('No encontré esa música. Intenta con otro nombre o un link del YouTube.');
+        if (e.message === 'SEARCH_FAILED') {
+          await replySearchFailed(ctx, 'esa música');
+          return;
+        }
+        if (isUrl(query)) {
+          await ctx.reply('No conseguí leer ese link ahora. Inténtalo de nuevo en un rato.');
+          return;
+        }
+        await ctx.reply('No encontré esa música ni buscando de varias formas. Prueba con otro nombre, con el artista y el título, o pega el link de YouTube.');
         return;
       }
       if (!target) {
-        await ctx.reply('No encontré esa música. Intenta con otro nombre o un link del YouTube.');
+        await ctx.reply('No encontré esa música ni buscando de varias formas. Prueba con otro nombre, con el artista y el título, o pega el link de YouTube.');
         return;
       }
       let audio: { file: string; title: string; duration: number | null } | null = null;
@@ -53,11 +115,11 @@ export const musicaCommands: CommandDef[] = [
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('No, ya estoy baixando otras 2 músicas. Espera un poco y pide de nuevo.');
+          await ctx.reply('Ya estoy descargando otras 2 músicas. Espera un poco y pide de nuevo.');
           return;
         }
         if (e.message === 'TOO_LONG') {
-          await ctx.reply('Esa música está mucho longa (más de 20 minutos). Pide una más corta.');
+          await ctx.reply('Esa música es demasiado larga (más de 20 minutos). Pide una más corta.');
           return;
         }
         if (e.message === 'TOO_BIG') {
@@ -68,15 +130,9 @@ export const musicaCommands: CommandDef[] = [
         return;
       }
       try {
-        const buffer = fs.readFileSync(audio.file);
-        await ctx.sock.sendMessage(
-          ctx.chatId,
-          { audio: buffer, mimetype: 'audio/mpeg', fileName: `${audio.title}.mp3` },
-          { quoted: ctx.msg },
-        );
-        await ctx.reply(`🎧 *${audio.title}*\n🔗 ${target.url}`);
+        await sendPlayResult(ctx, audio, target);
       } catch {
-        await ctx.reply('Baixei pero no conseguí mandar. Inténtalo de nuevo.');
+        await ctx.reply('La descargué pero no pude enviarla. Inténtalo de nuevo.');
       } finally {
         safeUnlink(audio.file);
       }
@@ -85,8 +141,8 @@ export const musicaCommands: CommandDef[] = [
   {
     name: 'ytvideo',
     aliases: ['video'],
-    description: 'Buscar y mandar un video del YouTube (máx. 720p, 50 MB). Sin limites.',
-    usage: '/ytvideo [busca ou link] [segundos]',
+    description: 'Buscar y mandar un video de YouTube (máx. 720p, 50 MB). Sin limites.',
+    usage: '/ytvideo [búsqueda o link] [segundos]',
     category: 'musica',
     handler: async (ctx) => {
       // Último argumento numérico opcional = cortar para N segundos.
@@ -99,24 +155,32 @@ export const musicaCommands: CommandDef[] = [
       }
       const query = sanitize(args.join(' '), 300);
       if (!query) {
-        await ctx.reply('Cuál video quieres? Uso: /ytvideo cachorrinhos engraçados');
+        await ctx.reply('Qué video quieres? Uso: /ytvideo perritos graciosos');
         return;
       }
-      await ctx.reply('🎬 Buscando tu video... me da unos segundos.');
-      let target: { url: string; title: string } | null = null;
+      await ctx.reply('🎬 Buscando tu video... dame unos segundos.');
+      let target: ResolvedTarget | null = null;
       try {
-        target = await resolveQuery(ctx, query);
+        target = await resolveQuery(query);
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('No, ya estoy baixando otras 2 cosas. Espera un poco y pide de nuevo.');
+          await ctx.reply('Ya estoy descargando otras 2 cosas. Espera un poco y pide de nuevo.');
           return;
         }
-        await ctx.reply('No encontré ese video. Intenta con otro nombre o un link del YouTube.');
+        if (e.message === 'SEARCH_FAILED') {
+          await replySearchFailed(ctx, 'ese video');
+          return;
+        }
+        if (isUrl(query)) {
+          await ctx.reply('No conseguí leer ese link ahora. Inténtalo de nuevo en un rato.');
+          return;
+        }
+        await ctx.reply('No encontré ese video ni buscando de varias formas. Intenta con otro nombre o un link de YouTube.');
         return;
       }
       if (!target) {
-        await ctx.reply('No encontré ese video. Intenta con otro nombre o un link del YouTube.');
+        await ctx.reply('No encontré ese video ni buscando de varias formas. Intenta con otro nombre o un link de YouTube.');
         return;
       }
       let video: { file: string; title: string; duration: number | null } | null = null;
@@ -125,7 +189,7 @@ export const musicaCommands: CommandDef[] = [
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('No, ya estoy baixando otras 2 cosas. Espera un poco y pide de nuevo.');
+          await ctx.reply('Ya estoy descargando otras 2 cosas. Espera un poco y pide de nuevo.');
           return;
         }
         if (e.message === 'TOO_BIG') {
@@ -158,7 +222,7 @@ export const musicaCommands: CommandDef[] = [
         );
         if (file !== video.file) safeUnlink(file);
       } catch {
-        await ctx.reply('Baixei pero no conseguí mandar. Inténtalo de nuevo.');
+        await ctx.reply('La descargué pero no pude enviarla. Inténtalo de nuevo.');
       } finally {
         safeUnlink(video.file);
       }

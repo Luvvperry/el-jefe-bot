@@ -4,7 +4,7 @@ import { promisify } from 'util';
 import type { WASocket, WAMessage } from '@whiskeysockets/baileys';
 import * as baileys from '@whiskeysockets/baileys';
 import { mediaToAnimatedSticker } from './animated';
-import { probeDuration, runFfmpeg, tempFile, safeUnlink } from '../utils/files';
+import { probeDuration, runFfmpeg, tempFile, safeUnlink, withTimeout, FFPROBE_TIMEOUT_MS } from '../utils/files';
 import {
   MAX_SOUND_STICKER_WEBP_BYTES,
   transcodeToWhatsAppOpus,
@@ -43,7 +43,7 @@ export interface BuiltSoundSticker {
   soundSha256: string;
 }
 
-/** ¿El archivo tiene pista de audio? (ffprobe, sin bajar nada). */
+/** ¿El archivo tiene pista de audio? (ffprobe, sin bajar nada). Timeout firme. */
 async function hasAudioStream(inputPath: string): Promise<boolean> {
   try {
     const { stdout } = await execFileAsync('ffprobe', [
@@ -52,7 +52,7 @@ async function hasAudioStream(inputPath: string): Promise<boolean> {
       '-show_entries', 'stream=codec_type',
       '-of', 'csv=p=0',
       inputPath,
-    ]);
+    ], { timeout: FFPROBE_TIMEOUT_MS });
     return stdout
       .trim()
       .split('\n')
@@ -84,12 +84,13 @@ async function encodeAnimatedWebp(
     '-c:v', 'libwebp',
     '-lossless', '0',
     '-quality', String(quality),
-    '-compression_level', '6',
+    // Nivel 4: ~5x más rápido que 6 (medido 2026-12-24), +2% de tamaño.
+    '-compression_level', '4',
     '-loop', '0',
     '-pix_fmt', 'yuva420p',
     '-an',
     out,
-  ]);
+  ], 60_000);
   return out;
 }
 
@@ -130,8 +131,18 @@ async function buildSoundWebp(inputPath: string, tempDir: string): Promise<strin
  * Video → sound sticker completo (WebP animado + Opus con EXIF).
  * Lanza `NO_AUDIO` si el video no tiene pista de sonido y `TOO_BIG` si ni
  * comprimido al mínimo entra en los límites de WhatsApp.
+ * Timeout firme total de 180 s: la escalera de compresión puede hacer hasta
+ * 8 pases de ffmpeg y antes no tenía ningún tope (otro punto de "trava").
  */
 export async function buildSoundSticker(
+  inputPath: string,
+  tempDir: string,
+  audioSeconds: number = MAX_SOUND_SECONDS,
+): Promise<BuiltSoundSticker> {
+  return withTimeout(buildSoundStickerInner(inputPath, tempDir, audioSeconds), 180_000, 'buildSoundSticker');
+}
+
+async function buildSoundStickerInner(
   inputPath: string,
   tempDir: string,
   audioSeconds: number = MAX_SOUND_SECONDS,
@@ -219,15 +230,20 @@ export async function sendBuiltSoundSticker(
   built: BuiltSoundSticker,
   quoted?: WAMessage,
 ): Promise<{ messageId: string }> {
-  const result = await sendSoundSticker(sock, chatId, {
-    webpBuffer: built.webpBuffer,
-    audioBuffer: built.audioBuffer,
-    audioSeconds: built.audioSeconds,
-    audioMimetype: 'audio/ogg; codecs=opus',
-    isAnimated: true,
-    emojis: '🔊',
-    quoted,
-    baileys,
-  });
+  // Timeout firme: un envío atascado no puede colgar el comando para siempre.
+  const result = await withTimeout(
+    sendSoundSticker(sock, chatId, {
+      webpBuffer: built.webpBuffer,
+      audioBuffer: built.audioBuffer,
+      audioSeconds: built.audioSeconds,
+      audioMimetype: 'audio/ogg; codecs=opus',
+      isAnimated: true,
+      emojis: '🔊',
+      quoted,
+      baileys,
+    }),
+    60_000,
+    'sendSoundSticker',
+  );
   return { messageId: result.messageId };
 }

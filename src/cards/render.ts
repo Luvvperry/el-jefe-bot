@@ -6,10 +6,13 @@ import { RARITY_META, type CharacterDef, type Rarity } from '../data/characters'
 import type { UserCardRow } from '../database/cards';
 import imageCache from '../data/character-images.json';
 
-const CARD_W = 480;
-const CARD_H = 640;
+/** Dimensiones de la carta (igual que antes: 480x640). */
+export const CARD_WIDTH = 480;
+export const CARD_HEIGHT = 640;
+export const MINI_CARD_WIDTH = 240;
+export const MINI_CARD_HEIGHT = 320;
 
-/** Color del punto de rareza en la carta (los emojis no se dibujan en SVG/sharp). */
+/** Color del marco de rareza (los emojis no se dibujan en SVG/sharp). */
 const RARITY_DOT: Record<Rarity, string> = {
   comun: '#9ca3af',
   rara: '#3b82f6',
@@ -18,12 +21,68 @@ const RARITY_DOT: Record<Rarity, string> = {
   mitica: '#ef4444',
 };
 
-/** Arte de la carta: es la protagonista — ocupa casi toda la carta; los datos van en una franja inferior enxuta. */
-const ART_X = 8;
-const ART_Y = 8;
-const ART_W = CARD_W - ART_X * 2;
-const ART_H = 460;
-const BAND_Y = ART_Y + ART_H + 8;
+/**
+ * Estilo FMA: la carta es una carta coleccionable de verdad, no un recuadro
+ * genérico. El arte va a sangre (ocupa TODA la carta, de borde a borde),
+ * con un marco grueso del color de la rareza, el nombre arriba sobre el
+ * arte y las estrellas + valor abajo sobre el arte. En el /rw el bot manda
+ * el arte crudo con la leyenda en el texto (como el FMA); esta imagen es
+ * la vista de carta con dueño (/c, /carta, /coleccion, mercado...).
+ */
+interface CardLayout {
+  w: number;
+  h: number;
+  /** Grosor del marco exterior de rareza. */
+  frameW: number;
+  /** Radio de las esquinas del arte. */
+  artRadius: number;
+  pillY: number;
+  pillH: number;
+  pillFont: number;
+  /** Ancho base de la píldora de rareza y por carácter (fórmula vieja). */
+  pillBase: number;
+  pillPerChar: number;
+  levelBase: number;
+  levelPerChar: number;
+  nameY: number;
+  nameFont: number;
+  seriesY: number;
+  seriesFont: number;
+  topScrimH: number;
+  bottomScrimY: number;
+  starsY: number;
+  starsFont: number;
+  valueY: number;
+  valueFont: number;
+  ownerY: number;
+  ownerFont: number;
+  strokeW: number;
+  /** Posición de la letra del fallback (sin arte). */
+  fallbackCy: number;
+  fallbackFont: number;
+}
+
+const FULL_LAYOUT: CardLayout = {
+  w: 480, h: 640, frameW: 10, artRadius: 28,
+  pillY: 16, pillH: 36, pillFont: 21, pillBase: 68, pillPerChar: 12.5,
+  levelBase: 30, levelPerChar: 12,
+  nameY: 108, nameFont: 36, seriesY: 142, seriesFont: 22,
+  topScrimH: 170, bottomScrimY: 430,
+  starsY: 520, starsFont: 30, valueY: 560, valueFont: 26,
+  ownerY: 596, ownerFont: 17, strokeW: 5,
+  fallbackCy: 250, fallbackFont: 150,
+};
+
+const MINI_LAYOUT: CardLayout = {
+  w: 240, h: 320, frameW: 5, artRadius: 16,
+  pillY: 8, pillH: 22, pillFont: 12, pillBase: 38, pillPerChar: 7.5,
+  levelBase: 18, levelPerChar: 7,
+  nameY: 56, nameFont: 19, seriesY: 78, seriesFont: 13,
+  topScrimH: 88, bottomScrimY: 215,
+  starsY: 262, starsFont: 15, valueY: 288, valueFont: 14,
+  ownerY: 310, ownerFont: 10, strokeW: 2.5,
+  fallbackCy: 150, fallbackFont: 64,
+};
 
 export type CharacterImageEntry = { url: string; source: string; title: string } | null;
 
@@ -84,11 +143,28 @@ function artCachePath(url: string): string {
 
 const MAX_ART_BYTES = 5 * 1024 * 1024;
 
+/** Referer que acepta FMA (anti-hotlink): la wiki de origen del arte. Exportado para tests. */
+export function getArtReferer(name: string): string | undefined {
+  const source = IMAGE_MAP[name]?.source;
+  const m = source?.match(/^fandom:([a-z0-9-]+)$/i);
+  if (m) return `https://${m[1]}.fandom.com/`;
+  return undefined;
+}
+
+/** Referer que acepta Fandom (anti-hotlink): la wiki de origen del arte. */
+function artReferer(name: string): string | undefined {
+  return getArtReferer(name);
+}
+
 /**
  * Descarga el arte de una URL con cache en disco. Devuelve el buffer o null
  * si falla (nunca lanza: una carta sin arte usa el fallback visual).
+ *
+ * Fandom (static.wikia.nocookie.net, origen de casi todo el arte) bloquea
+ * con 403 si no viene Referer de su wiki: por eso se manda el Referer de
+ * la wiki de origen + un User-Agent de navegador.
  */
-export async function fetchCharacterArt(url: string): Promise<Buffer | null> {
+export async function fetchCharacterArt(url: string, referer?: string): Promise<Buffer | null> {
   const file = artCachePath(url);
   try {
     const cached = await fs.promises.readFile(file);
@@ -100,7 +176,12 @@ export async function fetchCharacterArt(url: string): Promise<Buffer | null> {
     const timer = setTimeout(() => ctrl.abort(), 10_000);
     let res: Response;
     try {
-      res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'EL-JEFE-bot/1.0' } });
+      const headers: Record<string, string> = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+        Accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+      };
+      if (referer) headers.Referer = referer;
+      res = await fetch(url, { signal: ctrl.signal, headers });
     } finally {
       clearTimeout(timer);
     }
@@ -125,7 +206,7 @@ export async function fetchCharacterArt(url: string): Promise<Buffer | null> {
 export async function getCharacterArt(name: string): Promise<Buffer | null> {
   const url = getCharacterArtUrl(name);
   if (!url) return null;
-  return fetchCharacterArt(url);
+  return fetchCharacterArt(url, artReferer(name));
 }
 
 // ---------------------------------------------------------------------------
@@ -165,84 +246,82 @@ interface CardOpts {
   art?: Buffer | null;
 }
 
-/** Franja inferior enxuta: nombre, serie, estrellas + valor (y dueño si lo hay). */
-function cardBaseSvg(ch: CharacterDef, opts: { level?: number; stars?: number; value?: number; owner?: string }, withArt: boolean): Buffer {
+/**
+ * Capa de la carta sobre el arte: sombras superior/inferior para que el
+ * texto se lea, marco grueso de rareza + filete interior, píldoras de
+ * rareza y nivel, nombre/serie arriba y estrellas + valor (+ dueño)
+ * abajo. Sin arte, pinta el gradiente de rareza y la inicial de fondo.
+ */
+function cardOverlaySvg(
+  ch: CharacterDef,
+  opts: { level?: number; stars?: number; value?: number; owner?: string },
+  L: CardLayout,
+  withArt: boolean,
+): Buffer {
   const meta = RARITY_META[ch.rarity as Rarity];
+  const frame = RARITY_DOT[ch.rarity as Rarity];
   const stars = opts.stars ?? meta.stars;
   const value = opts.value ?? ch.baseValue;
+  const level = opts.level ?? 1;
   const [c1, c2] = meta.bg;
   const starRow = '★'.repeat(stars) + '☆'.repeat(Math.max(0, 5 - stars));
-  const bandH = CARD_H - BAND_Y;
-  const nameY = BAND_Y + 40;
-  const seriesY = BAND_Y + 76;
-  const starsValueY = BAND_Y + 112;
-  const ownerY = BAND_Y + 142;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}">
+  const label = meta.label.toUpperCase();
+  const pillW = Math.round(L.pillBase + label.length * L.pillPerChar);
+  const levelText = `Nv ${level}`;
+  const levelW = Math.round(L.levelBase + levelText.length * L.levelPerChar);
+  const stroke = `stroke="#000000" stroke-opacity="0.45" stroke-width="${L.strokeW}" paint-order="stroke"`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}" height="${L.h}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
     </linearGradient>
-  </defs>
-  <rect width="${CARD_W}" height="${CARD_H}" rx="28" fill="url(#bg)"/>
-  <rect x="0" y="${BAND_Y}" width="${CARD_W}" height="${bandH}" fill="#000000" fill-opacity="0.22"/>
-  ${withArt ? '' : `<circle cx="${CARD_W / 2}" cy="238" r="118" fill="#ffffff" fill-opacity="0.16"/>
-  <text x="${CARD_W / 2}" y="288" text-anchor="middle" font-family="sans-serif" font-size="150" font-weight="bold" fill="#ffffff">${esc(ch.name.trim().charAt(0).toUpperCase() || '?')}</text>`}
-  <text x="${CARD_W / 2}" y="${nameY}" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="bold" fill="#ffffff">${esc(fit(ch.name, 20))}</text>
-  <text x="${CARD_W / 2}" y="${seriesY}" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#ffffff" fill-opacity="0.85">${esc(fit(ch.series, 26))}</text>
-  <text x="${CARD_W / 2}" y="${starsValueY}" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#ffffff"><tspan fill="#ffd700">${starRow}</tspan><tspan dx="10">${value.toLocaleString('es-ES')} créditos</tspan></text>
-  ${opts.owner ? `<text x="${CARD_W / 2}" y="${ownerY}" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#ffffff" fill-opacity="0.7">${esc(fit(opts.owner, 30))}</text>` : ''}
-</svg>`;
-  return Buffer.from(svg);
-}
-
-/** Barra superior sobre el arte: degradado + píldora de rareza y nivel. */
-function cardOverlaySvg(ch: CharacterDef, opts: { level?: number }): Buffer {
-  const meta = RARITY_META[ch.rarity as Rarity];
-  const level = opts.level ?? 1;
-  const label = meta.label.toUpperCase();
-  const pillW = Math.round(68 + label.length * 12.5);
-  const levelText = `Nv ${level}`;
-  const levelW = Math.round(30 + levelText.length * 12);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}">
-  <defs>
     <linearGradient id="topfade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.72"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="botfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/><stop offset="100%" stop-color="#000000" stop-opacity="0.9"/>
     </linearGradient>
   </defs>
-  <rect x="${ART_X}" y="${ART_Y}" width="${ART_W}" height="76" rx="20" fill="url(#topfade)"/>
-  <rect x="3" y="3" width="${CARD_W - 6}" height="${CARD_H - 6}" rx="25" fill="none" stroke="${RARITY_DOT[ch.rarity as Rarity]}" stroke-opacity="0.95" stroke-width="5"/>
-  <rect x="10" y="10" width="${CARD_W - 20}" height="${CARD_H - 20}" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
-  <rect x="18" y="18" width="${pillW}" height="36" rx="18" fill="#000000" fill-opacity="0.45"/>
-  <circle cx="38" cy="36" r="9" fill="${RARITY_DOT[ch.rarity as Rarity]}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>
-  <text x="54" y="45" font-family="sans-serif" font-size="21" font-weight="bold" fill="#ffffff">${esc(label)}</text>
-  <rect x="${CARD_W - 18 - levelW}" y="18" width="${levelW}" height="36" rx="18" fill="#000000" fill-opacity="0.45"/>
-  <text x="${CARD_W - 18 - levelW / 2}" y="45" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#ffd700">${esc(levelText)}</text>
+  ${withArt ? '' : `<rect width="${L.w}" height="${L.h}" rx="${L.artRadius}" fill="url(#bg)"/>
+  <circle cx="${L.w / 2}" cy="${L.fallbackCy}" r="${Math.round(L.fallbackFont * 0.8)}" fill="#ffffff" fill-opacity="0.16"/>
+  <text x="${L.w / 2}" y="${L.fallbackCy + Math.round(L.fallbackFont * 0.36)}" text-anchor="middle" font-family="sans-serif" font-size="${L.fallbackFont}" font-weight="bold" fill="#ffffff">${esc(ch.name.trim().charAt(0).toUpperCase() || '?')}</text>`}
+  <rect x="0" y="0" width="${L.w}" height="${L.topScrimH}" fill="url(#topfade)"/>
+  <rect x="0" y="${L.bottomScrimY}" width="${L.w}" height="${L.h - L.bottomScrimY}" fill="url(#botfade)"/>
+  <rect x="${L.frameW / 2}" y="${L.frameW / 2}" width="${L.w - L.frameW}" height="${L.h - L.frameW}" rx="${L.artRadius - 4}" fill="none" stroke="${frame}" stroke-opacity="0.95" stroke-width="${L.frameW}"/>
+  <rect x="${L.frameW + 6}" y="${L.frameW + 6}" width="${L.w - (L.frameW + 6) * 2}" height="${L.h - (L.frameW + 6) * 2}" rx="${L.artRadius - 8}" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="2"/>
+  <rect x="${L.frameW + 8}" y="${L.pillY}" width="${pillW}" height="${L.pillH}" rx="${L.pillH / 2}" fill="#000000" fill-opacity="0.5" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <circle cx="${L.frameW + 8 + L.pillH / 2}" cy="${L.pillY + L.pillH / 2}" r="${Math.round(L.pillH / 4)}" fill="${frame}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/>
+  <text x="${L.frameW + 8 + L.pillH / 2 + Math.round(L.pillH * 0.55)}" y="${L.pillY + L.pillH / 2 + Math.round(L.pillFont * 0.36)}" font-family="sans-serif" font-size="${L.pillFont}" font-weight="bold" fill="#ffffff">${esc(label)}</text>
+  <rect x="${L.w - L.frameW - 8 - levelW}" y="${L.pillY}" width="${levelW}" height="${L.pillH}" rx="${L.pillH / 2}" fill="#000000" fill-opacity="0.5" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.5"/>
+  <text x="${L.w - L.frameW - 8 - levelW / 2}" y="${L.pillY + L.pillH / 2 + Math.round(L.pillFont * 0.36)}" text-anchor="middle" font-family="sans-serif" font-size="${L.pillFont}" font-weight="bold" fill="#ffd700">${esc(levelText)}</text>
+  <text x="${L.w / 2}" y="${L.nameY}" text-anchor="middle" font-family="sans-serif" font-size="${L.nameFont}" font-weight="bold" fill="#ffffff" ${stroke}>${esc(fit(ch.name, L.w >= 480 ? 20 : 18))}</text>
+  <text x="${L.w / 2}" y="${L.seriesY}" text-anchor="middle" font-family="sans-serif" font-size="${L.seriesFont}" fill="#ffffff" fill-opacity="0.9" ${stroke}>${esc(fit(ch.series, L.w >= 480 ? 26 : 22))}</text>
+  <text x="${L.w / 2}" y="${L.starsY}" text-anchor="middle" font-family="sans-serif" font-size="${L.starsFont}" font-weight="bold" fill="#ffd700" ${stroke}>${starRow}</text>
+  <text x="${L.w / 2}" y="${L.valueY}" text-anchor="middle" font-family="sans-serif" font-size="${L.valueFont}" font-weight="bold" fill="#ffffff" ${stroke}>${value.toLocaleString('es-ES')} créditos</text>
+  ${opts.owner ? `<text x="${L.w / 2}" y="${L.ownerY}" text-anchor="middle" font-family="sans-serif" font-size="${L.ownerFont}" fill="#ffffff" fill-opacity="0.75">${esc(fit(opts.owner, 30))}</text>` : ''}
 </svg>`;
   return Buffer.from(svg);
 }
 
 /**
- * Imagen de una sola carta (480x640 PNG) con el arte oficial del personaje.
- * Si no hay arte (sin URL o descarga fallida), usa un fallback visual con
- * gradiente por rareza — nunca una carta vacía y nunca lanza por falta de arte.
+ * Imagen de una sola carta (480x640 PNG) con el arte oficial del personaje
+ * a sangre. Si no hay arte (sin URL o descarga fallida), usa un fallback
+ * visual con gradiente por rareza — nunca una carta vacía y nunca lanza
+ * por falta de arte.
  */
 export async function renderCard(ch: CharacterDef, opts: CardOpts = {}): Promise<Buffer> {
   const art = opts.art !== undefined ? opts.art : await getCharacterArt(ch.name);
   if (art) {
     try {
-      const artPng = await roundedArt(art, ART_W, ART_H, 20);
-      return sharp(cardBaseSvg(ch, opts, true))
-        .composite([
-          { input: artPng, top: ART_Y, left: ART_X },
-          { input: cardOverlaySvg(ch, opts) },
-        ])
+      const artPng = await roundedArt(art, CARD_WIDTH, CARD_HEIGHT, FULL_LAYOUT.artRadius);
+      return sharp(artPng)
+        .composite([{ input: cardOverlaySvg(ch, opts, FULL_LAYOUT, true) }])
         .removeAlpha()
         .png()
         .toBuffer();
     } catch { /* cae al fallback */ }
   }
-  return sharp(cardBaseSvg(ch, opts, false))
-    .composite([{ input: cardOverlaySvg(ch, opts) }])
+  return sharp(cardOverlaySvg(ch, opts, FULL_LAYOUT, false))
     .removeAlpha()
     .png()
     .toBuffer();
@@ -255,58 +334,22 @@ export async function renderUserCard(card: UserCardRow, ownerName?: string, opts
   return renderCard(ch, { level: card.level, stars: card.stars, value, owner: ownerName, ...opts });
 }
 
-const MINI_W = 240;
-const MINI_H = 320;
-const MINI_ART_X = 4;
-const MINI_ART_Y = 4;
-const MINI_ART_W = MINI_W - MINI_ART_X * 2;
-const MINI_ART_H = 196;
-const MINI_BAND_Y = MINI_ART_Y + MINI_ART_H + 4;
-
-/** Mini carta para la cuadrícula de la colección. */
+/** Mini carta para la cuadrícula de la colección (mismo estilo a sangre). */
 async function renderMiniCard(ch: CharacterDef, level: number, stars: number, value: number, art?: Buffer | null): Promise<Buffer> {
-  const meta = RARITY_META[ch.rarity as Rarity];
-  const frame = RARITY_DOT[ch.rarity as Rarity];
-  const [c1, c2] = meta.bg;
-  const starRow = '★'.repeat(stars) + '☆'.repeat(Math.max(0, 5 - stars));
-  const label = meta.label.toUpperCase();
-  const pillW = Math.round(38 + label.length * 7.5);
-  const levelText = `Nv ${level}`;
-  const levelW = Math.round(18 + levelText.length * 7);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${MINI_W}" height="${MINI_H}">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
-  </linearGradient></defs>
-  <rect width="${MINI_W}" height="${MINI_H}" rx="16" fill="url(#bg)"/>
-  <rect x="0" y="${MINI_BAND_Y}" width="${MINI_W}" height="${MINI_H - MINI_BAND_Y}" fill="#000000" fill-opacity="0.22"/>
-  ${art ? '' : `<circle cx="${MINI_W / 2}" cy="104" r="50" fill="#ffffff" fill-opacity="0.16"/>
-  <text x="${MINI_W / 2}" y="126" text-anchor="middle" font-family="sans-serif" font-size="62" font-weight="bold" fill="#ffffff">${esc(ch.name.trim().charAt(0).toUpperCase() || '?')}</text>`}
-  <text x="${MINI_W / 2}" y="${MINI_BAND_Y + 28}" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#ffffff">${esc(fit(ch.name, 18))}</text>
-  <text x="${MINI_W / 2}" y="${MINI_BAND_Y + 52}" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#ffffff" fill-opacity="0.85">${esc(fit(ch.series, 22))}</text>
-  <text x="${MINI_W / 2}" y="${MINI_BAND_Y + 78}" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#ffffff"><tspan fill="#ffd700">${starRow}</tspan><tspan dx="6">${value.toLocaleString('es-ES')}</tspan></text>
-</svg>`;
-  const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${MINI_W}" height="${MINI_H}">
-  <defs><linearGradient id="topfade" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-  </linearGradient></defs>
-  <rect x="${MINI_ART_X}" y="${MINI_ART_Y}" width="${MINI_ART_W}" height="40" rx="10" fill="url(#topfade)"/>
-  <rect x="2" y="2" width="${MINI_W - 4}" height="${MINI_H - 4}" rx="14" fill="none" stroke="${frame}" stroke-opacity="0.95" stroke-width="3"/>
-  <rect x="6" y="6" width="${MINI_W - 12}" height="${MINI_H - 12}" rx="11" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
-  <rect x="10" y="10" width="${pillW}" height="22" rx="11" fill="#000000" fill-opacity="0.45"/>
-  <circle cx="20" cy="21" r="4.5" fill="${frame}" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1"/>
-  <text x="28" y="26" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff">${esc(label)}</text>
-  <rect x="${MINI_W - 10 - levelW}" y="10" width="${levelW}" height="22" rx="11" fill="#000000" fill-opacity="0.45"/>
-  <text x="${MINI_W - 10 - levelW / 2}" y="26" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffd700">${esc(levelText)}</text>
-</svg>`;
-  const base = sharp(Buffer.from(svg));
-  const layers: { input: Buffer; top?: number; left?: number }[] = [{ input: Buffer.from(overlay) }];
   if (art) {
     try {
-      const artPng = await roundedArt(art, MINI_ART_W, MINI_ART_H, 10);
-      layers.unshift({ input: artPng, top: MINI_ART_Y, left: MINI_ART_X });
+      const artPng = await roundedArt(art, MINI_CARD_WIDTH, MINI_CARD_HEIGHT, MINI_LAYOUT.artRadius);
+      return sharp(artPng)
+        .composite([{ input: cardOverlaySvg(ch, { level, stars, value }, MINI_LAYOUT, true) }])
+        .removeAlpha()
+        .png()
+        .toBuffer();
     } catch { /* cae al fallback */ }
   }
-  return base.composite(layers).removeAlpha().png().toBuffer();
+  return sharp(cardOverlaySvg(ch, { level, stars, value }, MINI_LAYOUT, false))
+    .removeAlpha()
+    .png()
+    .toBuffer();
 }
 
 /**
@@ -318,8 +361,8 @@ export async function renderCollectionGrid(cards: UserCardRow[], opts: { artByNa
   const cols = 3;
   const rows = Math.ceil(cards.length / cols);
   const gap = 10;
-  const width = cols * MINI_W + (cols + 1) * gap;
-  const height = rows * MINI_H + (rows + 1) * gap;
+  const width = cols * MINI_CARD_WIDTH + (cols + 1) * gap;
+  const height = rows * MINI_CARD_HEIGHT + (rows + 1) * gap;
   const minis: { input: Buffer; top: number; left: number }[] = [];
   for (let i = 0; i < cards.length; i++) {
     const c = cards[i];
@@ -329,7 +372,7 @@ export async function renderCollectionGrid(cards: UserCardRow[], opts: { artByNa
     const png = await renderMiniCard(ch, c.level, c.stars, value, art ?? null);
     const col = i % cols;
     const row = Math.floor(i / cols);
-    minis.push({ input: png, top: gap + row * (MINI_H + gap), left: gap + col * (MINI_W + gap) });
+    minis.push({ input: png, top: gap + row * (MINI_CARD_HEIGHT + gap), left: gap + col * (MINI_CARD_WIDTH + gap) });
   }
   return sharp({ create: { width, height, channels: 3, background: '#111318' } })
     .composite(minis)
