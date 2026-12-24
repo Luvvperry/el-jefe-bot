@@ -19,7 +19,7 @@ export function bossOfFloor(floor: number): string | null {
     6: 'Gavial',
   };
   if (named[floor]) return named[floor];
-  if (floor > 6 && floor % 10 === 0) return 'Guardião da Torre';
+  if (floor > 6 && floor % 10 === 0) return 'Guardián de la Torre';
   return null;
 }
 

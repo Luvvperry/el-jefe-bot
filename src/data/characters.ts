@@ -32,7 +32,7 @@ export const RARITY_META: Record<Rarity, { label: string; emoji: string; weight:
   mitica: { label: 'Mítica', emoji: '🔴', weight: 2, stars: 5, bg: ['#dc2626', '#450a0a'] },
 };
 
-/** [nombre, serie, rareza, valor base] — 1240 personajes. */
+/** [nombre, serie, rareza, valor base] — 1371 personajes. */
 const RAW: [string, string, Rarity, number][] = [
   // ---- Naruto (20) ----
   ['Naruto Uzumaki', 'Naruto', 'legendaria', 3500],
@@ -1338,6 +1338,162 @@ const RAW: [string, string, Rarity, number][] = [
   ['Kanae Katagiri', 'Bleach', 'comun', 110],
   ['Ryunosuke Yuki', 'Bleach', 'comun', 100],
   ['Shino Madarame', 'Bleach', 'comun', 100],
+  // ---- Berserk (novo: lendárias) ----
+  ['Guts', 'Berserk', 'legendaria', 4800],
+  ['Griffith', 'Berserk', 'legendaria', 4700],
+  ['Casca', 'Berserk', 'legendaria', 3000],
+  ['Skull Knight', 'Berserk', 'legendaria', 4500],
+  ['Zodd', 'Berserk', 'legendaria', 4200],
+  ['Farnese', 'Berserk', 'legendaria', 2600],
+  ['Serpico', 'Berserk', 'legendaria', 2800],
+  ['Schierke', 'Berserk', 'legendaria', 2900],
+  // ---- Tokyo Ghoul (novo: lendárias) ----
+  ['Ken Kaneki', 'Tokyo Ghoul', 'legendaria', 4200],
+  ['Touka Kirishima', 'Tokyo Ghoul', 'legendaria', 3200],
+  ['Rize Kamishiro', 'Tokyo Ghoul', 'legendaria', 3600],
+  ['Yoshimura', 'Tokyo Ghoul', 'legendaria', 3800],
+  ['Kishou Arima', 'Tokyo Ghoul', 'legendaria', 4400],
+  ['Eto Yoshimura', 'Tokyo Ghoul', 'legendaria', 4000],
+  ['Juuzou Suzuya', 'Tokyo Ghoul', 'legendaria', 3300],
+  ['Koutarou Amon', 'Tokyo Ghoul', 'legendaria', 3100],
+  // ---- Soul Eater (novo: lendárias) ----
+  ['Maka Albarn', 'Soul Eater', 'legendaria', 3400],
+  ['Soul Evans', 'Soul Eater', 'legendaria', 3300],
+  ['Death the Kid', 'Soul Eater', 'legendaria', 3800],
+  ['Black Star', 'Soul Eater', 'legendaria', 3600],
+  ['Crona', 'Soul Eater', 'legendaria', 3500],
+  ['Franken Stein', 'Soul Eater', 'legendaria', 4000],
+  ['Medusa Gorgon', 'Soul Eater', 'legendaria', 3700],
+  // ---- Kill la Kill (novo: lendárias) ----
+  ['Ryuko Matoi', 'Kill la Kill', 'legendaria', 3800],
+  ['Satsuki Kiryuin', 'Kill la Kill', 'legendaria', 3900],
+  ['Mako Mankanshoku', 'Kill la Kill', 'legendaria', 2600],
+  ['Nui Harime', 'Kill la Kill', 'legendaria', 3700],
+  ['Ragyo Kiryuin', 'Kill la Kill', 'legendaria', 4300],
+  ['Senketsu', 'Kill la Kill', 'legendaria', 3000],
+  // ---- Gurren Lagann (novo: lendárias) ----
+  ['Simon', 'Gurren Lagann', 'legendaria', 4600],
+  ['Kamina', 'Gurren Lagann', 'legendaria', 4200],
+  ['Yoko Littner', 'Gurren Lagann', 'legendaria', 3300],
+  ['Nia Teppelin', 'Gurren Lagann', 'legendaria', 3000],
+  ['Viral', 'Gurren Lagann', 'legendaria', 3100],
+  ['Lordgenome', 'Gurren Lagann', 'legendaria', 4400],
+  // ---- Noragami (novo: lendárias) ----
+  ['Yato', 'Noragami', 'legendaria', 3800],
+  ['Hiyori Iki', 'Noragami', 'legendaria', 2800],
+  ['Yukine', 'Noragami', 'legendaria', 3000],
+  ['Bishamon', 'Noragami', 'legendaria', 3700],
+  ['Kazuma', 'Noragami', 'legendaria', 2900],
+  // ---- Black Butler (novo: lendárias) ----
+  ['Ciel Phantomhive', 'Black Butler', 'legendaria', 3200],
+  ['Sebastian Michaelis', 'Black Butler', 'legendaria', 4500],
+  ['Grell Sutcliff', 'Black Butler', 'legendaria', 3400],
+  ['Undertaker', 'Black Butler', 'legendaria', 4000],
+  ['Alois Trancy', 'Black Butler', 'legendaria', 2800],
+  ['Claude Faustus', 'Black Butler', 'legendaria', 3600],
+  // ---- Parasyte (novo: lendárias) ----
+  ['Shinichi Izumi', 'Parasyte', 'legendaria', 3600],
+  ['Migi', 'Parasyte', 'legendaria', 3400],
+  ['Reiko Tamura', 'Parasyte', 'legendaria', 3300],
+  ['Gotou', 'Parasyte', 'legendaria', 4200],
+  // ---- Steins;Gate (novo: lendárias) ----
+  ['Rintaro Okabe', 'Steins;Gate', 'legendaria', 3400],
+  ['Kurisu Makise', 'Steins;Gate', 'legendaria', 3200],
+  ['Mayuri Shiina', 'Steins;Gate', 'legendaria', 2600],
+  ['Suzuha Amane', 'Steins;Gate', 'legendaria', 3000],
+  // ---- Trigun (novo: lendárias) ----
+  ['Vash the Stampede', 'Trigun', 'legendaria', 4500],
+  ['Nicholas D. Wolfwood', 'Trigun', 'legendaria', 3800],
+  ['Knives Millions', 'Trigun', 'legendaria', 4600],
+  ['Meryl Stryfe', 'Trigun', 'legendaria', 2700],
+  ['Milly Thompson', 'Trigun', 'legendaria', 2600],
+  // ---- Hellsing (novo: lendárias) ----
+  ['Alucard', 'Hellsing', 'legendaria', 4800],
+  ['Seras Victoria', 'Hellsing', 'legendaria', 3600],
+  ['Integra Hellsing', 'Hellsing', 'legendaria', 3300],
+  ['Alexander Anderson', 'Hellsing', 'legendaria', 4000],
+  ['Walter C. Dornez', 'Hellsing', 'legendaria', 3700],
+  // ---- Claymore (novo: lendárias) ----
+  ['Clare', 'Claymore', 'legendaria', 3800],
+  ['Teresa', 'Claymore', 'legendaria', 4600],
+  ['Priscilla', 'Claymore', 'legendaria', 4500],
+  ['Miria', 'Claymore', 'legendaria', 3400],
+  ['Galatea', 'Claymore', 'legendaria', 3300],
+  // ---- Inuyasha (novo: lendárias) ----
+  ['Inuyasha', 'Inuyasha', 'legendaria', 3800],
+  ['Kagome Higurashi', 'Inuyasha', 'legendaria', 3000],
+  ['Sesshomaru', 'Inuyasha', 'legendaria', 4400],
+  ['Kikyo', 'Inuyasha', 'legendaria', 3600],
+  ['Naraku', 'Inuyasha', 'legendaria', 4200],
+  ['Miroku', 'Inuyasha', 'legendaria', 3100],
+  // ---- Yu Yu Hakusho (novo: lendárias) ----
+  ['Yusuke Urameshi', 'Yu Yu Hakusho', 'legendaria', 4200],
+  ['Hiei', 'Yu Yu Hakusho', 'legendaria', 4000],
+  ['Kazuma Kuwabara', 'Yu Yu Hakusho', 'legendaria', 3000],
+  ['Younger Toguro', 'Yu Yu Hakusho', 'legendaria', 4100],
+  ['Shinobu Sensui', 'Yu Yu Hakusho', 'legendaria', 4300],
+  ['Genkai', 'Yu Yu Hakusho', 'legendaria', 3600],
+  // ---- Saint Seiya (novo: lendárias) ----
+  ['Seiya', 'Saint Seiya', 'legendaria', 4200],
+  ['Shun', 'Saint Seiya', 'legendaria', 3600],
+  ['Ikki', 'Saint Seiya', 'legendaria', 4000],
+  ['Saori Kido', 'Saint Seiya', 'legendaria', 3900],
+  ['Saga', 'Saint Seiya', 'legendaria', 4300],
+  ['Shaka', 'Saint Seiya', 'legendaria', 4400],
+  // ---- Slam Dunk (novo: lendárias) ----
+  ['Hanamichi Sakuragi', 'Slam Dunk', 'legendaria', 3400],
+  ['Kaede Rukawa', 'Slam Dunk', 'legendaria', 3600],
+  ['Takenori Akagi', 'Slam Dunk', 'legendaria', 3300],
+  ['Ryota Miyagi', 'Slam Dunk', 'legendaria', 3100],
+  ['Hisashi Mitsui', 'Slam Dunk', 'legendaria', 3200],
+  // ---- Kuroko no Basket (novo: lendárias) ----
+  ['Tetsuya Kuroko', 'Kuroko no Basket', 'legendaria', 3400],
+  ['Taiga Kagami', 'Kuroko no Basket', 'legendaria', 3700],
+  ['Seijuro Akashi', 'Kuroko no Basket', 'legendaria', 4200],
+  ['Daiki Aomine', 'Kuroko no Basket', 'legendaria', 4100],
+  ['Atsushi Murasakibara', 'Kuroko no Basket', 'legendaria', 3900],
+  ['Ryota Kise', 'Kuroko no Basket', 'legendaria', 3800],
+  // ---- Rurouni Kenshin (novo: lendárias) ----
+  ['Kenshin Himura', 'Rurouni Kenshin', 'legendaria', 4200],
+  ['Kaoru Kamiya', 'Rurouni Kenshin', 'legendaria', 2800],
+  ['Sanosuke Sagara', 'Rurouni Kenshin', 'legendaria', 3300],
+  ['Hajime Saito', 'Rurouni Kenshin', 'legendaria', 3800],
+  ['Makoto Shishio', 'Rurouni Kenshin', 'legendaria', 4300],
+  ['Aoshi Shinomori', 'Rurouni Kenshin', 'legendaria', 3600],
+  // ---- Samurai Champloo (novo: lendárias) ----
+  ['Mugen', 'Samurai Champloo', 'legendaria', 3600],
+  ['Jin', 'Samurai Champloo', 'legendaria', 3500],
+  ['Fuu', 'Samurai Champloo', 'legendaria', 2800],
+  // ---- Captain Tsubasa (novo: lendárias) ----
+  ['Tsubasa Ozora', 'Captain Tsubasa', 'legendaria', 3800],
+  ['Kojiro Hyuga', 'Captain Tsubasa', 'legendaria', 3600],
+  ['Genzo Wakabayashi', 'Captain Tsubasa', 'legendaria', 3500],
+  ['Taro Misaki', 'Captain Tsubasa', 'legendaria', 3300],
+  ['Roberto Hongo', 'Captain Tsubasa', 'legendaria', 3000],
+  // ---- Dragon Ball (novo: lendárias) ----
+  ['Grand Priest', 'Dragon Ball', 'legendaria', 4700],
+  ['Janemba', 'Dragon Ball', 'legendaria', 4000],
+  // ---- Pokémon (novo: lendárias) ----
+  ['Celebi', 'Pokémon', 'legendaria', 3800],
+  ['Jirachi', 'Pokémon', 'legendaria', 3700],
+  ['Deoxys', 'Pokémon', 'legendaria', 4200],
+  ['Latias', 'Pokémon', 'legendaria', 3600],
+  ['Latios', 'Pokémon', 'legendaria', 3600],
+  ['Suicune', 'Pokémon', 'legendaria', 3800],
+  ['Entei', 'Pokémon', 'legendaria', 3800],
+  ['Raikou', 'Pokémon', 'legendaria', 3800],
+  ['Kyogre', 'Pokémon', 'legendaria', 4500],
+  ['Groudon', 'Pokémon', 'legendaria', 4500],
+  ['Zacian', 'Pokémon', 'legendaria', 4400],
+  ['Zamazenta', 'Pokémon', 'legendaria', 4400],
+  // ---- Fate (novo: lendárias) ----
+  ['EMIYA', 'Fate', 'legendaria', 3800],
+  ['Medusa', 'Fate', 'legendaria', 3500],
+  // ---- Dandadan (novo: lendárias) ----
+  ['Ken Takakura', 'Dandadan', 'legendaria', 3400],
+  ['Jin Enjoji', 'Dandadan', 'legendaria', 3200],
+  // ---- Mob Psycho 100 (novo: lendárias) ----
+  ['Arataka Reigen', 'Mob Psycho 100', 'legendaria', 3000],
 ];
 
 export const CHARACTERS: CharacterDef[] = RAW.map(([name, series, rarity, baseValue], i) => ({

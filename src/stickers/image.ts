@@ -1,8 +1,23 @@
 import sharp from 'sharp';
+import { buildWhatsAppStickerMeta, injectWhatsAppExif } from 'wa-sound-sticker';
 
 /** Límites de WhatsApp para stickers. */
 export const STICKER_SIZE = 512;
 export const MAX_ANIMATED_SECONDS = 6;
+
+/** Nombre del pack EXIF en TODOS los stickers del bot (pedido del usuario). */
+export const STICKER_PACK_NAME = '@goatxav';
+export const STICKER_PACK_PUBLISHER = '@goatxav';
+
+/** Inyecta el EXIF de WhatsApp con el pack @goatxav en un WebP ya hecho. */
+export function injectPackExif(webpBuffer: Buffer, emojis: string[] = ['✨']): Buffer {
+  const meta = buildWhatsAppStickerMeta({
+    packName: STICKER_PACK_NAME,
+    publisher: STICKER_PACK_PUBLISHER,
+    emojis,
+  });
+  return injectWhatsAppExif(webpBuffer, meta);
+}
 
 export interface StickerOptions {
   /** Borde blanco alrededor (px). 0 = sin borde. */
@@ -32,7 +47,9 @@ export async function imageToSticker(input: Buffer, opts: StickerOptions = {}): 
     });
   }
 
-  return pipeline.webp({ quality: 85, effort: 4 }).toBuffer();
+  const webp = await pipeline.webp({ quality: 85, effort: 4 }).toBuffer();
+  // EXIF de pack @goatxav (antes el sticker estático no llevaba ninguno).
+  return injectPackExif(webp);
 }
 
 /** ¿El buffer es una imagen soportada para sticker? */
@@ -79,7 +96,7 @@ export async function textToSticker(text: string, bgColor = '#111111'): Promise<
     .map((line, i) => {
       const y = startY + i * lineHeight;
       const safe = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return `<text x="256" y="${y.toFixed(0)}" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="900" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke" text-anchor="middle">${safe}</text>`;
+      return `<text x="256" y="${y.toFixed(0)}" font-family="Montserrat, Arial, sans-serif" font-size="${fontSize}" font-weight="900" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke" text-anchor="middle">${safe}</text>`;
     })
     .join('');
 
@@ -88,7 +105,8 @@ export async function textToSticker(text: string, bgColor = '#111111'): Promise<
     ${tspans}
   </svg>`;
 
-  return sharp(Buffer.from(svg)).webp({ quality: 90 }).toBuffer();
+  const webp = await sharp(Buffer.from(svg)).webp({ quality: 90 }).toBuffer();
+  return injectPackExif(webp);
 }
 
 /** WebP de sticker → PNG (para /toimg). */

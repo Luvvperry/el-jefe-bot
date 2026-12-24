@@ -84,37 +84,37 @@ const B = '521222@lote6';
 const NOW = 1798060000000;
 
 const LOTE6_COMMANDS = [
-  'registrar', 'wallpaper', 'afk', 'esbot',
-  'notificar', 'todos', 'setnombre', 'setreglas', 'aviso', 'evento', 'setdesc', 'setfoto',
-  'expulsar', 'cerrar', 'abrir', 'aprobar', 'advertir', 'horario', 'radar', 'reportes', 'gestion', 'resolver', 'antibots',
+  'registrar', 'wallpaper', 'afk',
+  'notificar', 'todos', 'setnombre', 'aviso', 'evento', 'setdesc', 'setfoto',
+  'cerrar', 'abrir', 'aprobar', 'horario', 'radar', 'reportes', 'gestion', 'resolver', 'antibots',
   'reportar',
   'configurar', 'noporn', 'borrar', 'promover', 'inactivos', 'analiticas', 'advertencias', 'filtro', 'actividad',
-  'apagar', 'encender', 'mibot', 'botpublico', 'migrupo', 'subbots', 'premium', 'recibido', 'idioma', 'borrarbot',
+  'apagar', 'botpublico', 'migrupo', 'subbots', 'premium', 'recibido', 'borrarbot',
   'reportarfallo', 'antiporno',
   'riesgo', 'patrullar', 'policia', 'botin', 'casos', 'blindaje', 'defensa', 'investigar',
-  'bot',
 ];
 
 /* ---------------- registro de comandos ---------------- */
 
-test('lote6: los 54 comandos nuevos están registrados, sin alias con punto (262 → 316, total actualizado por el Lote 7: 323)', () => {
+test('lote6: los 46 comandos restantes están registrados, sin alias con punto (total actualizado por la auditoría enxuta: 309)', () => {
   registerAllCommands();
-  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
-  assert.equal(LOTE6_COMMANDS.length, 54, `La lista debe tener 54 comandos, tiene ${LOTE6_COMMANDS.length}`);
+  assert.equal(commandCount(), 309, `Se esperaban 309 comandos, hay ${commandCount()}`);
+  assert.equal(LOTE6_COMMANDS.length, 46, `La lista debe tener 46 comandos, tiene ${LOTE6_COMMANDS.length}`);
   for (const name of LOTE6_COMMANDS) {
     const cmd = getCommand(name);
     assert.ok(cmd, `Falta el comando /${name}`);
     assert.ok(!cmd.aliases?.some((a) => a.startsWith('.')), `/${name} no debe tener alias con punto`);
     assert.equal(cmd.usage.startsWith('/'), true, `/${name} debe usar prefijo /`);
   }
-  // Unificación sin duplicar ni romper lo viejo: /ban, /warn y /setrules siguen,
-  // y /expulsar, /advertir y /setreglas son comandos propios que comparten la lógica.
+  // Unificación sin duplicar ni romper lo viejo: /ban, /warn y /setrules siguen;
+  // los duplicados /expulsar, /advertir y /setreglas fueron removidos en la
+  // auditoría enxuta (eran el mismo comando con otro nombre).
   for (const name of ['ban', 'warn', 'setrules', 'reglas', 'ia']) {
     assert.ok(getCommand(name), `No se debe romper /${name}`);
   }
-  assert.notEqual(getCommand('expulsar'), getCommand('ban'), '/expulsar no debe ser el mismo def que /ban');
-  assert.notEqual(getCommand('advertir'), getCommand('warn'), '/advertir no debe ser el mismo def que /warn');
-  assert.equal(getCommand('bot')?.category, 'ia', '/bot debe ser de IA, como /ia');
+  for (const name of ['expulsar', 'advertir', 'setreglas', 'esbot', 'encender', 'mibot', 'idioma', 'bot']) {
+    assert.equal(getCommand(name), undefined, `/${name} fue removido en la auditoría enxuta`);
+  }
   assert.equal(getCommand('policia')?.category, 'policia', '/policia debe ser categoría policia');
   assert.ok(getCommand('activar')?.usage.includes('antiporno'), '/activar debe documentar el subcomando antiporno');
   // /oferta, /compraroferta y /cancelaroferta son del Lote 2 y no se tocan.

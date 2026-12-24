@@ -18,7 +18,7 @@ import {
   type YtInfo,
   type SearchManyFn,
 } from '../src/media/ytdlp';
-import { sendPlayResult } from '../src/commands/musica';
+import { sendPlayResult, searchYouTubeMusicMany, searchMusicFirst } from '../src/commands/musica';
 import type { CommandContext } from '../src/types';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'eljefe-play-'));
@@ -189,7 +189,7 @@ function fakeCtx(sent: unknown[]): CommandContext {
   };
 }
 
-test('sendPlayResult: manda la portada como imagen ANTES del audio', async () => {
+test('sendPlayResult: UNA sola entrega — el audio lleva título, portada y enlace (nada de imagen aparte ni texto repetido)', async () => {
   // Audio falso (mp3 mínimo válido para el test de envío).
   const audioFile = path.join(TMP, 'fake.mp3');
   execFileSync('ffmpeg', [
@@ -208,30 +208,41 @@ test('sendPlayResult: manda la portada como imagen ANTES del audio', async () =>
     const ctx = fakeCtx(sent);
     await sendPlayResult(
       ctx,
-      { file: audioFile, title: 'Luis Miguel - La Incondicional' },
+      { file: audioFile, title: 'Luis Miguel - La Incondicional', duration: 266 },
       {
         url: 'https://www.youtube.com/watch?v=wOjzo02Tmck',
         title: 'Luis Miguel - La Incondicional',
         coverUrl: `http://127.0.0.1:${port}/cover.jpg`,
       },
     );
-    const kinds = sent.map((m) => {
-      const o = m as Record<string, unknown>;
-      if ('image' in o) return 'image';
-      if ('audio' in o) return 'audio';
-      if ('reply' in o) return 'reply';
-      return 'other';
-    });
-    assert.deepEqual(kinds, ['image', 'audio', 'reply']);
-    const img = sent[0] as { image: Buffer; caption: string };
-    assert.ok(Buffer.isBuffer(img.image) && img.image.length > 1024);
-    assert.ok(img.caption.includes('La Incondicional'));
+    // Dos mensajes: el audio (con título, portada y enlace dentro) y los
+    // botones Audio/Video del resultado, estilo FMA. Nada de imagen de
+    // portada aparte ni texto repetido.
+    assert.equal(sent.length, 2, `se esperaban 2 mensajes (audio + botones), llegaron ${sent.length}`);
+    const msg = sent[0] as { audio: Buffer; fileName: string; contextInfo: { externalAdReply: { title: string; body: string; thumbnail?: Buffer; sourceUrl: string } } };
+    assert.ok(Buffer.isBuffer(msg.audio));
+    assert.equal(msg.fileName, 'Luis Miguel - La Incondicional.mp3');
+    assert.ok(msg.contextInfo.externalAdReply.title.includes('La Incondicional'));
+    assert.ok(msg.contextInfo.externalAdReply.body.includes('4:26'), `body: ${msg.contextInfo.externalAdReply.body}`);
+    assert.equal(msg.contextInfo.externalAdReply.sourceUrl, 'https://www.youtube.com/watch?v=wOjzo02Tmck');
+    assert.ok(Buffer.isBuffer(msg.contextInfo.externalAdReply.thumbnail));
+    assert.ok((msg.contextInfo.externalAdReply.thumbnail?.length ?? 0) > 1024);
+    const btns = sent[1] as { replyButtons: { body: string; buttons: { id: string; text: string }[] } };
+    assert.ok(btns.replyButtons.body.includes('La Incondicional'));
+    assert.deepEqual(
+      btns.replyButtons.buttons.map((b) => b.text),
+      ['🎧 Audio', '🎬 Video'],
+    );
+    assert.deepEqual(
+      btns.replyButtons.buttons.map((b) => b.id),
+      ['/play https://www.youtube.com/watch?v=wOjzo02Tmck', '/ytvideo https://www.youtube.com/watch?v=wOjzo02Tmck'],
+    );
   } finally {
     server.close();
   }
 });
 
-test('sendPlayResult: sin portada, manda solo el audio', async () => {
+test('sendPlayResult: sin portada, manda solo el audio (con título y enlace, sin miniatura)', async () => {
   const audioFile = path.join(TMP, 'fake2.mp3');
   execFileSync('ffmpeg', [
     '-y', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1',
@@ -241,17 +252,21 @@ test('sendPlayResult: sin portada, manda solo el audio', async () => {
   const ctx = fakeCtx(sent);
   await sendPlayResult(
     ctx,
-    { file: audioFile, title: 'Dakiti' },
+    { file: audioFile, title: 'Dakiti', duration: null },
     { url: 'https://www.youtube.com/watch?v=TmKh7lAwnBI', title: 'Dakiti', coverUrl: null },
   );
-  const kinds = sent.map((m) => {
-    const o = m as Record<string, unknown>;
-    if ('image' in o) return 'image';
-    if ('audio' in o) return 'audio';
-    if ('reply' in o) return 'reply';
-    return 'other';
-  });
-  assert.deepEqual(kinds, ['audio', 'reply']);
+  assert.equal(sent.length, 2, 'audio + botones');
+  const msg = sent[0] as { audio: Buffer; contextInfo: { externalAdReply: { title: string; body: string; thumbnail?: Buffer; sourceUrl: string } } };
+  assert.ok(Buffer.isBuffer(msg.audio));
+  assert.equal(msg.contextInfo.externalAdReply.title, 'Dakiti');
+  assert.equal(msg.contextInfo.externalAdReply.body, 'YouTube');
+  assert.equal(msg.contextInfo.externalAdReply.thumbnail, undefined);
+  assert.equal(msg.contextInfo.externalAdReply.sourceUrl, 'https://www.youtube.com/watch?v=TmKh7lAwnBI');
+  const btns = sent[1] as { replyButtons: { buttons: { id: string; text: string }[] } };
+  assert.deepEqual(
+    btns.replyButtons.buttons.map((b) => b.id),
+    ['/play https://www.youtube.com/watch?v=TmKh7lAwnBI', '/ytvideo https://www.youtube.com/watch?v=TmKh7lAwnBI'],
+  );
 });
 
 // --- Búsquedas reales (red): las que fallaban en el reporte del usuario. ---
@@ -287,4 +302,38 @@ test('búsqueda real: variante sin acentos también encuentra', { timeout: 120_0
 test('búsqueda real: portada hqdefault descarga de i.ytimg.com', { timeout: 60_000 }, async () => {
   const file = await downloadThumbnail('https://i.ytimg.com/vi/wOjzo02Tmck/hqdefault.jpg', TMP);
   assert.ok(file && fs.existsSync(file) && fs.statSync(file).size > 1024);
+});
+
+// --- YouTube Music: fuente del /play (la que el usuario cree que usaba el FMA). ---
+// El prefijo ytsearchmusic NO existe en este yt-dlp; la búsqueda pasa por
+// la URL de music.youtube.com. Verificado 2026-12-24: los 3 temas salen
+// en primer lugar, solo música, en ~3 s.
+
+test('búsqueda real YTM: music.youtube.com trae la canción entre los 10 primeros', { timeout: 60_000 }, async () => {
+  for (const [query, needle] of [
+    ['Luis Miguel - La Incondicional', 'incondicional'],
+    ['Bad Bunny - Dakiti', 'dakiti'],
+    ['Chuyín - Tic Tic Tak', 'tic tic tak'],
+  ] as const) {
+    const results = await searchYouTubeMusicMany(query, 10);
+    assert.ok(results.length > 0, `YTM sin resultados para "${query}"`);
+    // YTM reordena entre llamadas como YouTube y a veces pone otros temas
+    // del artista antes del exacto (La Incondicional llegó #7 en 2026-12-24):
+    // basta que esté entre los 10 primeros. El /play además cae para el
+    // YouTube normal si el top 5 no trae nada parecido (searchMusicFirst).
+    assert.ok(
+      results.some((r) => normalizeSearchText(r.title ?? '').includes(needle)),
+      `YTM top 10 sin "${query}": ${results.map((r) => r.title).join(' | ')}`,
+    );
+    assert.ok(results.some((r) => (r.webpage_url ?? '').includes('music.youtube.com')));
+  }
+});
+
+test('búsqueda real YTM: searchMusicFirst prefiere YTM y cae para YouTube si no hay nada parecido', { timeout: 120_000 }, async () => {
+  const music = await searchMusicFirst('Chuyín - Tic Tic Tak', 5);
+  assert.ok(music.length > 0);
+  assert.ok((music[0]?.webpage_url ?? '').includes('music.youtube.com'), `se esperaba YTM primero, salió ${music[0]?.webpage_url}`);
+  // Una búsqueda que no es música no se pierde: cae para el YouTube normal.
+  const notMusic = await searchMusicFirst('perritos graciosos', 5);
+  assert.ok(notMusic.length > 0);
 });

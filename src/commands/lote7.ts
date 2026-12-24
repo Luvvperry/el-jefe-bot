@@ -1,6 +1,6 @@
 import fs from 'fs';
 import type { CommandDef, CommandContext } from '../types';
-import { downloadQuotedOrOwnMedia, messageText } from './helpers';
+import { downloadQuotedOrOwnMedia, messageText, reactWorking, reactDone, reactError } from './helpers';
 import { tempFile, safeUnlink, fileSizeOk } from '../utils/files';
 import { sanitize } from '../utils/text';
 import { bump } from '../bot/state';
@@ -9,12 +9,24 @@ import { getLogger } from '../utils/logger';
 import { isSupportedImage } from '../stickers/image';
 import { imageToPremiumSticker, videoToPremiumSticker } from '../stickers/premium';
 import { getStickerSignature, setStickerSignature, clearStickerSignature } from '../database/lote7';
-import { searchStickerPacks } from '../media/buscapack';
+import {
+  extractPackCode,
+  fetchPack,
+  searchPackCodes,
+  titleMatches,
+  downloadPackImage,
+  packImageToSticker,
+  MAX_STICKERS_PER_SEND,
+  type ResolvedPack,
+} from '../media/buscapack';
 import { pickReaction, makeReactionSticker } from '../stickers/reactions';
 import { resizeImageTo512, resizeStickerTo512, resizeVideoTo512 } from '../media/resize';
 import { searchManga, downloadChapterPdf } from '../media/mangadex';
 
 const log = getLogger();
+
+/** Pausa entre um sticker e outro para não inundar o chat. */
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 function extFromMime(mime: string): string {
   if (mime.includes('mp4')) return '.mp4';
@@ -31,7 +43,7 @@ function extFromMime(mime: string): string {
 async function handleSp(ctx: CommandContext): Promise<void> {
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media) {
-await ctx.reply('Para un sticker premium necesito de una imagen o video corto: responde él con /sp.');
+await ctx.reply('Para un sticker premium necesito una imagen o video corto: responde a uno con /sp.');
     return;
   }
   if (media.kind === 'video' || (media.kind === 'document' && media.mime.includes('gif'))) {
@@ -56,11 +68,11 @@ await ctx.reply('Para un sticker premium necesito de una imagen o video corto: r
     return;
   }
   if (media.kind !== 'image') {
-    await ctx.reply('Eso no serve para sticker premium. Manda una imagen (JPG, PNG o WEBP) o un video corto.');
+    await ctx.reply('Eso no sirve para sticker premium. Manda una imagen (JPG, PNG o WEBP) o un video corto.');
     return;
   }
   if (media.buffer.length > ctx.config.maxImageBytes) {
-    await ctx.reply('Esa imagen está mucho pesada (máx. 10 MB). Manda una más leve.');
+    await ctx.reply('Esa imagen pesa demasiado (máx. 10 MB). Manda una más ligera.');
     return;
   }
   if (!(await isSupportedImage(media.buffer))) {
@@ -108,32 +120,101 @@ await ctx.reply('sin assinatura aún. /wm tu texto|lunes linha');
   }
   setStickerSignature(ctx.db, ctx.senderJid, line1, line2);
   await ctx.reply(
-    `Assinatura salva ✍️\n*${line1}*${line2 ? `\n*${line2}*` : ''}\n\nAhora sale en los tus stickers de /sticker e /stickeranimado. Para sacar: /wm off`,
+    `Firma guardada ✍️\n*${line1}*${line2 ? `\n*${line2}*` : ''}\n\nAhora sale en tus stickers de /sticker y /stickeranimado. Para quitar: /wm off`,
   );
 }
 
-/* ---------------- /buscapack — packs de stickers (Sticker.ly) ---------------- */
+/* ---------------- /buscapack — packs de stickers (Sticker.ly) ----------------
+ * Estilo FMA: busca o pack e JÁ MANDA os stickers direto no WhatsApp, para
+ * salvar com um toque. Sem texto de status: só a reação ⏳ enquanto busca
+ * e uma linha no resultado (ou no erro). Aceita nome, link ou código:
+ * /buscapack naruto · /buscapack https://sticker.ly/s/ABC123 · /buscapack ABC123
+ * A página do pack só mostra 9 stickers (prévia) — são esses que dá para mandar.
+ */
 
 async function handleBuscapack(ctx: CommandContext): Promise<void> {
-  const term = sanitize(ctx.text, 60);
+  const term = sanitize(ctx.text, 100);
   if (!term) {
-    await ctx.reply('Dime qué pack buscas. Uso: /buscapack gatos bravos');
+    await ctx.reply(
+      'Dime el nombre del pack o pega su enlace.\nEj.: /buscapack naruto\nO pega el enlace: /buscapack https://sticker.ly/s/ABC123',
+    );
     return;
   }
-  await ctx.reply(`🔍 Buscando packs de *${term}* en el Sticker.ly...`);
-  const results = await searchStickerPacks(term);
-  if (results === null) {
-await ctx.reply('no conseguí buscar ahora. intenta después o busca en la app Sticker.ly.');
+  const code = extractPackCode(term);
+  const isLink = /sticker\.ly\/s\//i.test(term);
+  await reactWorking(ctx);
+  let pack: ResolvedPack | null = null;
+  let searchFailed = false;
+  if (code) {
+    pack = await fetchPack(code);
+    // Código puro que não abriu pode ser só um nome: tenta a busca por nome.
+    // Link colado não tem esse fallback (o usuário quis aquele pack).
+    if (!pack && !isLink) {
+      const codes = await searchPackCodes(term);
+      if (codes === null) {
+        searchFailed = true;
+      } else {
+        for (const candidate of codes.slice(0, 3)) {
+          const found = await fetchPack(candidate);
+          if (found && titleMatches(term, found.title)) {
+            pack = found;
+            break;
+          }
+        }
+      }
+    }
+  } else {
+    const codes = await searchPackCodes(term);
+    if (codes === null) {
+      searchFailed = true;
+    } else {
+      for (const candidate of codes.slice(0, 3)) {
+        const found = await fetchPack(candidate);
+        if (found && titleMatches(term, found.title)) {
+          pack = found;
+          break;
+        }
+      }
+    }
+  }
+  if (searchFailed) {
+    await reactError(ctx);
+    await ctx.reply('No conseguí buscar ahora. Inténtalo de nuevo en un rato o pega el enlace del pack de Sticker.ly.');
     return;
   }
-  if (results.length === 0) {
-await ctx.reply(`no, no encontré packs de *${term}* en el Sticker.ly. intenta otra palabra.`);
+  if (!pack) {
+    await reactError(ctx);
+    await ctx.reply(
+      isLink
+        ? 'No conseguí abrir ese pack. Revisa el enlace e inténtalo de nuevo.'
+        : `No encontré packs de *${term}* en Sticker.ly. Pega el enlace del pack y yo mando los stickers directo.`,
+    );
     return;
   }
-  const lines = results
-    .map((r, i) => `${i + 1}. *${r.title}*\n   ${r.url}`)
-    .join('\n\n');
-await ctx.reply(`*Packs de "${term}" no Sticker.ly:*\n${lines}`);
+  const toSend = pack.imageUrls.slice(0, MAX_STICKERS_PER_SEND);
+  let sent = 0;
+  for (const url of toSend) {
+    const img = await downloadPackImage(url, pack.url);
+    if (!img) continue;
+    try {
+      const sticker = await packImageToSticker(img, pack.title);
+      await ctx.sock.sendMessage(ctx.chatId, { sticker }, { quoted: ctx.msg });
+      sent++;
+      bump('stickersCreated');
+      incrementCounter(ctx.db, 'stickers_created');
+    } catch (err) {
+      log.warn({ err }, 'buscapack: no se pudo convertir un sticker del pack');
+    }
+    await sleep(400);
+  }
+  await reactDone(ctx);
+  if (sent === 0) {
+    await ctx.reply('No conseguí bajar los stickers de ese pack. Inténtalo de nuevo en un rato.');
+    return;
+  }
+  const totalNote =
+    pack.total !== null && pack.total > sent ? ` — ${sent} de ${pack.total} (vista previa del pack)` : '';
+  await ctx.reply(`📦 *${pack.title}*${totalNote}\nToca un sticker para guardarlo.`);
 }
 
 /* ---------------- /reaccionsticker ---------------- */
@@ -148,7 +229,7 @@ async function handleReaccion(ctx: CommandContext): Promise<void> {
     bump('stickersCreated');
     incrementCounter(ctx.db, 'stickers_created');
   } catch {
-    await ctx.reply('No conseguí hacer el sticker de reação.');
+    await ctx.reply('No pude hacer el sticker de reacción.');
   }
 }
 
@@ -157,7 +238,7 @@ async function handleReaccion(ctx: CommandContext): Promise<void> {
 async function handleRezise(ctx: CommandContext): Promise<void> {
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media) {
-    await ctx.reply('Responde una imagen, sticker o video con /rezise que yo devolvo en 512x512.');
+    await ctx.reply('Responde a una imagen, sticker o video con /rezise y te lo devuelvo en 512x512.');
     return;
   }
   try {
@@ -206,7 +287,7 @@ async function handleManga(ctx: CommandContext): Promise<void> {
   await ctx.reply(`📚 Buscando *${term}* en el MangaDex...`);
   const results = await searchManga(term, 5);
   if (results === null) {
-    await ctx.reply('MangaDex no respondeu ahora. Inténtalo de nuevo en un rato.');
+    await ctx.reply('MangaDex no respondió ahora. Inténtalo de nuevo en un rato.');
     return;
   }
   if (results.length === 0) {
@@ -282,7 +363,7 @@ async function handleMangadl(ctx: CommandContext): Promise<void> {
     } else if (msg === 'TOO_BIG') {
       await ctx.reply('Ese capítulo es demasiado grande (más de 40 MB). Intenta con otro.');
     } else {
-      await ctx.reply('MangaDex no respondeu ahora. Inténtalo de nuevo en un rato.');
+      await ctx.reply('MangaDex no respondió ahora. Inténtalo de nuevo en un rato.');
     }
   }
 }
@@ -297,15 +378,15 @@ export const lote7Commands: CommandDef[] = [
   },
   {
     name: 'wm',
-    description: 'Tu assinatura en los stickers: /wm texto1|texto2 (o /wm off para sacar).',
+    description: 'Tu firma en los stickers: /wm texto1|texto2 (o /wm off para quitar).',
     usage: '/wm <texto1|texto2> | /wm | /wm off',
     category: 'stickers',
     handler: handleWm,
   },
   {
     name: 'buscapack',
-    description: 'Buscar packs de stickers en el Sticker.ly (solo links reais).',
-    usage: '/buscapack <termo>',
+    description: 'Buscar un pack en Sticker.ly y mandar sus stickers directo al chat.',
+    usage: '/buscapack <nombre | enlace | código>',
     category: 'stickers',
     handler: handleBuscapack,
   },

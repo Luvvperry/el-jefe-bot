@@ -1,6 +1,5 @@
 import type { CommandDef } from '../types';
 import { calculate, formatResult } from '../utils/calc';
-import { incrementCounter } from '../database';
 import { sanitize } from '../utils/text';
 
 const ZONE_ALIASES: Record<string, string> = {
@@ -64,8 +63,8 @@ export const utilidadesCommands: CommandDef[] = [
   {
     name: 'calcular',
     aliases: ['calc'],
-    description: 'Calcular una expressão matemática (sin eval, segura).',
-    usage: '/calcular [expressão, ex: (2+3)*4]',
+    description: 'Calcular una expresión matemática (sin eval, segura).',
+    usage: '/calcular [expresión, ej.: (2+3)*4]',
     category: 'utilidades',
     handler: async (ctx) => {
       const expr = sanitize(ctx.text, 200);
@@ -127,16 +126,6 @@ export const utilidadesCommands: CommandDef[] = [
           `Monoespaçado: \`\`\`${text}\`\`\`\n` +
           `Combinado: *${text}*`,
       );
-    },
-  },
-  {
-    name: 'contador',
-    description: 'Contador global del grupo: soma 1 cada vez que alguien chama.',
-    usage: '/contador',
-    category: 'utilidades',
-    handler: async (ctx) => {
-      const value = incrementCounter(ctx.db, 'global');
-      await ctx.reply(`🔢 contador global: ${value}`);
     },
   },
 ];

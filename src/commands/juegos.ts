@@ -23,7 +23,7 @@ import {
   wordleGrid,
 } from '../social/games';
 import { getCredits, addCredits, saveHangman, getHangman, clearHangman, saveWordle, getWordle } from '../database';
-import { pick, stablePercent, mentionOf, sanitize } from '../utils/text';
+import { pick, stablePercent, mentionOf } from '../utils/text';
 import { listMemeTemplates, makeMeme } from '../media/memes';
 import path from 'path';
 
@@ -51,7 +51,6 @@ export const juegosCommands: CommandDef[] = [
           `• /wordle [palabra] — la palabra del día\n` +
           `• /8ball [pregunta] — la bola mágica responde\n` +
           `• /ppt [piedra|papel|tijera] — contra mí\n` +
-          `• /jugada [piedra|papel|tijera] — igual que /ppt\n` +
           `• /adivinanza — te reto a adivinar\n` +
           `• /adivina [número] — adivina el número del 1 al 100 (7 intentos)\n` +
           `• /trivia — pregunta de trivia, responde con /respuesta\n` +
@@ -77,7 +76,6 @@ export const juegosCommands: CommandDef[] = [
           `• /frase — frase del día estilo CHAKA\n` +
           `• /reto — reto diario del grupo\n` +
           `• /meme — genera un meme\n` +
-          `• /sorteo [premio] — sorteo entre quienes reaccionen (los admins lo cierran)\n` +
           `• /encuesta [pregunta] | [opción1] | [opción2] — encuesta del grupo`,
       );
     },
@@ -261,19 +259,6 @@ export const juegosCommands: CommandDef[] = [
       } catch {
         await ctx.reply('No pude hacer el meme ahora.');
       }
-    },
-  },
-  {
-    name: 'sorteo',
-    description: 'Empieza un sorteo en el grupo (los admins lo cierran con el ganador).',
-    usage: '/sorteo [premio]',
-    category: 'juegos',
-    groupOnly: true,
-    handler: async (ctx) => {
-      const prize = sanitize(ctx.text, 200) || 'premio sorpresa';
-      await ctx.reply(
-        `🎁 *¡SORTEO!*\n\nPremio: *${prize}*\n\nPara participar, responde este mensaje con la palabra *participo*.\nUn admin cerrará el sorteo y el CHAKA BOT elegirá al ganador al azar. ¡Buena suerte!`,
-      );
     },
   },
   {

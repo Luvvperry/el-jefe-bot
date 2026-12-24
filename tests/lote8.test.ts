@@ -160,9 +160,9 @@ test('lote8: limpieza de datos de prueba del Lote 4 (solo los identificadores ex
   db.close();
 });
 
-test('lote8: registro final — 323 comandos, /despertar cuenta una vez (GIF + carta)', () => {
+test('lote8: registro final — 309 comandos, /despertar cuenta una vez (GIF + carta)', () => {
   registerAllCommands();
-  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
+  assert.equal(commandCount(), 309, `Se esperaban 309 comandos, hay ${commandCount()}`);
   const names = listCommands().map((c) => c.name);
   assert.equal(names.filter((n) => n === 'despertar').length, 1, '/despertar aparece una sola vez en el registro');
   const despertar = getCommand('despertar');
@@ -241,7 +241,7 @@ test('lote8: panel — rutas con auth 200, sin auth 401, toggle por grupo por AP
       assert.ok(html.includes('CHAKA'), `${p} debería mencionar CHAKA`);
     }
     const cmds = (await (await fetch(base + '/api/commands', { headers: h })).json()) as { name: string }[];
-    assert.equal(cmds.length, 323);
+    assert.equal(cmds.length, 309);
     assert.ok(cmds.some((c) => c.name === 'despertar'));
 
     // Toggle por API: apaga /dado en un grupo y lo vuelve a prender.
@@ -280,7 +280,7 @@ test('lote8: panel — rutas con auth 200, sin auth 401, toggle por grupo por AP
       botJid: string | null;
       totalCommands: number;
     };
-    assert.equal(status.totalCommands, 323);
+    assert.equal(status.totalCommands, 309);
     assert.ok('messagesProcessed' in status.persistent);
     assert.ok(Array.isArray(status.topXpUsers));
     assert.ok('botJid' in status);

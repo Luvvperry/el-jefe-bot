@@ -43,7 +43,7 @@ export function resolveColor(raw: string): string | null {
   return named ?? null;
 }
 
-/** Etiqueta corta por categoría para el menú compacto. */
+/** Etiqueta corta por categoría para la vista vieja de categoría. */
 const CATEGORY_SHORT: Record<string, string> = {
   general: '📋 general',
   ia: '🤖 ia',
@@ -60,25 +60,217 @@ const CATEGORY_SHORT: Record<string, string> = {
   policia: '🚔 policía',
 };
 
-/** Orden fijo de las categorías en el menú. */
-const CATEGORY_ORDER = ['economia', 'cartas', 'juegos', 'interacciones', 'general', 'ia', 'stickers', 'social', 'admin', 'musica', 'descargas', 'utilidades', 'policia'];
+/**
+ * Secciones del menú estilo FMA, en el orden exacto de la página del
+ * menú del Xavison Bot (wabot.fmalab.app/menu?bot=56950413449), con sus
+ * descripciones literales y sus marcas (grupos/admins). Son 23: la
+ * sección "Economía" del FMA NO está — su nombre tapaba la categoría
+ * economía del registro y /menu economia nunca la mostraba; /registro
+ * (el único comando que quedaba ahí) vive en "Dinero rápido". Cada
+ * comando del bot vive en UNA sola sección; los 5 de meta (/ping,
+ * /info, /estado, /ayuda, /menu) van en la cabecera, fuera de las
+ * secciones. La repartición sigue las descripciones del FMA: "Dinero
+ * rápido" son los ingresos de un toque, "Banco y mercado" los créditos,
+ * "Gacha" el comercio de cartas, "Cartas anime" el sorteo y la
+ * colección, "Perfil y objetos" la tarjeta/tienda/tops y "Perfil" el
+ * RPG clásico. Interacciones se deriva del registro (98 acciones).
+ */
+interface FmaMenuSection {
+  name: string;
+  emoji: string;
+  badge?: 'grupos' | 'admins';
+  desc: string;
+  aliases: string[];
+  commands: string[];
+}
 
-/** Etiqueta sin emoji por categoría (para el banner del menú: en SVG no salen emojis). */
-const CATEGORY_LABEL: Record<string, string> = {
-  general: 'general',
-  ia: 'ia',
-  stickers: 'stickers',
-  juegos: 'juegos',
-  social: 'social',
-  admin: 'admin',
-  musica: 'música',
-  descargas: 'descargas',
-  economia: 'economía',
-  cartas: 'cartas',
-  interacciones: 'interacciones',
-  utilidades: 'utilidades',
-  policia: 'policía',
-};
+const INTERACCIONES_COMMANDS = (): string[] =>
+  listCommands()
+    .filter((c) => c.category === 'interacciones')
+    .map((c) => c.name);
+
+export const FMA_MENU_SECTIONS: FmaMenuSection[] = [
+  {
+    name: 'Juegos en el chat',
+    emoji: '🎲',
+    desc: 'Partidas para varios jugadores con tableros en imagen.',
+    aliases: ['juegos'],
+    commands: ['ttt', 'c4', 'duelo', 'ahorcado', 'anagrama', 'completa', 'distinto', 'adivinapj', 'adivina', 'mayormenor', 'impostor', 'uno', 'mafia', 'damas', 'naval', 'wordle', 'aceptar', 'rendirse', 'respuesta', 'juego', 'adivinanza', 'mates', '8ball', 'frase', 'meme', 'reto', 'roast', 'ship'],
+  },
+  {
+    name: 'Minijuegos rápidos',
+    emoji: '⚡',
+    desc: 'Trivia, piedra, papel o tijera y Chat con el Bot',
+    aliases: ['minijuegos'],
+    commands: ['trivia', 'triviagrupo', 'ppt'],
+  },
+  {
+    name: 'La Torre',
+    emoji: '🗼',
+    desc: 'Acción 3D en el navegador: 100 pisos con el equipo que ganas en el chat',
+    aliases: [],
+    commands: ['torre'],
+  },
+  {
+    name: 'Arcade 3D',
+    emoji: '🕹️',
+    desc: 'Cinco juegos 3D en el navegador con premios en créditos',
+    aliases: ['arcade'],
+    commands: ['arcade', 'carrera', 'aterriza', 'prisma', 'ritmo', 'rebote', 'premio'],
+  },
+  {
+    name: 'Cartas anime',
+    emoji: '🃏',
+    badge: 'grupos',
+    desc: 'Saca personajes de anime, colecciónalos y juega en la arena web',
+    aliases: ['cartas'],
+    commands: ['rw', 'c', 'coleccion', 'carta', 'album', 'arena', 'personajes', 'favorita', 'deseos'],
+  },
+  {
+    name: 'Aldea de cartas',
+    emoji: '🏡',
+    desc: 'Pon a tus cartas a trabajar mientras no estás y cobra monedas y XP',
+    aliases: ['aldea'],
+    commands: ['aldea', 'cosechar'],
+  },
+  {
+    name: 'Dinero rápido',
+    emoji: '💸',
+    desc: 'Trabaja, roba, pesca o arriésgate: un comando, una historia y ganas o pierdes',
+    aliases: ['dinero'],
+    commands: ['trabajar', 'robar', 'pescar', 'minar', 'crimen', 'hackear', 'cazar', 'aventura', 'mendigar', 'streamear', 'prostituirse', 'apostar', 'registro'],
+  },
+  {
+    name: 'Perfil y objetos',
+    emoji: '🎒',
+    desc: 'Tu tarjeta de perfil, tienda, objetos y tops',
+    aliases: ['objetos'],
+    commands: ['perfil', 'editarperfil', 'setbio', 'setcolor', 'setfondo', 'tienda', 'comprar', 'inventario', 'usar', 'ranking'],
+  },
+  {
+    name: 'Ciudad Neón',
+    emoji: '🌆',
+    badge: 'grupos',
+    desc: 'Mapa interactivo y misión cooperativa del grupo',
+    aliases: ['ciudad'],
+    commands: ['ciudad', 'contrato'],
+  },
+  {
+    name: 'Banco y mercado',
+    emoji: '🏦',
+    badge: 'grupos',
+    desc: 'Guarda tus créditos y compra o vende a otros jugadores',
+    aliases: ['banco', 'mercado'],
+    commands: ['banco', 'depositar', 'retirar', 'transferir'],
+  },
+  {
+    name: 'Robos y policía',
+    emoji: '🚔',
+    desc: 'Roba créditos ficticios, protégete o sal de patrulla',
+    aliases: ['robos', 'policia'],
+    commands: ['blindaje', 'botin', 'casos', 'defensa', 'investigar', 'patrullar', 'policia', 'riesgo'],
+  },
+  {
+    name: 'Casino',
+    emoji: '🎰',
+    desc: 'Ruleta 3D, blackjack y bote del grupo',
+    aliases: [],
+    commands: ['ruleta', 'blackjack', 'bj', 'bote', 'entrarbote', 'verificarbote', 'tragamonedas'],
+  },
+  {
+    name: 'Gacha',
+    emoji: '🎴',
+    desc: 'RPG clásico: saca personajes, reclámalos, vota y comercia',
+    aliases: [],
+    commands: ['mercado', 'vender', 'oferta', 'compraroferta', 'cancelaroferta', 'regalar', 'secuestrar', 'subasta', 'mejorar', 'liberar', 'cambio', 'aceptarcambio'],
+  },
+  // Sin sección "Economía": su nombre tapaba la categoría economía del
+  // registro y /menu economia nunca la mostraba. /registro vive en
+  // "Dinero rápido" y /menu economia abre la categoría (29 comandos).
+  {
+    name: 'Perfil',
+    emoji: '👤',
+    desc: 'RPG clásico: nivel, cumpleaños, pareja, amigos e insignias',
+    aliases: [],
+    commands: ['diario', 'apodo'],
+  },
+  {
+    name: 'Stickers',
+    emoji: '🎨',
+    desc: 'Stickers normales, con sonido o listos en un paso',
+    aliases: [],
+    commands: ['sticker', 'stickeranimado', 'stickertexto', 'audio30', 'sp', 'pack', 'buscapack', 'reaccionsticker', 'wm', 'sapro'],
+  },
+  {
+    name: 'Editar vídeo y audio',
+    emoji: '🎬',
+    desc: 'Quitar franjas, recortar, subir el volumen y pasar a MP3, MP4 o imagen',
+    aliases: ['editar', 'video'],
+    commands: ['cortar', 'sinfranjas', 'volumen', 'tomp3', 'tomp4', 'quality', 'rezise', 'toimg', 'tomedia'],
+  },
+  {
+    name: 'Descargas y herramientas',
+    emoji: '⬇️',
+    desc: 'Vídeos de TikTok, Instagram, X y YouTube, manga y utilidades rápidas',
+    aliases: ['descargas', 'herramientas'],
+    commands: ['tt', 'ig', 'tw', 'yt', 'manga', 'mangadl', 'play', 'ytvideo', 'calcular', 'hora', 'formato', 'dado', 'moneda', 'ia', 'explicar', 'ocr', 'prompts', 'reset', 'resumir', 'traducir', 'transcribir'],
+  },
+  {
+    name: 'Grupo y participantes',
+    emoji: '👥',
+    badge: 'grupos',
+    desc: 'Registro, reglas, AFK, encuestas y reportes',
+    aliases: ['grupo'],
+    commands: ['registrar', 'reglas', 'afk', 'encuesta', 'reportar', 'grupo', 'admins', 'wallpaper'],
+  },
+  {
+    name: 'Interacciones',
+    emoji: '💞',
+    badge: 'grupos',
+    desc: 'Besos, abrazos, bonks y más con GIF, y el vínculo entre miembros',
+    aliases: [],
+    commands: [],
+  },
+  {
+    name: 'Control',
+    emoji: '🛡️',
+    badge: 'admins',
+    desc: 'Antispam, antiporno, antirrobo, filtros, roles y actividad',
+    aliases: [],
+    commands: ['activar', 'desactivar', 'antispam', 'antilink', 'antiraid', 'antiporno', 'noporn', 'filtro', 'apagar', 'configurar', 'autoresp', 'mute', 'unmute', 'mutados', 'inactivos', 'analiticas', 'horario', 'borrarbot', 'actividad'],
+  },
+  {
+    name: 'Moderación',
+    emoji: '🔨',
+    badge: 'admins',
+    desc: 'Advertencias, expulsiones, reportes, antibots y radar',
+    aliases: ['moderacion'],
+    commands: ['warn', 'unwarn', 'warnings', 'advertencias', 'ban', 'radar', 'reportes', 'gestion', 'resolver', 'aprobar', 'cerrar', 'abrir', 'borrar', 'promover', 'antibots', 'reportarfallo'],
+  },
+  {
+    name: 'Organización',
+    emoji: '📋',
+    badge: 'admins',
+    desc: 'Reglas, bienvenidas, avisos, menciones y eventos',
+    aliases: ['organizacion'],
+    commands: ['bienvenida', 'despedida', 'aviso', 'evento', 'notificar', 'todos', 'setnombre', 'setdesc', 'setfoto', 'setrules', 'recibido'],
+  },
+  {
+    name: 'Tu propio bot',
+    emoji: '🤖',
+    desc: 'Convierte tu número en un bot y personalízalo desde una web',
+    aliases: [],
+    commands: ['botpublico', 'premium', 'subbots', 'migrupo'],
+  },
+];
+
+/** Comandos de una sección (Interacciones se deriva del registro). */
+export function fmaSectionCommands(section: FmaMenuSection): string[] {
+  return section.name === 'Interacciones' ? INTERACCIONES_COMMANDS() : section.commands;
+}
+
+/** Comandos de meta del bot, fuera de las secciones (van en la cabecera). */
+export const MENU_META_COMMANDS = ['ping', 'info', 'estado', 'ayuda', 'menu'];
 
 /** Comandos por página en la vista de categoría. */
 const MENU_PAGE_SIZE = 25;
@@ -91,24 +283,53 @@ function normalizeCat(raw: string): string {
     .replace(/[^a-z0-9]/g, '');
 }
 
-/** Menú inicial: solo categorías con conteo — cabe en una pantalla. */
+/** Menú inicial: secciones del FMA con conteo — cabe en una pantalla. */
 export function buildMenuCompact(prefix: string): string {
   const cmds = listCommands();
-  const counts = new Map<string, number>();
-  for (const c of cmds) counts.set(c.category, (counts.get(c.category) ?? 0) + 1);
-  const lines: string[] = [`🤖 *CHAKA BOT* — ${cmds.length} comandos`, `${prefix}menu <categoria> para ver`, ''];
-  for (const cat of CATEGORY_ORDER) {
-    const n = counts.get(cat);
-    if (n) lines.push(`${CATEGORY_SHORT[cat] ?? cat} (${n})`);
-  }
-  // Categorías fuera del orden fijo, por si aparece una nueva.
-  for (const [cat, n] of [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-    if (!CATEGORY_ORDER.includes(cat)) lines.push(`${CATEGORY_SHORT[cat] ?? cat} (${n})`);
+  const lines: string[] = [
+    `🤖 *CHAKA BOT* — ${cmds.length} comandos`,
+    `${prefix}menu <sección> para ver`,
+    `⚡ ${MENU_META_COMMANDS.map((c) => `${prefix}${c}`).join(' · ')}`,
+    '',
+  ];
+  for (const section of FMA_MENU_SECTIONS) {
+    const n = fmaSectionCommands(section).length;
+    if (n) lines.push(`${section.emoji} ${section.name} (${n})${section.badge ? ` · ${section.badge}` : ''}`);
   }
   return lines.join('\n');
 }
 
-/** Vista de una categoría: solo sus comandos, paginada. */
+/** Busca una sección del FMA por nombre o alias (sin acentos ni espacios). */
+export function findFmaSection(raw: string): FmaMenuSection | null {
+  const norm = normalizeCat(raw);
+  return (
+    FMA_MENU_SECTIONS.find(
+      (s) => normalizeCat(s.name) === norm || s.aliases.some((a) => normalizeCat(a) === norm),
+    ) ?? null
+  );
+}
+
+/** Vista de una sección del FMA: sus comandos con descripción, paginada. */
+export function buildMenuSection(prefix: string, section: FmaMenuSection, page: number): string {
+  const all = listCommands();
+  const names = fmaSectionCommands(section);
+  const cmds = names
+    .map((name) => all.find((c) => c.name === name))
+    .filter((c): c is (typeof all)[number] => Boolean(c));
+  const pages = Math.max(1, Math.ceil(cmds.length / MENU_PAGE_SIZE));
+  const p = Math.min(Math.max(1, page), pages);
+  const slice = cmds.slice((p - 1) * MENU_PAGE_SIZE, p * MENU_PAGE_SIZE);
+  const lines: string[] = [
+    `${section.emoji} ${section.name} (${cmds.length})${section.badge ? ` · ${section.badge}` : ''}`,
+    section.desc,
+    '',
+  ];
+  for (const c of slice) lines.push(`${prefix}${c.name} — ${c.description}`);
+  if (pages > 1) lines.push('', p < pages ? `pág. ${p}/${pages} · ${prefix}menu ${section.name} ${p + 1}` : `pág. ${p}/${pages}`);
+  return lines.join('\n');
+}
+
+/** Vista vieja de una categoría del registro (compatibilidad: /menu general, /menu ia...). */
 export function buildMenuCategory(prefix: string, category: string, page: number): string | null {
   const cmds = listCommands().filter((c) => c.category === category);
   if (cmds.length === 0) return null;
@@ -124,24 +345,27 @@ export function buildMenuCategory(prefix: string, category: string, page: number
 export const generalCommands: CommandDef[] = [
   {
     name: 'menu',
-    description: 'Muestra el menú: categorías o una categoría.',
-    usage: '/menu [categoria] [página]',
+    description: 'Muestra el menú: secciones del FMA o una sección.',
+    usage: '/menu [sección] [página]',
     category: 'general',
     handler: async (ctx) => {
       const prefix = ctx.config.commandPrefix;
-      const arg = ctx.args[0];
-      if (!arg) {
+      // Último argumento numérico = página; el resto es el nombre de la
+      // sección (puede tener espacios: "cartas anime", "dinero rápido").
+      const rawArgs = [...ctx.args];
+      let page = 1;
+      const last = rawArgs[rawArgs.length - 1];
+      if (last && /^\d+$/.test(last) && rawArgs.length > 1) {
+        page = Number.parseInt(last, 10) || 1;
+        rawArgs.pop();
+      }
+      const sectionArg = rawArgs.join(' ');
+      if (!sectionArg) {
         const text = buildMenuCompact(prefix);
         try {
-          const counts = new Map<string, number>();
-          for (const c of listCommands()) counts.set(c.category, (counts.get(c.category) ?? 0) + 1);
-          const chips = [
-            ...CATEGORY_ORDER.filter((cat) => counts.get(cat)).map((cat) => `${CATEGORY_LABEL[cat] ?? cat} (${counts.get(cat)})`),
-            ...[...counts.entries()]
-              .filter(([cat]) => !CATEGORY_ORDER.includes(cat))
-              .sort((a, b) => a[0].localeCompare(b[0]))
-              .map(([cat, n]) => `${CATEGORY_LABEL[cat] ?? cat} (${n})`),
-          ];
+          const chips = FMA_MENU_SECTIONS.filter((s) => fmaSectionCommands(s).length > 0).map(
+            (s) => `${s.name} (${fmaSectionCommands(s).length})`,
+          );
           const img = await renderMenuBanner(listCommands().length, chips);
           await replyImage(ctx, img, text);
         } catch {
@@ -149,13 +373,17 @@ export const generalCommands: CommandDef[] = [
         }
         return;
       }
-      const cat = [...new Set(listCommands().map((c) => c.category))].find((c) => normalizeCat(c) === normalizeCat(arg));
-      if (!cat) {
-        await ctx.reply(`no, esa categoría no existe. ${prefix}menu para verlas.`);
+      const section = findFmaSection(sectionArg);
+      if (section) {
+        await ctx.reply(buildMenuSection(prefix, section, page));
         return;
       }
-      const page = Number.parseInt(ctx.args[1] ?? '1', 10) || 1;
-      await ctx.reply(buildMenuCategory(prefix, cat, page) ?? 'no, esa categoría no existe.');
+      const cat = [...new Set(listCommands().map((c) => c.category))].find((c) => normalizeCat(c) === normalizeCat(sectionArg));
+      if (!cat) {
+        await ctx.reply(`no, esa sección no existe. ${prefix}menu para verlas.`);
+        return;
+      }
+      await ctx.reply(buildMenuCategory(prefix, cat, page) ?? 'no, esa sección no existe.');
     },
   },
   {

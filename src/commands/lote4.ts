@@ -37,6 +37,11 @@ import { ARCADE_GAMES, arcadeGame } from '../social/arcade';
 import { shortJid } from '../utils/text';
 
 function panelBase(ctx: CommandContext): string {
+  // En Render el panel vive en la URL pública (RENDER_EXTERNAL_URL); en
+  // local, http://localhost:<puerto>. Antes era siempre localhost y los
+  // links del arcade, la torre y la ciudad no abrían para nadie en el grupo.
+  const pub = process.env.RENDER_EXTERNAL_URL ?? process.env.PUBLIC_URL;
+  if (pub) return pub.replace(/\/$/, '');
   return `http://localhost:${ctx.config.panelPort}`;
 }
 
@@ -106,7 +111,7 @@ export const lote4Commands: CommandDef[] = [
       const res = buyBoleto(ctx.db, groupId, ctx.senderJid, code);
       if (!res.ok) {
         if (res.error === 'sin_saldo') {
-          await ctx.reply(`No, no se puede: el boleto cuesta ${BOLETO_PRICE} créditos y tienes ${getCredits(ctx.db, ctx.senderJid)}. Agarra tu /diario o /trabajar.`);
+          await ctx.reply(`No, no se puede: el boleto cuesta ${BOLETO_PRICE} créditos y tienes ${getCredits(ctx.db, ctx.senderJid)}. Gana con /diario o /trabajar.`);
         } else {
           await ctx.reply(`Ese código no es el bote activo. Verifica el código con /bote.`);
         }
@@ -119,7 +124,7 @@ export const lote4Commands: CommandDef[] = [
         `💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`,
       ];
       if (res.draw) {
-        lines.push('', `🎉 *SORTEOU El POTE!*`, ``, `El ganador es ${nameOf(ctx, res.draw.winnerJid)} y lleva *${res.draw.prize.toLocaleString('es-ES')} créditos*. Felicidades, crack!`, ``, `Ya tiene pote nuevo. Ve con /bote.`);
+        lines.push('', `🎉 *¡SE SORTEÓ EL POTE!*`, ``, `El ganador es ${nameOf(ctx, res.draw.winnerJid)} y lleva *${res.draw.prize.toLocaleString('es-ES')} créditos*. Felicidades, crack!`, ``, `Ya tiene pote nuevo. Ve con /bote.`);
       }
       await ctx.reply(lines.join('\n'));
     },
@@ -211,7 +216,7 @@ export const lote4Commands: CommandDef[] = [
           await ctx.reply(
             res.win
               ? `🔁 *Repetición del andar ${floor} superada*${boss ? ` — 👹 ${boss}` : ''}.\n\nGanaste: 🔥 +${reward.brasas} brasas · 💠 +${reward.esencia} esencia · 💰 +${reward.credits} créditos.\n\n💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`
-              : `🔁 *Repetição del andar ${floor} falhou.*\n\nLlevas 🔥 +1 brasa de consuelo. Inténtalo de nuevo con /torre repetir.`,
+              : `🔁 *Repetición del piso ${floor} fallida.*\n\nTe llevas 🔥 +1 brasa de consuelo. Inténtalo de nuevo con /torre repetir.`,
           );
           return;
         }
@@ -301,9 +306,9 @@ export const lote4Commands: CommandDef[] = [
         if (res.error === 'no_existe') {
           await ctx.reply(`Ese código no existe. Verifica si lo copiaste bien (formato CHAKA-XXXXXX).`);
         } else if (res.error === 'ya_cobrado') {
-          await ctx.reply(`Ese código ya fue usado. Cada código vale una vez solo.`);
+          await ctx.reply(`Ese código ya fue usado. Cada código vale una sola vez.`);
         } else {
-          await ctx.reply(`Ese código no es tuyo. Solo quien jugó la partida puede agarrarlo.`);
+          await ctx.reply(`Ese código no es tuyo. Solo quien jugó la partida puede cobrarlo.`);
         }
         return;
       }
@@ -329,7 +334,7 @@ export const lote4Commands: CommandDef[] = [
       const lines: string[] = [
         '🌆 *CIUDAD NEÓN*',
         '',
-        `💰 Créditos en circulação: *${eco.totalCredits.toLocaleString('es-ES')}* entre ${eco.members} miembros`,
+        `💰 Créditos en circulación: *${eco.totalCredits.toLocaleString('es-ES')}* entre ${eco.members} miembros`,
         `🏦 Tesoro de la ciudad: *${eco.treasury.toLocaleString('es-ES')}* créditos`,
         `🎰 Pote actual: *${eco.botePot.toLocaleString('es-ES')}* créditos`,
       ];
@@ -338,7 +343,7 @@ export const lote4Commands: CommandDef[] = [
       } else {
         lines.push('📜 Sin contrato activo — crea uno con /contrato crear <meta> <recompensa> <título>');
       }
-      lines.push('', 'Lugares: 🏦 Banco · 🛒 Mercado · 🎰 Casino · 🗼 La Torre · 🎮 Bazar Neón · ⚔️ Arena', '', `🌐 Mapa interativo: ${url}`, '(La página vive en el panel del bot; ábrela donde el bot está corriendo.)');
+      lines.push('', 'Lugares: 🏦 Banco · 🛒 Mercado · 🎰 Casino · 🗼 La Torre · 🎮 Bazar Neón · ⚔️ Arena', '', `🌐 Mapa interactivo: ${url}`, '(La página vive en el panel del bot; ábrela donde el bot está corriendo.)');
       await ctx.reply(lines.join('\n'));
     },
   },
@@ -364,7 +369,7 @@ export const lote4Commands: CommandDef[] = [
         if (!res.ok) {
           if (res.error === 'ya_hay') await ctx.reply('no, ya tienes un contrato activo. /contrato (vence en 24 h).');
           else if (res.error === 'sin_saldo') await ctx.reply(`no, no se puede recompensa: tienes ${getCredits(ctx.db, ctx.senderJid)} 🪙.`);
-          else await ctx.reply('No: la meta y la recompensa tienen que ser números maiores que 0.');
+          else await ctx.reply('No: la meta y la recompensa tienen que ser números mayores que 0.');
           return;
         }
         const c = res.contract as NonNullable<typeof res.contract>;
@@ -384,7 +389,7 @@ export const lote4Commands: CommandDef[] = [
         if (!res.ok) {
           if (res.error === 'sin_contrato') await ctx.reply('No, no tienes contrato activo. Crea uno con /contrato crear <meta> <recompensa> <título>.');
           else if (res.error === 'sin_saldo') await ctx.reply(`No tienes ${amount} créditos. Tu saldo es ${getCredits(ctx.db, ctx.senderJid)}.`);
-          else await ctx.reply('No: la cantidad tiene que ser maior que 0.');
+          else await ctx.reply('No: la cantidad tiene que ser mayor que 0.');
           return;
         }
         const c = res.contract as NonNullable<typeof res.contract>;
@@ -414,7 +419,7 @@ export const lote4Commands: CommandDef[] = [
           await ctx.reply('No, no tienes contrato activo. Crea uno con /contrato crear <meta> <recompensa> <título>.');
           return;
         }
-        await ctx.reply(`📜 *Entraste en el contrato: ${c.title}*\n\nMeta: ${c.progress}/${c.target} créditos · Recompensa: ${c.reward} créditos.\nBota con /contrato aportar <cantidad> para llevar tu parte.`);
+        await ctx.reply(`📜 *Entraste en el contrato: ${c.title}*\n\nMeta: ${c.progress}/${c.target} créditos · Recompensa: ${c.reward} créditos.\nAporta con /contrato aportar <cantidad> para llevar tu parte.`);
         return;
       }
 
@@ -450,7 +455,7 @@ export const lote4Commands: CommandDef[] = [
         `🎯 Meta: ${contract.progress.toLocaleString('es-ES')} / ${contract.target.toLocaleString('es-ES')} créditos`,
         `[${'█'.repeat(bar)}${'░'.repeat(10 - bar)}] ${Math.floor((contract.progress / contract.target) * 100)}%`,
         `💰 Recompensa: ${contract.reward.toLocaleString('es-ES')} créditos (divide entre quién bota)`,
-        `⏰ Vence em ~${hoursLeft} h · Criado por ${nameOf(ctx, contract.creator_jid)}`,
+        `⏰ Vence en ~${hoursLeft} h · Creado por ${nameOf(ctx, contract.creator_jid)}`,
         '',
         'Participantes:',
       ];

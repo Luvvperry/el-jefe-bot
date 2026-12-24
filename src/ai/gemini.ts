@@ -129,7 +129,7 @@ export function createAiClient(geminiApiKey: string | null): AiClient {
       try {
         const result = await model.generateContent([
           {
-            text: 'Responde con una solo palabra, SÍ o NO, sin más nada: esa imagen muestra conteúdo sexual explícito o pornografia (nudez explícita o atos sexuais)? Un nu artístico, una foto de maiô, un meme o una foto normal NO contam: responde NO.',
+            text: 'Responde con una sola palabra, SÍ o NO, sin más nada: ¿esa imagen muestra contenido sexual explícito o pornografía (desnudez explícita o actos sexuales)? Un desnudo artístico, una foto en bañador, un meme o una foto normal NO cuentan: responde NO.',
           },
           { inlineData: { data: image.toString('base64'), mimeType } },
         ]);

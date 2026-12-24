@@ -30,18 +30,30 @@ export function downloadsRunning(): number {
   return runningDownloads;
 }
 
-async function runYtDlp(args: string[], timeoutMs: number): Promise<{ stdout: string; stderr: string }> {
+async function runYtDlp(args: string[], timeoutMs: number, signal?: AbortSignal): Promise<{ stdout: string; stderr: string }> {
   try {
     const { stdout, stderr } = await execFileAsync(ytDlpPath(), args, {
       timeout: timeoutMs,
       maxBuffer: 20 * 1024 * 1024,
       env: process.env,
+      signal,
     });
     return { stdout, stderr };
   } catch (err) {
-    const e = err as { stdout?: string; stderr?: string; message?: string; killed?: boolean; code?: number };
-    if (e.killed) throw new Error('El download tardó demasiado. Intenta con una cosa más corta.');
-    const detail = (e.stderr || e.stdout || e.message || '').trim().slice(0, 300);
+    const e = err as { stdout?: string; stderr?: string; message?: string; killed?: boolean; code?: number | string; name?: string };
+    if (signal?.aborted || e.code === 'ABORT_ERR' || e.name === 'AbortError') {
+      throw new Error('TIMEOUT:yt-dlp');
+    }
+    if (e.killed) throw new Error('La descarga tardó demasiado. Intenta con algo más corto.');
+    const fullDetail = (e.stderr || e.stdout || e.message || '').trim();
+    // `--impersonate` precisa de curl-cffi no bin: o bin standalone
+    // 2026.12.12 NÃO traz (verificado 2026-12-24). O teste tem que ser
+    // no texto COMPLETO — o "Impersonate target ... is not available"
+    // vem no FIM do traceback, depois do corte de 300 chars.
+    if (/impersonat/i.test(fullDetail)) {
+      throw new Error('IMPERSONATE_UNAVAILABLE');
+    }
+    const detail = fullDetail.slice(0, 300);
     throw new Error(detail || 'yt-dlp falló sin decir por qué.');
   }
 }
@@ -448,28 +460,46 @@ export async function getInfo(url: string): Promise<YtInfo | null> {
  * ningún formato sin marca para TikTok actual (verificado en vivo
  * 2026-12-24: solo `download`, "Untested, watermarked", y play_addr con
  * marca). Último recurso de la cadena — el comando avisa al usuario.
+ * Con `--impersonate chrome` (curl-cffi): la huella TLS de navegador es
+ * la vía contra el 403 de datacenter (Render). Si el bin no trae
+ * impersonation, se reintenta una vez sin ella y se registra en el log.
  * Timeout firme de 120 s (antes 240 s por intento x 3 alturas).
  */
 export async function downloadTikTokViaYtDlp(
   url: string,
   tempDir: string,
   maxBytes: number = 50 * 1024 * 1024,
+  signal?: AbortSignal,
 ): Promise<{ file: string; title: string; duration: number | null }> {
   const token = runToken();
   const outTemplate = path.join(tempDir, `dl-${token}.%(ext)s`);
-  await runYtDlp(
-    [
-      '--no-playlist',
-      '-f', 'bestvideo[height<=720]+bestaudio/best',
-      '--merge-output-format', 'mp4',
-      '--no-warnings',
-      '-o', outTemplate,
-      url,
-    ],
-    120_000,
-  );
+  const baseArgs = [
+    '--no-playlist',
+    '-f', 'bestvideo[height<=720]+bestaudio/best',
+    '--merge-output-format', 'mp4',
+    '--no-warnings',
+    '-o', outTemplate,
+    url,
+  ];
+  try {
+    await runYtDlp(['--impersonate', 'chrome', ...baseArgs], 120_000, signal);
+  } catch (err) {
+    const msg = (err as Error).message;
+    // El bin no trae curl-cffi: reintentar una vez sin impersonate.
+    if (msg === 'IMPERSONATE_UNAVAILABLE' || /impersonat/i.test(msg)) {
+      try {
+        await runYtDlp(baseArgs, 120_000, signal);
+      } catch (err2) {
+        throw new Error(`YTDLP_FAIL: ${(err2 as Error).message.slice(0, 200)}`);
+      }
+    } else if (msg.startsWith('TIMEOUT')) {
+      throw err;
+    } else {
+      throw new Error(`YTDLP_FAIL: ${msg.slice(0, 200)}`);
+    }
+  }
   const files = collectRunFiles(tempDir, token);
-  if (files.length === 0) throw new Error('No conseguí bajar ese video de TikTok.');
+  if (files.length === 0) throw new Error('YTDLP_FAIL: sin archivo');
   const file = files[0];
   if (fs.statSync(file).size > maxBytes) {
     safeUnlink(file);

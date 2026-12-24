@@ -1,4 +1,7 @@
-import { tempFile, downloadUrlToFile, withTimeout } from '../utils/files';
+import { tempFile, downloadUrlToFile, withTimeout, tiktokCdnHeaders, BROWSER_USER_AGENT, DownloadError } from '../utils/files';
+import { getLogger } from '../utils/logger';
+
+const log = getLogger();
 
 /**
  * LOTE 7 — TikTok SIN marca de agua, de verdad (API pública tikwm).
@@ -69,16 +72,85 @@ export function parseTikwmResponse(json: unknown): TikwmVideo | null {
   };
 }
 
+/**
+ * Última tentativa à API tikwm (para o log estruturado por fonte):
+ * code da API (0 = ok), HTTP status e ms. Atualizado por
+ * fetchTikwmInfoOnce; null se a API nunca foi chamada neste processo.
+ */
+export interface TikwmApiAttempt {
+  code: number | null;
+  httpStatus: number | null;
+  ms: number;
+}
+
+export let lastTikwmApiAttempt: TikwmApiAttempt | null = null;
+
+/**
+ * Cookie `ttwid` do TikTok (porta 1 do 403 de datacenter): o CDN exige
+ * Referer + UA de navegador + essa cookie. Warm-up: um GET em
+ * https://www.tiktok.com/ e reaproveitar o `set-cookie`. Cache em
+ * memória por 1 h; se o warm-up falhar, segue sem cookie (não quebra
+ * a cadeia). Nunca lança.
+ */
+let ttwidCookie: string | null = null;
+let ttwidFetchedAt = 0;
+const TTWID_TTL_MS = 60 * 60 * 1000;
+
+export async function warmUpTikTokCookie(signal?: AbortSignal): Promise<string | null> {
+  if (ttwidCookie && Date.now() - ttwidFetchedAt < TTWID_TTL_MS) return ttwidCookie;
+  try {
+    const res = await fetch('https://www.tiktok.com/', {
+      // 10 s próprios + o signal da cadeia (sem combinar, o warm-up
+      // poderia travar até o timeout da fonte inteira).
+      signal: signal
+        ? AbortSignal.any([AbortSignal.timeout(10_000), signal])
+        : AbortSignal.timeout(10_000),
+      headers: { 'User-Agent': BROWSER_USER_AGENT, Accept: 'text/html,*/*' },
+    });
+    const setCookie = res.headers.get('set-cookie') ?? '';
+    const m = setCookie.match(/ttwid=([^;]+)/);
+    if (m) {
+      ttwidCookie = m[1];
+      ttwidFetchedAt = Date.now();
+      return ttwidCookie;
+    }
+  } catch {
+    /* sem cookie: a cadeia segue igual, só com mais chance de 403 */
+  }
+  return ttwidCookie;
+}
+
+/** Headers de navegador para baixar do CDN do TikTok (com ttwid se houver). */
+export async function tiktokDownloadHeaders(signal?: AbortSignal): Promise<Record<string, string>> {
+  const ttwid = await warmUpTikTokCookie(signal);
+  return tiktokCdnHeaders(ttwid ? `ttwid=${ttwid}` : null);
+}
+
 /** Un intento de preguntar al tikwm cuál es el video sin marca. Null si falla. */
-async function fetchTikwmInfoOnce(url: string): Promise<TikwmVideo | null> {
+async function fetchTikwmInfoOnce(url: string, signal?: AbortSignal): Promise<TikwmVideo | null> {
+  const t0 = Date.now();
   try {
     const res = await fetch(`${TIKWM_API}${encodeURIComponent(url)}`, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      signal: signal
+        ? AbortSignal.any([AbortSignal.timeout(FETCH_TIMEOUT_MS), signal])
+        : AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      // O UA da chamada à API NÃO muda (EL-JEFE-Bot/1.0 funciona nela;
+      // a API é permissiva e um UA de navegador não aporta nada).
       headers: { 'User-Agent': 'EL-JEFE-Bot/1.0', Accept: 'application/json' },
     });
-    if (!res.ok) return null;
-    return parseTikwmResponse(await res.json());
+    if (!res.ok) {
+      lastTikwmApiAttempt = { code: null, httpStatus: res.status, ms: Date.now() - t0 };
+      return null;
+    }
+    const json = (await res.json()) as { code?: unknown };
+    lastTikwmApiAttempt = {
+      code: typeof json.code === 'number' ? json.code : null,
+      httpStatus: res.status,
+      ms: Date.now() - t0,
+    };
+    return parseTikwmResponse(json);
   } catch {
+    lastTikwmApiAttempt = { code: null, httpStatus: null, ms: Date.now() - t0 };
     return null;
   }
 }
@@ -89,10 +161,11 @@ async function fetchTikwmInfoOnce(url: string): Promise<TikwmVideo | null> {
  * intermitente y un solo intento desperdiciaba la fuente más rápida.
  * Null solo si todos los intentos fallan.
  */
-export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
+export async function fetchTikwmInfo(url: string, signal?: AbortSignal): Promise<TikwmVideo | null> {
   for (let attempt = 0; attempt < TIKWM_INFO_ATTEMPTS; attempt++) {
-    const info = await fetchTikwmInfoOnce(url);
+    const info = await fetchTikwmInfoOnce(url, signal);
     if (info) return info;
+    if (signal?.aborted) return null;
     if (attempt < TIKWM_INFO_ATTEMPTS - 1) await sleep(TIKWM_INFO_BACKOFF_MS[attempt] ?? 1_500);
   }
   return null;
@@ -103,30 +176,57 @@ export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
  * Prefere `hdplay` (HD sin marca) y cae para `play` (sin marca).
  * Descarga por streaming (antes `arrayBuffer()` cargaba el archivo entero
  * en memoria) con timeout firme de 90 s por intento.
+ * El MP4 baja con headers de navegador (UA Chrome + Referer tiktok.com +
+ * cookie `ttwid` com warm-up): el CDN bloquea UAs de bot con 403,
+ * sobre todo desde IP de datacenter (Render).
  * Lança Error('TIKWM_FAIL') se la API no responder o el archivo salir vacío,
- * y Error('TOO_BIG') se pasar de maxBytes.
+ * y Error('TOO_BIG') se pasar de maxBytes. Cada tentativa registra
+ * fuente / code da API / HTTP status / ms / bytes en el log estructurado.
  */
 export async function downloadTikTokNoWatermark(
   url: string,
   tempDir: string,
   maxBytes: number = 64 * 1024 * 1024,
+  signal?: AbortSignal,
 ): Promise<{ file: string; title: string; duration: number | null }> {
-  const info = await fetchTikwmInfo(url);
-  if (!info) throw new Error('TIKWM_FAIL');
+  const t0 = Date.now();
+  const info = await fetchTikwmInfo(url, signal);
+  if (!info) {
+    const a = lastTikwmApiAttempt;
+    log.warn(
+      { source: 'tikwm', apiCode: a?.code ?? null, httpStatus: a?.httpStatus ?? null, ms: Date.now() - t0, bytes: 0 },
+      'TikTok: fuente tikwm falló (API sin respuesta válida)',
+    );
+    throw new Error('TIKWM_FAIL');
+  }
   const videoUrl = info.hdplay ?? info.play;
   const out = tempFile(tempDir, '.mp4');
   try {
+    const headers = await tiktokDownloadHeaders(signal);
     const bytes = await withTimeout(
-      downloadUrlToFile(videoUrl, out, { timeoutMs: DOWNLOAD_TIMEOUT_MS, maxBytes }),
+      downloadUrlToFile(videoUrl, out, { timeoutMs: DOWNLOAD_TIMEOUT_MS, maxBytes, headers, signal }),
       DOWNLOAD_TIMEOUT_MS + 5_000,
       'download',
     );
     if (bytes === 0) throw new Error('TIKWM_FAIL');
+    const a = lastTikwmApiAttempt;
+    log.info(
+      { source: 'tikwm', apiCode: a?.code ?? null, httpStatus: a?.httpStatus ?? null, ms: Date.now() - t0, bytes },
+      'TikTok: fuente tikwm OK',
+    );
+    return { file: out, title: info.title, duration: info.duration };
   } catch (err) {
     if (err instanceof Error && err.message === 'TOO_BIG') throw err;
+    const a = lastTikwmApiAttempt;
+    const detail = err instanceof DownloadError
+      ? { httpStatus: err.httpStatus ?? null, code: err.code }
+      : { httpStatus: null, code: err instanceof Error ? err.message : 'UNKNOWN' };
+    log.warn(
+      { source: 'tikwm', apiCode: a?.code ?? null, ...detail, ms: Date.now() - t0, bytes: 0 },
+      'TikTok: fuente tikwm falló (download del CDN)',
+    );
     throw new Error('TIKWM_FAIL');
   }
-  return { file: out, title: info.title, duration: info.duration };
 }
 
 /** Nombre del archivo baixado (solo para depuração). */

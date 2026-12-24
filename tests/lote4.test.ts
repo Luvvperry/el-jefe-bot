@@ -141,7 +141,7 @@ test('lote4: torre — jefes, poder y resolución de pisos', () => {
   assert.equal(bossOfFloor(4), 'Coloso');
   assert.equal(bossOfFloor(5), 'Cérvido');
   assert.equal(bossOfFloor(6), 'Gavial');
-  assert.equal(bossOfFloor(10), 'Guardião da Torre');
+  assert.equal(bossOfFloor(10), 'Guardián de la Torre');
   assert.equal(bossOfFloor(2), null);
   assert.equal(bossOfFloor(7), null);
   assert.equal(isBossFloor(3), true);

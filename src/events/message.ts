@@ -185,7 +185,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
               await sock.sendMessage(chatId, { delete: msg.key });
             } catch { /* no se pudo borrar */ }
           }
-          await ctx.reply(`No, @${senderJid.split('@')[0]}. En ese grupo no puede link.`);
+          await ctx.reply(`No, @${senderJid.split('@')[0]}. En este grupo no se pueden enviar enlaces.`);
           return;
         }
 
@@ -199,7 +199,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
                 await sock.sendMessage(chatId, { delete: msg.key });
               } catch { /* no se pudo borrar */ }
             }
-            await ctx.reply(`No, @${senderJid.split('@')[0]}. La palabra "${banned}" es proibida en ese grupo.`);
+            await ctx.reply(`No, @${senderJid.split('@')[0]}. La palabra "${banned}" está prohibida en este grupo.`);
             return;
           }
         }
@@ -239,7 +239,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
                 await sock.sendMessage(chatId, { delete: msg.key });
               } catch { /* no se pudo borrar */ }
             }
-            await ctx.reply(`🔞 No, @${senderJid.split('@')[0]}. Esa imagen es conteúdo explícito y no cabe en ese grupo. Apaguei. Se fue erro, un admin marca con /noporn.`);
+            await ctx.reply(`🔞 No, @${senderJid.split('@')[0]}. Esa imagen es contenido explícito y no cabe en este grupo. La borré. Si fue un error, un admin la marca con /noporn.`);
             return;
           }
         }
@@ -253,7 +253,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
     if (parsed) {
       const def = getCommand(parsed.name);
       if (!def) {
-        await ctx.reply(`No, ese comando no existe. Escribe ${config.commandPrefix}menu para ver los que tiene.`);
+        await ctx.reply(`No, ese comando no existe. Escribe ${config.commandPrefix}menu para ver los que hay.`);
         return;
       }
 

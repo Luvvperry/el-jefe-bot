@@ -37,13 +37,13 @@ function makeTestVideo(out: string, seconds = 3, withAudio = true): void {
   ], { timeout: 60_000 });
 }
 
-test('registro Lote 7: 7 comandos nuevos, 316 → 323, prefijo / apenas', () => {
+test('registro Lote 7: 7 comandos nuevos, prefijo / apenas (total actualizado por la auditoría enxuta: 309)', () => {
   registerAllCommands();
   const names = listCommands().map((c) => c.name);
   for (const n of ['sp', 'wm', 'buscapack', 'reaccionsticker', 'rezise', 'manga', 'mangadl']) {
     assert.ok(names.includes(n), `falta el comando /${n}`);
   }
-  assert.equal(listCommands().length, 323, `se esperaban 323 comandos, hay ${listCommands().length}`);
+  assert.equal(listCommands().length, 309, `se esperaban 309 comandos, hay ${listCommands().length}`);
   assert.ok(parseCommand('/rezise', '/'), '/rezise debe parsear');
   assert.ok(parseCommand('/sp', '/'), '/sp debe parsear');
   assert.equal(parseCommand('.sp', '/'), null, 'el alias .sp NO existe (solo /)');

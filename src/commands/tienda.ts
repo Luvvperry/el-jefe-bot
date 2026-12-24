@@ -57,7 +57,7 @@ export const tiendaCommands: CommandDef[] = [
     handler: async (ctx) => {
       const query = sanitize(ctx.text, 100);
       if (!query) {
-        await ctx.reply('¿el qué? /comprar <objeto> · ve /tienda');
+        await ctx.reply('¿qué cosa? /comprar <objeto> · ve /tienda');
         return;
       }
       const item = getShopItem(ctx.db, query);
@@ -128,7 +128,7 @@ export const tiendaCommands: CommandDef[] = [
     handler: async (ctx) => {
       const query = sanitize(ctx.text, 100);
       if (!query) {
-        await ctx.reply('el qué? /usar <objeto> · ve /inventario');
+        await ctx.reply('¿qué cosa? /usar <objeto> · ve /inventario');
         return;
       }
       const item = getShopItem(ctx.db, query);

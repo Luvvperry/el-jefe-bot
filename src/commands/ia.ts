@@ -11,13 +11,13 @@ const aiLimiter = new HourlyLimiter(20);
 
 const LANGUAGES: Record<string, string> = {
   en: 'inglés',
-  es: 'espanhol',
-  pt: 'español',
-  fr: 'francês',
-  de: 'alemão',
+  es: 'español',
+  pt: 'portugués',
+  fr: 'francés',
+  de: 'alemán',
   it: 'italiano',
-  zh: 'chinês',
-  ja: 'japonês',
+  zh: 'chino',
+  ja: 'japonés',
   nah: 'náhuatl',
 };
 
@@ -52,13 +52,13 @@ export async function askAi(ctx: CommandContext, prompt: string): Promise<boolea
 export const iaCommands: CommandDef[] = [
   {
     name: 'ia',
-    description: 'Pregunta un cosa para inteligência artificial.',
+    description: 'Pregunta una cosa a la inteligencia artificial.',
     usage: '/ia [mensaje]',
     category: 'ia',
     handler: async (ctx) => {
       const prompt = sanitize(ctx.text, 1000);
       if (!prompt) {
-        await ctx.reply('Me habla lo que quieres saber. Uso: /ia por qué el céu es azul?');
+        await ctx.reply('Dime lo que quieres saber. Uso: /ia por qué el cielo es azul?');
         return;
       }
       await askAi(ctx, prompt);
@@ -83,7 +83,7 @@ export const iaCommands: CommandDef[] = [
       const langArg = ctx.args[0]?.toLowerCase();
       const text = sanitize(ctx.args.slice(1).join(' '), 1000);
       if (!langArg || !text) {
-await ctx.reply('faltou un cosa. /traducir en Hola, todo bien? (en, es, pt, fr, de, it, zh, ja)');
+await ctx.reply('Falta algo. /traducir en Hola, ¿todo bien? (en, es, pt, fr, de, it, zh, ja)');
         return;
       }
       const target = LANGUAGES[langArg] ?? langArg;
@@ -94,7 +94,7 @@ await ctx.reply('faltou un cosa. /traducir en Hola, todo bien? (en, es, pt, fr, 
       try {
         const translated = await ctx.ai.translate(text, target);
         bump('aiCalls');
-        await ctx.reply(`🌐 Tradução para ${target}:\n\n${translated}`);
+        await ctx.reply(`🌐 Traducción para ${target}:\n\n${translated}`);
       } catch {
         await ctx.reply('No conseguí traducir eso ahora. Intenta después.');
       }
@@ -154,7 +154,7 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
         return;
       }
       bump('aiCalls');
-      await ctx.reply(`🎙️ *Transcrição:*\n\n${result.text}`);
+      await ctx.reply(`🎙️ *Transcripción:*\n\n${result.text}`);
     },
   },
   {

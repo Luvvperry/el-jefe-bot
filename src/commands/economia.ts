@@ -5,7 +5,6 @@ import {
   getVault,
   addVault,
   claimCooldown,
-  getCooldownRemaining,
   saveBlackjack,
   getBlackjack,
   clearBlackjack,
@@ -13,7 +12,6 @@ import {
   logTransaction,
   addInventoryItem,
   hasActiveShield,
-  getDailyRemaining,
 } from '../database';
 import { pick, mentionOf, sanitize } from '../utils/text';
 import { evaluateRoulette, rouletteColor, type RouletteColor, newDeck, blackjackValue, formatHand, dealerPlay, resolveBlackjack, cardLabel } from '../social/games';
@@ -219,7 +217,7 @@ export const economiaCommands: CommandDef[] = [
     usage: '/minar',
     run: async (ctx) => {
       const amount = randInt(25, 70);
-      await giveCredits(ctx, amount, [`⛏️ ${pick(MINE_LINES)}`], 'Mineração');
+      await giveCredits(ctx, amount, [`⛏️ ${pick(MINE_LINES)}`], 'Minería');
     },
   }),
   moneyCommand({
@@ -244,7 +242,7 @@ export const economiaCommands: CommandDef[] = [
     name: 'streamear',
     aliases: ['stream'],
     cooldownMs: 15 * 60 * 1000,
-    description: 'Hace live y gana donación (cada 15 min).',
+    description: 'Hace live y gana donaciones (cada 15 min).',
     usage: '/streamear',
     run: async (ctx) => {
       const amount = randInt(20, 80);
@@ -286,7 +284,7 @@ export const economiaCommands: CommandDef[] = [
           ctx,
           amount,
           [`💋 saliste, salió bien y te pagaron`],
-          'Prostituição',
+          'Prostitución',
         );
       } else {
         const loss = randInt(10, 25);
@@ -296,38 +294,6 @@ export const economiaCommands: CommandDef[] = [
       }
     },
   }),
-  {
-    name: 'economia',
-    description: 'Ve cuáles comandos de créditos están listos y tu cartera/bóveda.',
-    usage: '/economia',
-    category: 'economia',
-    handler: async (ctx) => {
-      const money: { name: string; cooldownMs: number; label: string }[] = [
-        { name: 'trabajar', cooldownMs: 20 * 60 * 1000, label: 'Trabajar' },
-        { name: 'crimen', cooldownMs: 30 * 60 * 1000, label: 'Crimen' },
-        { name: 'mendigar', cooldownMs: 5 * 60 * 1000, label: 'Mendigar' },
-        { name: 'cazar', cooldownMs: 10 * 60 * 1000, label: 'Cazar' },
-        { name: 'minar', cooldownMs: 15 * 60 * 1000, label: 'Minar' },
-        { name: 'hackear', cooldownMs: 40 * 60 * 1000, label: 'Hackear' },
-        { name: 'streamear', cooldownMs: 15 * 60 * 1000, label: 'Streamear' },
-        { name: 'pescar', cooldownMs: 4 * 60 * 1000, label: 'Pescar' },
-        { name: 'aventura', cooldownMs: 90 * 1000, label: 'Aventura' },
-        { name: 'prostituirse', cooldownMs: 25 * 60 * 1000, label: 'Prostituirse' },
-        { name: 'robar', cooldownMs: 20 * 60 * 1000, label: 'Robar' },
-      ];
-      const lines = money.map((m) => {
-        const remaining = getCooldownRemaining(ctx.db, `${m.name}:${ctx.senderJid}`, m.cooldownMs);
-        return remaining <= 0 ? `✅ /${m.name} — pronto` : `⏰ /${m.name} — em ${formatRemaining(remaining)}`;
-      });
-      const dailyRemaining = ctx.groupId ? getDailyRemaining(ctx.db, ctx.senderJid, ctx.groupId) : 0;
-      const dailyLine = dailyRemaining <= 0 ? '✅ /diario — listo para agarrar' : `⏰ /diario — en ${formatRemaining(dailyRemaining)}`;
-      const wallet = getCredits(ctx.db, ctx.senderJid);
-      const vault = getVault(ctx.db, ctx.senderJid);
-      await ctx.reply(
-        `💰 *Economia*\n${lines.join('\n')}\n${dailyLine}\n🪙 cartera: ${wallet} · 🔒 bóveda: ${vault} · 💵 total: ${wallet + vault}\n/registro · /tienda`,
-      );
-    },
-  },
   {
     name: 'registro',
     description: 'Ve tus últimos movimientos: ganancias, gastos, transferencias y apuestas.',
@@ -407,7 +373,7 @@ export const economiaCommands: CommandDef[] = [
         const fine = 50;
         const balance = addCredits(ctx.db, ctx.senderJid, -fine);
         addCredits(ctx.db, target, fine);
-        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -fine, 'Multa por robo falhado');
+        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -fine, 'Multa por robo fallido');
         await ctx.reply(`🚔 te atraparon. @${target.split('@')[0]} te cobró ${fine} 🪙 · tu saldo: ${balance}`);
       }
     },
@@ -486,7 +452,7 @@ export const economiaCommands: CommandDef[] = [
   },
   {
     name: 'banco',
-    description: 'Ve tu cartera y tu bóveda (la bóveda no puede ser robado).',
+    description: 'Ve tu cartera y tu bóveda (la bóveda no puede ser robada).',
     usage: '/banco',
     category: 'economia',
     handler: async (ctx) => {

@@ -8,11 +8,19 @@
  * graphql.anilist.co, pero los wikis de Fandom responden bien. Las imágenes
  * son arte oficial / capturas del anime subidas a cada wiki.
  *
+ * Guarda de color (2026-12-24): la pageimage de Fandom a veces es un panel
+ * de manga en blanco y negro, y el /rw manda el arte crudo — por eso las
+ * cartas salían en B/N (auditoría: 235/1240 en B/N, 44/181 legendarias).
+ * Cada imagen se descarga y se mide su saturación media; si sale en B/N
+ * (sat < 0.15) se buscan otras imágenes a color de la misma página
+ * (prop=images). Ver scripts/audit-art-color.mjs para la auditoría.
+ *
  * Uso: node scripts/fetch-character-images.mjs [--out ruta] [--only Nombre]
  * Re-ejecutar es seguro: reescribe el JSON completo con lo que encuentre.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -75,6 +83,27 @@ const WIKI_BY_SERIES = {
   Baki: 'baki',
   'Record of Ragnarok': 'record-of-ragnarok',
   Fate: 'typemoon',
+  // Nuevas series (expansión de legendarias, 2026-12-24).
+  Berserk: 'berserk',
+  'Tokyo Ghoul': 'tokyoghoul',
+  'Soul Eater': 'souleater',
+  'Kill la Kill': 'kill-la-kill',
+  'Gurren Lagann': 'gurrenlagann',
+  Noragami: 'noragami',
+  'Black Butler': 'kuroshitsuji',
+  Parasyte: 'parasyte',
+  'Steins;Gate': 'steins-gate',
+  Trigun: 'trigun',
+  Hellsing: 'hellsing',
+  Claymore: 'claymore',
+  Inuyasha: 'inuyasha',
+  'Yu Yu Hakusho': 'yuyuhakusho',
+  'Saint Seiya': 'saintseiya',
+  'Slam Dunk': 'slamdunk',
+  'Kuroko no Basket': 'kurokonobasuke',
+  'Rurouni Kenshin': 'rurounikenshin',
+  'Samurai Champloo': 'champloo',
+  'Captain Tsubasa': 'captaintsubasa',
 };
 
 // Títulos del wiki que no coinciden con el nombre del catálogo.
@@ -145,6 +174,16 @@ const TITLE_ALIASES = {
   Lancer: 'Cu Chulainn',
   Rider: 'Medusa',
   Berserker: 'Heracles',
+  // Nuevas series (expansión de legendarias, 2026-12-24).
+  'Younger Toguro': 'Toguro',
+  'Grell Sutcliff': 'Grelle Sutcliff',
+  'Hajime Saito': 'Hajime Saitō',
+  'Seiya': 'Pegasus Seiya',
+  'Shun': 'Andromeda Shun',
+  'Ikki': 'Phoenix Ikki',
+  'Saga': 'Gemini Saga',
+  'Shaka': 'Virgo Shaka',
+  'Shinobu Sensui': 'Sensui',
   // Haikyuu.
   'Tooru Oikawa': 'Tōru Oikawa',
   // Gintama: el wiki usa romanización "ou".
@@ -228,6 +267,78 @@ const tokensMatch = (name, title) => {
   return nameTokens.length > 0 && nameTokens.every((t) => titleTokens.has(t));
 };
 
+// ---------------------------------------------------------------------------
+// Guarda de color: rechaza arte en blanco y negro (panel de manga).
+// ---------------------------------------------------------------------------
+
+const MIN_SAT = 0.15;
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+
+/** Saturación media (0..1) de una imagen. <0.08 es blanco y negro. */
+async function meanSaturation(buf) {
+  const { data, info } = await sharp(buf).resize(48, 48, { fit: 'inside' }).raw().toBuffer({ resolveWithObject: true });
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    const mx = Math.max(data[i], data[i + 1], data[i + 2]);
+    const mn = Math.min(data[i], data[i + 1], data[i + 2]);
+    sum += mx ? (mx - mn) / mx : 0;
+    n++;
+  }
+  return n ? sum / n : 0;
+}
+
+async function downloadImage(url, referer) {
+  const headers = { 'User-Agent': BROWSER_UA, Accept: 'image/*,*/*;q=0.8' };
+  if (referer) headers.Referer = referer;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const type = res.headers.get('content-type') ?? '';
+  if (!type.startsWith('image/')) throw new Error(`no es imagen: ${type}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+/** Imágenes de una página de Fandom (File:...) con su thumb a 480px. */
+async function pageImages(wiki, title) {
+  const data = await api(wiki, { action: 'query', prop: 'images', titles: title, imlimit: '40' });
+  const pages = Object.values(data?.query?.pages ?? {});
+  const files = (pages[0]?.images ?? []).map((i) => i.title).filter(Boolean);
+  const out = [];
+  for (const file of files) {
+    if (!/\.(jpe?g|png)$/i.test(file)) continue;
+    if (/logo|symbol|icon|mapa|map|flag|banner|poster/i.test(file)) continue;
+    const info = await api(wiki, { action: 'query', prop: 'imageinfo', titles: file, iiprop: 'url', iiurlwidth: '480' }).catch(() => null);
+    const p = Object.values(info?.query?.pages ?? {})[0];
+    const thumb = p?.imageinfo?.[0]?.thumburl;
+    if (thumb) out.push({ file, url: thumb });
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
+/**
+ * Si el arte es a color lo devuelve tal cual; si es B/N busca otra imagen
+ * a color de la misma página. Devuelve null solo si no hay arte a color.
+ */
+async function ensureColorImage(wiki, hit) {
+  const referer = `https://${wiki}.fandom.com/`;
+  try {
+    const buf = await downloadImage(hit.url, referer);
+    if ((await meanSaturation(buf)) >= MIN_SAT) return hit;
+  } catch { /* probar otras imágenes de la página */ }
+  const cands = await pageImages(wiki, hit.title).catch(() => []);
+  for (const c of cands) {
+    if (c.url === hit.url) continue;
+    try {
+      const buf = await downloadImage(c.url, referer);
+      if ((await meanSaturation(buf)) >= MIN_SAT) {
+        return { url: c.url, title: hit.title, source: hit.source };
+      }
+    } catch { /* siguiente candidata */ }
+  }
+  return null;
+}
+
 async function findImage(char) {
   if (MANUAL_OVERRIDES[char.name]) return MANUAL_OVERRIDES[char.name];
   const wiki = WIKI_BY_SERIES[char.series];
@@ -262,7 +373,15 @@ try {
 const images = {};
 let ok = 0;
 for (const char of chars) {
-  const hit = await findImage(char);
+  let hit = await findImage(char);
+  // Guarda de color (salvo overrides manuales, ya verificados a mano):
+  // un arte en B/N se sustituye por otro a color de la misma página.
+  if (hit && !MANUAL_OVERRIDES[char.name]) {
+    const wiki = WIKI_BY_SERIES[char.series];
+    const color = await ensureColorImage(wiki, hit).catch(() => hit);
+    if (!color) console.log(`  SOLO B/N: ${char.name} (${char.series})`);
+    hit = color;
+  }
   images[char.name] = hit;
   if (hit) ok++;
   else console.log(`  SIN IMAGEN: ${char.name} (${char.series})`);

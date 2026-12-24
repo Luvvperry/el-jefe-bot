@@ -12,7 +12,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     g++ \
     curl \
     ca-certificates \
+    fontconfig \
   && rm -rf /var/lib/apt/lists/*
+
+# Fuente del bot (Montserrat, open-source, en assets/fonts/): sin ella los
+# textos SVG del sharp caen a DejaVu. Se instala en el sistema y se
+# regenera la caché de fuentes.
+COPY assets/fonts/ /usr/share/fonts/truetype/montserrat/
+RUN fc-cache -f >/dev/null 2>&1 || true
 
 # yt-dlp en el PATH (el bot usa ./bin/yt-dlp si existe, si no, el del PATH).
 # Versión fijada igual a la instalada localmente (2026.12.12).

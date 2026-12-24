@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-12-24T12:26:51.732Z",
+  "ok": 10,
+  "total": 10,
+  "report": [
+    {
+      "name": "Tetsuya Kuroko",
+      "series": "Kuroko no Basket",
+      "ok": true,
+      "sat": 0.409,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kurokonobasuke/images/7/79/LG_Kuroko.png/revision/latest/scale-to-width-down/480?cb=20170730002650"
+    },
+    {
+      "name": "Taiga Kagami",
+      "series": "Kuroko no Basket",
+      "ok": true,
+      "sat": 0.496,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kurokonobasuke/images/3/3f/LG_Kagami.png/revision/latest/scale-to-width-down/480?cb=20170730003114"
+    },
+    {
+      "name": "Seijuro Akashi",
+      "series": "Kuroko no Basket",
+      "ok": true,
+      "sat": 0.337,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kurokonobasuke/images/b/b4/LG_Akashi.png/revision/latest/scale-to-width-down/480?cb=20170802091307"
+    },
+    {
+      "name": "Daiki Aomine",
+      "series": "Kuroko no Basket",
+      "ok": true,
+      "sat": 0.222,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kurokonobasuke/images/b/b7/LG_Aomine.png/revision/latest/scale-to-width-down/480?cb=20170802091438"
+    },
+    {
+      "name": "Atsushi Murasakibara",
+      "series": "Kuroko no Basket",
+      "ok": true,
+      "sat": 0.19,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kurokonobasuke/images/a/a7/LG_Murasakibara.png/revision/latest/scale-to-width-down/480?cb=20170730002347"
+    },
+    {
+      "name": "Ryota Kise",
+      "series": "Kuroko no Basket",
+      "ok": true,
+      "sat": 0.562,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kurokonobasuke/images/5/52/LG_Kise.png/revision/latest/scale-to-width-down/480?cb=20170802091909"
+    },
+    {
+      "name": "Mugen",
+      "series": "Samurai Champloo",
+      "ok": true,
+      "sat": 0.265,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/champloo/images/3/3c/Mugen.jpg/revision/latest/scale-to-width-down/480?cb=20240723190936"
+    },
+    {
+      "name": "Jin",
+      "series": "Samurai Champloo",
+      "ok": true,
+      "sat": 0.306,
+      "via": "pagina:File:49o4121t0dc41.png",
+      "url": "https://static.wikia.nocookie.net/champloo/images/4/4e/49o4121t0dc41.png/revision/latest/scale-to-width-down/480?cb=20210516201017"
+    },
+    {
+      "name": "Fuu",
+      "series": "Samurai Champloo",
+      "ok": true,
+      "sat": 0.211,
+      "via": "pagina:File:2532-1959232992.jpg",
+      "url": "https://static.wikia.nocookie.net/champloo/images/0/0f/2532-1959232992.jpg/revision/latest/scale-to-width-down/480?cb=20220704014808"
+    },
+    {
+      "name": "Grell Sutcliff",
+      "series": "Black Butler",
+      "ok": true,
+      "sat": 0.336,
+      "via": "pageimage",
+      "url": "https://static.wikia.nocookie.net/kuroshitsuji/images/c/c3/308_Grelle_Sutcliff.png/revision/latest/scale-to-width-down/480?cb=20200803140715"
+    }
+  ]
+}

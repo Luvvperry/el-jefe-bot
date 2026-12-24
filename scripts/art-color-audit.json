@@ -1,0 +1,8728 @@
+{
+  "generated_at": "2026-12-24T11:31:39.131Z",
+  "total": 1240,
+  "byClass": {
+    "color": 661,
+    "palido": 344,
+    "byn": 235
+  },
+  "byRarity": {
+    "legendaria": {
+      "byn": 44,
+      "palido": 44,
+      "color": 93,
+      "fallo": 0,
+      "total": 181
+    },
+    "rara": {
+      "byn": 81,
+      "palido": 106,
+      "color": 177,
+      "fallo": 0,
+      "total": 364
+    },
+    "epica": {
+      "byn": 68,
+      "palido": 87,
+      "color": 187,
+      "fallo": 0,
+      "total": 342
+    },
+    "mitica": {
+      "byn": 6,
+      "palido": 9,
+      "color": 30,
+      "fallo": 0,
+      "total": 45
+    },
+    "comun": {
+      "byn": 36,
+      "palido": 98,
+      "color": 174,
+      "fallo": 0,
+      "total": 308
+    }
+  },
+  "rows": [
+    {
+      "name": "Naruto Uzumaki",
+      "series": "Naruto",
+      "rarity": "legendaria",
+      "sat": 0.331,
+      "clase": "color"
+    },
+    {
+      "name": "Sasuke Uchiha",
+      "series": "Naruto",
+      "rarity": "legendaria",
+      "sat": 0.276,
+      "clase": "color"
+    },
+    {
+      "name": "Sakura Haruno",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.28,
+      "clase": "color"
+    },
+    {
+      "name": "Kakashi Hatake",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Hinata Hyuga",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.234,
+      "clase": "color"
+    },
+    {
+      "name": "Itachi Uchiha",
+      "series": "Naruto",
+      "rarity": "mitica",
+      "sat": 0.125,
+      "clase": "palido"
+    },
+    {
+      "name": "Madara Uchiha",
+      "series": "Naruto",
+      "rarity": "mitica",
+      "sat": 0.077,
+      "clase": "byn"
+    },
+    {
+      "name": "Jiraiya",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.145,
+      "clase": "palido"
+    },
+    {
+      "name": "Minato Namikaze",
+      "series": "Naruto",
+      "rarity": "legendaria",
+      "sat": 0.188,
+      "clase": "color"
+    },
+    {
+      "name": "Obito Uchiha",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.327,
+      "clase": "color"
+    },
+    {
+      "name": "Gaara",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.346,
+      "clase": "color"
+    },
+    {
+      "name": "Rock Lee",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.268,
+      "clase": "color"
+    },
+    {
+      "name": "Shikamaru Nara",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.067,
+      "clase": "byn"
+    },
+    {
+      "name": "Tsunade",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.275,
+      "clase": "color"
+    },
+    {
+      "name": "Orochimaru",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.231,
+      "clase": "color"
+    },
+    {
+      "name": "Kurama",
+      "series": "Naruto",
+      "rarity": "legendaria",
+      "sat": 0.545,
+      "clase": "color"
+    },
+    {
+      "name": "Boruto Uzumaki",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.399,
+      "clase": "color"
+    },
+    {
+      "name": "Sarada Uchiha",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.475,
+      "clase": "color"
+    },
+    {
+      "name": "Choji Akimichi",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.246,
+      "clase": "color"
+    },
+    {
+      "name": "Ino Yamanaka",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.284,
+      "clase": "color"
+    },
+    {
+      "name": "Monkey D. Luffy",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.438,
+      "clase": "color"
+    },
+    {
+      "name": "Roronoa Zoro",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.382,
+      "clase": "color"
+    },
+    {
+      "name": "Nami",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.204,
+      "clase": "color"
+    },
+    {
+      "name": "Sanji",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.199,
+      "clase": "color"
+    },
+    {
+      "name": "Usopp",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.358,
+      "clase": "color"
+    },
+    {
+      "name": "Tony Tony Chopper",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.26,
+      "clase": "color"
+    },
+    {
+      "name": "Nico Robin",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.412,
+      "clase": "color"
+    },
+    {
+      "name": "Franky",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.341,
+      "clase": "color"
+    },
+    {
+      "name": "Brook",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.489,
+      "clase": "color"
+    },
+    {
+      "name": "Jinbe",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.45,
+      "clase": "color"
+    },
+    {
+      "name": "Portgas D. Ace",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.311,
+      "clase": "color"
+    },
+    {
+      "name": "Shanks",
+      "series": "One Piece",
+      "rarity": "mitica",
+      "sat": 0.235,
+      "clase": "color"
+    },
+    {
+      "name": "Dracule Mihawk",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.362,
+      "clase": "color"
+    },
+    {
+      "name": "Trafalgar Law",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.391,
+      "clase": "color"
+    },
+    {
+      "name": "Kaido",
+      "series": "One Piece",
+      "rarity": "mitica",
+      "sat": 0.345,
+      "clase": "color"
+    },
+    {
+      "name": "Big Mom",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.369,
+      "clase": "color"
+    },
+    {
+      "name": "Buggy",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.648,
+      "clase": "color"
+    },
+    {
+      "name": "Boa Hancock",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.303,
+      "clase": "color"
+    },
+    {
+      "name": "Sabo",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.239,
+      "clase": "color"
+    },
+    {
+      "name": "Monkey D. Garp",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.227,
+      "clase": "color"
+    },
+    {
+      "name": "Goku",
+      "series": "Dragon Ball",
+      "rarity": "mitica",
+      "sat": 0.272,
+      "clase": "color"
+    },
+    {
+      "name": "Vegeta",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "Gohan",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Piccolo",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.144,
+      "clase": "palido"
+    },
+    {
+      "name": "Krillin",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.459,
+      "clase": "color"
+    },
+    {
+      "name": "Bulma",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.336,
+      "clase": "color"
+    },
+    {
+      "name": "Trunks",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.181,
+      "clase": "color"
+    },
+    {
+      "name": "Frieza",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.036,
+      "clase": "byn"
+    },
+    {
+      "name": "Cell",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.423,
+      "clase": "color"
+    },
+    {
+      "name": "Majin Buu",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.195,
+      "clase": "color"
+    },
+    {
+      "name": "Beerus",
+      "series": "Dragon Ball",
+      "rarity": "mitica",
+      "sat": 0.729,
+      "clase": "color"
+    },
+    {
+      "name": "Whis",
+      "series": "Dragon Ball",
+      "rarity": "mitica",
+      "sat": 0.455,
+      "clase": "color"
+    },
+    {
+      "name": "Broly",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.55,
+      "clase": "color"
+    },
+    {
+      "name": "Androide 18",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.135,
+      "clase": "palido"
+    },
+    {
+      "name": "Jiren",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.417,
+      "clase": "color"
+    },
+    {
+      "name": "Goku Black",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.552,
+      "clase": "color"
+    },
+    {
+      "name": "Maestro Roshi",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.483,
+      "clase": "color"
+    },
+    {
+      "name": "Yamcha",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.445,
+      "clase": "color"
+    },
+    {
+      "name": "Tien",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.539,
+      "clase": "color"
+    },
+    {
+      "name": "Chiaotzu",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.331,
+      "clase": "color"
+    },
+    {
+      "name": "Tanjiro Kamado",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.196,
+      "clase": "color"
+    },
+    {
+      "name": "Nezuko Kamado",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.183,
+      "clase": "color"
+    },
+    {
+      "name": "Zenitsu Agatsuma",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.236,
+      "clase": "color"
+    },
+    {
+      "name": "Inosuke Hashibira",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Kyojuro Rengoku",
+      "series": "Demon Slayer",
+      "rarity": "legendaria",
+      "sat": 0.251,
+      "clase": "color"
+    },
+    {
+      "name": "Giyu Tomioka",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.173,
+      "clase": "palido"
+    },
+    {
+      "name": "Shinobu Kocho",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Muzan Kibutsuji",
+      "series": "Demon Slayer",
+      "rarity": "mitica",
+      "sat": 0.324,
+      "clase": "color"
+    },
+    {
+      "name": "Mitsuri Kanroji",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.06,
+      "clase": "byn"
+    },
+    {
+      "name": "Muichiro Tokito",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.105,
+      "clase": "palido"
+    },
+    {
+      "name": "Sanemi Shinazugawa",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.053,
+      "clase": "byn"
+    },
+    {
+      "name": "Obanai Iguro",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.099,
+      "clase": "palido"
+    },
+    {
+      "name": "Kanao Tsuyuri",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.109,
+      "clase": "palido"
+    },
+    {
+      "name": "Genya Shinazugawa",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Akaza",
+      "series": "Demon Slayer",
+      "rarity": "legendaria",
+      "sat": 0.147,
+      "clase": "palido"
+    },
+    {
+      "name": "Doma",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.202,
+      "clase": "color"
+    },
+    {
+      "name": "Kokushibo",
+      "series": "Demon Slayer",
+      "rarity": "legendaria",
+      "sat": 0.321,
+      "clase": "color"
+    },
+    {
+      "name": "Sakonji Urokodaki",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.203,
+      "clase": "color"
+    },
+    {
+      "name": "Tamayo",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.161,
+      "clase": "palido"
+    },
+    {
+      "name": "Yoriichi Tsugikuni",
+      "series": "Demon Slayer",
+      "rarity": "mitica",
+      "sat": 0.279,
+      "clase": "color"
+    },
+    {
+      "name": "Yuji Itadori",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.118,
+      "clase": "palido"
+    },
+    {
+      "name": "Megumi Fushiguro",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "Nobara Kugisaki",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.098,
+      "clase": "palido"
+    },
+    {
+      "name": "Satoru Gojo",
+      "series": "Jujutsu Kaisen",
+      "rarity": "mitica",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Ryomen Sukuna",
+      "series": "Jujutsu Kaisen",
+      "rarity": "mitica",
+      "sat": 0.415,
+      "clase": "color"
+    },
+    {
+      "name": "Kento Nanami",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.073,
+      "clase": "byn"
+    },
+    {
+      "name": "Maki Zenin",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.069,
+      "clase": "byn"
+    },
+    {
+      "name": "Toge Inumaki",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.118,
+      "clase": "palido"
+    },
+    {
+      "name": "Yuta Okkotsu",
+      "series": "Jujutsu Kaisen",
+      "rarity": "legendaria",
+      "sat": 0.04,
+      "clase": "byn"
+    },
+    {
+      "name": "Suguru Geto",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.145,
+      "clase": "palido"
+    },
+    {
+      "name": "Toji Fushiguro",
+      "series": "Jujutsu Kaisen",
+      "rarity": "legendaria",
+      "sat": 0.023,
+      "clase": "byn"
+    },
+    {
+      "name": "Mahito",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.056,
+      "clase": "byn"
+    },
+    {
+      "name": "Panda",
+      "series": "Jujutsu Kaisen",
+      "rarity": "comun",
+      "sat": 0.071,
+      "clase": "byn"
+    },
+    {
+      "name": "Choso",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.074,
+      "clase": "byn"
+    },
+    {
+      "name": "Mei Mei",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.088,
+      "clase": "palido"
+    },
+    {
+      "name": "Kenjaku",
+      "series": "Jujutsu Kaisen",
+      "rarity": "legendaria",
+      "sat": 0.189,
+      "clase": "color"
+    },
+    {
+      "name": "Shoko Ieiri",
+      "series": "Jujutsu Kaisen",
+      "rarity": "comun",
+      "sat": 0.067,
+      "clase": "byn"
+    },
+    {
+      "name": "Utahime Iori",
+      "series": "Jujutsu Kaisen",
+      "rarity": "comun",
+      "sat": 0.136,
+      "clase": "palido"
+    },
+    {
+      "name": "Aoi Todo",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "Jogo",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.15,
+      "clase": "palido"
+    },
+    {
+      "name": "Eren Yeager",
+      "series": "Attack on Titan",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Mikasa Ackerman",
+      "series": "Attack on Titan",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Armin Arlert",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Levi Ackerman",
+      "series": "Attack on Titan",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Erwin Smith",
+      "series": "Attack on Titan",
+      "rarity": "epica",
+      "sat": 0.009,
+      "clase": "byn"
+    },
+    {
+      "name": "Historia Reiss",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Sasha Braus",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Connie Springer",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Jean Kirstein",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Reiner Braun",
+      "series": "Attack on Titan",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Annie Leonhart",
+      "series": "Attack on Titan",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Zeke Yeager",
+      "series": "Attack on Titan",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Hange Zoe",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Ymir",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.008,
+      "clase": "byn"
+    },
+    {
+      "name": "Pieck Finger",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Gabi Braun",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.018,
+      "clase": "byn"
+    },
+    {
+      "name": "Falco Grice",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kenny Ackerman",
+      "series": "Attack on Titan",
+      "rarity": "epica",
+      "sat": 0.036,
+      "clase": "byn"
+    },
+    {
+      "name": "Grisha Yeager",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Ymir Fritz",
+      "series": "Attack on Titan",
+      "rarity": "mitica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Izuku Midoriya",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.238,
+      "clase": "color"
+    },
+    {
+      "name": "Katsuki Bakugo",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.163,
+      "clase": "palido"
+    },
+    {
+      "name": "Shoto Todoroki",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.24,
+      "clase": "color"
+    },
+    {
+      "name": "Ochaco Uraraka",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.185,
+      "clase": "color"
+    },
+    {
+      "name": "All Might",
+      "series": "My Hero Academia",
+      "rarity": "legendaria",
+      "sat": 0.254,
+      "clase": "color"
+    },
+    {
+      "name": "Shota Aizawa",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.102,
+      "clase": "palido"
+    },
+    {
+      "name": "Eijiro Kirishima",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.227,
+      "clase": "color"
+    },
+    {
+      "name": "Tenya Iida",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.103,
+      "clase": "palido"
+    },
+    {
+      "name": "Momo Yaoyorozu",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.181,
+      "clase": "color"
+    },
+    {
+      "name": "Kyoka Jiro",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.128,
+      "clase": "palido"
+    },
+    {
+      "name": "Tsuyu Asui",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.157,
+      "clase": "palido"
+    },
+    {
+      "name": "Fumikage Tokoyami",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.094,
+      "clase": "palido"
+    },
+    {
+      "name": "Denki Kaminari",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.075,
+      "clase": "byn"
+    },
+    {
+      "name": "Tomura Shigaraki",
+      "series": "My Hero Academia",
+      "rarity": "legendaria",
+      "sat": 0.282,
+      "clase": "color"
+    },
+    {
+      "name": "Dabi",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.027,
+      "clase": "byn"
+    },
+    {
+      "name": "Hawks",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.216,
+      "clase": "color"
+    },
+    {
+      "name": "Mirio Togata",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.241,
+      "clase": "color"
+    },
+    {
+      "name": "Endeavor",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.371,
+      "clase": "color"
+    },
+    {
+      "name": "Mina Ashido",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "Kai Chisaki",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.079,
+      "clase": "byn"
+    },
+    {
+      "name": "Ichigo Kurosaki",
+      "series": "Bleach",
+      "rarity": "legendaria",
+      "sat": 0.369,
+      "clase": "color"
+    },
+    {
+      "name": "Rukia Kuchiki",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.173,
+      "clase": "palido"
+    },
+    {
+      "name": "Orihime Inoue",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.193,
+      "clase": "color"
+    },
+    {
+      "name": "Yasutora Sado",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.339,
+      "clase": "color"
+    },
+    {
+      "name": "Uryu Ishida",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.256,
+      "clase": "color"
+    },
+    {
+      "name": "Byakuya Kuchiki",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.224,
+      "clase": "color"
+    },
+    {
+      "name": "Kenpachi Zaraki",
+      "series": "Bleach",
+      "rarity": "legendaria",
+      "sat": 0.609,
+      "clase": "color"
+    },
+    {
+      "name": "Toshiro Hitsugaya",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Sosuke Aizen",
+      "series": "Bleach",
+      "rarity": "mitica",
+      "sat": 0.335,
+      "clase": "color"
+    },
+    {
+      "name": "Yoruichi Shihoin",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.336,
+      "clase": "color"
+    },
+    {
+      "name": "Kisuke Urahara",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.233,
+      "clase": "color"
+    },
+    {
+      "name": "Renji Abarai",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.296,
+      "clase": "color"
+    },
+    {
+      "name": "Genryusai Yamamoto",
+      "series": "Bleach",
+      "rarity": "legendaria",
+      "sat": 0.193,
+      "clase": "color"
+    },
+    {
+      "name": "Gin Ichimaru",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.246,
+      "clase": "color"
+    },
+    {
+      "name": "Ulquiorra Cifer",
+      "series": "Bleach",
+      "rarity": "legendaria",
+      "sat": 0.058,
+      "clase": "byn"
+    },
+    {
+      "name": "Grimmjow Jaegerjaquez",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.359,
+      "clase": "color"
+    },
+    {
+      "name": "Nelliel Tu Odelschwanck",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.316,
+      "clase": "color"
+    },
+    {
+      "name": "Kon",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.401,
+      "clase": "color"
+    },
+    {
+      "name": "Isshin Kurosaki",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.272,
+      "clase": "color"
+    },
+    {
+      "name": "Mayuri Kurotsuchi",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.379,
+      "clase": "color"
+    },
+    {
+      "name": "Light Yagami",
+      "series": "Death Note",
+      "rarity": "legendaria",
+      "sat": 0.152,
+      "clase": "palido"
+    },
+    {
+      "name": "L",
+      "series": "Death Note",
+      "rarity": "legendaria",
+      "sat": 0.145,
+      "clase": "palido"
+    },
+    {
+      "name": "Ryuk",
+      "series": "Death Note",
+      "rarity": "mitica",
+      "sat": 0.174,
+      "clase": "palido"
+    },
+    {
+      "name": "Misa Amane",
+      "series": "Death Note",
+      "rarity": "rara",
+      "sat": 0.317,
+      "clase": "color"
+    },
+    {
+      "name": "Near",
+      "series": "Death Note",
+      "rarity": "rara",
+      "sat": 0.112,
+      "clase": "palido"
+    },
+    {
+      "name": "Mello",
+      "series": "Death Note",
+      "rarity": "rara",
+      "sat": 0.312,
+      "clase": "color"
+    },
+    {
+      "name": "Rem",
+      "series": "Death Note",
+      "rarity": "epica",
+      "sat": 0.156,
+      "clase": "palido"
+    },
+    {
+      "name": "Soichiro Yagami",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.255,
+      "clase": "color"
+    },
+    {
+      "name": "Touta Matsuda",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.127,
+      "clase": "palido"
+    },
+    {
+      "name": "Teru Mikami",
+      "series": "Death Note",
+      "rarity": "epica",
+      "sat": 0.385,
+      "clase": "color"
+    },
+    {
+      "name": "Saitama",
+      "series": "One Punch Man",
+      "rarity": "mitica",
+      "sat": 0.235,
+      "clase": "color"
+    },
+    {
+      "name": "Genos",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.301,
+      "clase": "color"
+    },
+    {
+      "name": "King",
+      "series": "One Punch Man",
+      "rarity": "legendaria",
+      "sat": 0.521,
+      "clase": "color"
+    },
+    {
+      "name": "Garou",
+      "series": "One Punch Man",
+      "rarity": "legendaria",
+      "sat": 0.087,
+      "clase": "palido"
+    },
+    {
+      "name": "Tatsumaki",
+      "series": "One Punch Man",
+      "rarity": "legendaria",
+      "sat": 0.46,
+      "clase": "color"
+    },
+    {
+      "name": "Fubuki",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.193,
+      "clase": "color"
+    },
+    {
+      "name": "Boros",
+      "series": "One Punch Man",
+      "rarity": "legendaria",
+      "sat": 0.334,
+      "clase": "color"
+    },
+    {
+      "name": "Bang",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.18,
+      "clase": "color"
+    },
+    {
+      "name": "Metal Bat",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.419,
+      "clase": "color"
+    },
+    {
+      "name": "Watchdog Man",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.079,
+      "clase": "byn"
+    },
+    {
+      "name": "Gon Freecss",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.272,
+      "clase": "color"
+    },
+    {
+      "name": "Killua Zoldyck",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.123,
+      "clase": "palido"
+    },
+    {
+      "name": "Kurapika",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.174,
+      "clase": "palido"
+    },
+    {
+      "name": "Leorio Paradinight",
+      "series": "Hunter x Hunter",
+      "rarity": "comun",
+      "sat": 0.239,
+      "clase": "color"
+    },
+    {
+      "name": "Hisoka Morow",
+      "series": "Hunter x Hunter",
+      "rarity": "legendaria",
+      "sat": 0.566,
+      "clase": "color"
+    },
+    {
+      "name": "Chrollo Lucilfer",
+      "series": "Hunter x Hunter",
+      "rarity": "legendaria",
+      "sat": 0.299,
+      "clase": "color"
+    },
+    {
+      "name": "Isaac Netero",
+      "series": "Hunter x Hunter",
+      "rarity": "mitica",
+      "sat": 0.164,
+      "clase": "palido"
+    },
+    {
+      "name": "Meruem",
+      "series": "Hunter x Hunter",
+      "rarity": "mitica",
+      "sat": 0.422,
+      "clase": "color"
+    },
+    {
+      "name": "Edward Elric",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.334,
+      "clase": "color"
+    },
+    {
+      "name": "Alphonse Elric",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Roy Mustang",
+      "series": "Fullmetal Alchemist",
+      "rarity": "legendaria",
+      "sat": 0.369,
+      "clase": "color"
+    },
+    {
+      "name": "Winry Rockbell",
+      "series": "Fullmetal Alchemist",
+      "rarity": "comun",
+      "sat": 0.312,
+      "clase": "color"
+    },
+    {
+      "name": "Scar",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.547,
+      "clase": "color"
+    },
+    {
+      "name": "Father",
+      "series": "Fullmetal Alchemist",
+      "rarity": "mitica",
+      "sat": 0.419,
+      "clase": "color"
+    },
+    {
+      "name": "Denji",
+      "series": "Chainsaw Man",
+      "rarity": "epica",
+      "sat": 0.074,
+      "clase": "byn"
+    },
+    {
+      "name": "Power",
+      "series": "Chainsaw Man",
+      "rarity": "epica",
+      "sat": 0.096,
+      "clase": "palido"
+    },
+    {
+      "name": "Makima",
+      "series": "Chainsaw Man",
+      "rarity": "mitica",
+      "sat": 0.063,
+      "clase": "byn"
+    },
+    {
+      "name": "Pochita",
+      "series": "Chainsaw Man",
+      "rarity": "legendaria",
+      "sat": 0.393,
+      "clase": "color"
+    },
+    {
+      "name": "Frieren",
+      "series": "Frieren",
+      "rarity": "legendaria",
+      "sat": 0.074,
+      "clase": "byn"
+    },
+    {
+      "name": "Sung Jinwoo",
+      "series": "Solo Leveling",
+      "rarity": "mitica",
+      "sat": 0.405,
+      "clase": "color"
+    },
+    {
+      "name": "Neji Hyuga",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.238,
+      "clase": "color"
+    },
+    {
+      "name": "Might Guy",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.159,
+      "clase": "palido"
+    },
+    {
+      "name": "Kiba Inuzuka",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.297,
+      "clase": "color"
+    },
+    {
+      "name": "Shino Aburame",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.206,
+      "clase": "color"
+    },
+    {
+      "name": "Kankuro",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.208,
+      "clase": "color"
+    },
+    {
+      "name": "Temari",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.325,
+      "clase": "color"
+    },
+    {
+      "name": "Killer Bee",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.193,
+      "clase": "color"
+    },
+    {
+      "name": "Hiruzen Sarutobi",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.091,
+      "clase": "palido"
+    },
+    {
+      "name": "Tobirama Senju",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.531,
+      "clase": "color"
+    },
+    {
+      "name": "Hashirama Senju",
+      "series": "Naruto",
+      "rarity": "legendaria",
+      "sat": 0.469,
+      "clase": "color"
+    },
+    {
+      "name": "Kushina Uzumaki",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.169,
+      "clase": "palido"
+    },
+    {
+      "name": "Nagato",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.06,
+      "clase": "byn"
+    },
+    {
+      "name": "Konan",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.096,
+      "clase": "palido"
+    },
+    {
+      "name": "Deidara",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.193,
+      "clase": "color"
+    },
+    {
+      "name": "Sasori",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.191,
+      "clase": "color"
+    },
+    {
+      "name": "Kisame Hoshigaki",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "Hidan",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.167,
+      "clase": "palido"
+    },
+    {
+      "name": "Kakuzu",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.136,
+      "clase": "palido"
+    },
+    {
+      "name": "Zabuza Momochi",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.051,
+      "clase": "byn"
+    },
+    {
+      "name": "Haku",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.157,
+      "clase": "palido"
+    },
+    {
+      "name": "Sai",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.242,
+      "clase": "color"
+    },
+    {
+      "name": "Yamato",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.127,
+      "clase": "palido"
+    },
+    {
+      "name": "Mitsuki",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.519,
+      "clase": "color"
+    },
+    {
+      "name": "Kawaki",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.196,
+      "clase": "color"
+    },
+    {
+      "name": "Jigen",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.37,
+      "clase": "color"
+    },
+    {
+      "name": "Isshiki Otsutsuki",
+      "series": "Naruto",
+      "rarity": "mitica",
+      "sat": 0.272,
+      "clase": "color"
+    },
+    {
+      "name": "Kaguya Otsutsuki",
+      "series": "Naruto",
+      "rarity": "mitica",
+      "sat": 0.189,
+      "clase": "color"
+    },
+    {
+      "name": "Hagoromo Otsutsuki",
+      "series": "Naruto",
+      "rarity": "legendaria",
+      "sat": 0.366,
+      "clase": "color"
+    },
+    {
+      "name": "Shisui Uchiha",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.112,
+      "clase": "palido"
+    },
+    {
+      "name": "Asuma Sarutobi",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Monkey D. Dragon",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.373,
+      "clase": "color"
+    },
+    {
+      "name": "Donquixote Doflamingo",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.263,
+      "clase": "color"
+    },
+    {
+      "name": "Crocodile",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "Enel",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.291,
+      "clase": "color"
+    },
+    {
+      "name": "Rob Lucci",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.093,
+      "clase": "palido"
+    },
+    {
+      "name": "Kizaru",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.295,
+      "clase": "color"
+    },
+    {
+      "name": "Akainu",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.161,
+      "clase": "palido"
+    },
+    {
+      "name": "Aokiji",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.188,
+      "clase": "color"
+    },
+    {
+      "name": "Fujitora",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.283,
+      "clase": "color"
+    },
+    {
+      "name": "Marco",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.374,
+      "clase": "color"
+    },
+    {
+      "name": "Whitebeard",
+      "series": "One Piece",
+      "rarity": "mitica",
+      "sat": 0.362,
+      "clase": "color"
+    },
+    {
+      "name": "Gol D. Roger",
+      "series": "One Piece",
+      "rarity": "mitica",
+      "sat": 0.496,
+      "clase": "color"
+    },
+    {
+      "name": "Silvers Rayleigh",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.216,
+      "clase": "color"
+    },
+    {
+      "name": "Eustass Kid",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.467,
+      "clase": "color"
+    },
+    {
+      "name": "Rocks D. Xebec",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Perona",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.283,
+      "clase": "color"
+    },
+    {
+      "name": "Moria",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.262,
+      "clase": "color"
+    },
+    {
+      "name": "Kuma",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.233,
+      "clase": "color"
+    },
+    {
+      "name": "Vivi",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.34,
+      "clase": "color"
+    },
+    {
+      "name": "Carrot",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.32,
+      "clase": "color"
+    },
+    {
+      "name": "Koby",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.271,
+      "clase": "color"
+    },
+    {
+      "name": "Smoker",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.338,
+      "clase": "color"
+    },
+    {
+      "name": "Tashigi",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.361,
+      "clase": "color"
+    },
+    {
+      "name": "Magellan",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.347,
+      "clase": "color"
+    },
+    {
+      "name": "Blackbeard",
+      "series": "One Piece",
+      "rarity": "legendaria",
+      "sat": 0.346,
+      "clase": "color"
+    },
+    {
+      "name": "Katakuri",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.269,
+      "clase": "color"
+    },
+    {
+      "name": "Queen",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.174,
+      "clase": "palido"
+    },
+    {
+      "name": "Jack",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.308,
+      "clase": "color"
+    },
+    {
+      "name": "Oden",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.431,
+      "clase": "color"
+    },
+    {
+      "name": "Kin'emon",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.401,
+      "clase": "color"
+    },
+    {
+      "name": "Arlong",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.346,
+      "clase": "color"
+    },
+    {
+      "name": "Caesar Clown",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.178,
+      "clase": "palido"
+    },
+    {
+      "name": "Sugar",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.589,
+      "clase": "color"
+    },
+    {
+      "name": "Bon Clay",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.308,
+      "clase": "color"
+    },
+    {
+      "name": "Ben Beckman",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.423,
+      "clase": "color"
+    },
+    {
+      "name": "Goten",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.07,
+      "clase": "byn"
+    },
+    {
+      "name": "Videl",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.319,
+      "clase": "color"
+    },
+    {
+      "name": "Chi-Chi",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.343,
+      "clase": "color"
+    },
+    {
+      "name": "Future Trunks",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.315,
+      "clase": "color"
+    },
+    {
+      "name": "Gogeta",
+      "series": "Dragon Ball",
+      "rarity": "mitica",
+      "sat": 0.264,
+      "clase": "color"
+    },
+    {
+      "name": "Vegito",
+      "series": "Dragon Ball",
+      "rarity": "mitica",
+      "sat": 0.356,
+      "clase": "color"
+    },
+    {
+      "name": "Zamasu",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.349,
+      "clase": "color"
+    },
+    {
+      "name": "Hit",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.275,
+      "clase": "color"
+    },
+    {
+      "name": "Toppo",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.36,
+      "clase": "color"
+    },
+    {
+      "name": "Dyspo",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.351,
+      "clase": "color"
+    },
+    {
+      "name": "Cabba",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.285,
+      "clase": "color"
+    },
+    {
+      "name": "Caulifla",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.321,
+      "clase": "color"
+    },
+    {
+      "name": "Kale",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.456,
+      "clase": "color"
+    },
+    {
+      "name": "Kefla",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.519,
+      "clase": "color"
+    },
+    {
+      "name": "Android 17",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.634,
+      "clase": "color"
+    },
+    {
+      "name": "Bardock",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.409,
+      "clase": "color"
+    },
+    {
+      "name": "Raditz",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.339,
+      "clase": "color"
+    },
+    {
+      "name": "Nappa",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.494,
+      "clase": "color"
+    },
+    {
+      "name": "Dabura",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.329,
+      "clase": "color"
+    },
+    {
+      "name": "Babidi",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.694,
+      "clase": "color"
+    },
+    {
+      "name": "Supreme Kai",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.502,
+      "clase": "color"
+    },
+    {
+      "name": "Zeno",
+      "series": "Dragon Ball",
+      "rarity": "mitica",
+      "sat": 0.402,
+      "clase": "color"
+    },
+    {
+      "name": "Champa",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.695,
+      "clase": "color"
+    },
+    {
+      "name": "Vados",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.361,
+      "clase": "color"
+    },
+    {
+      "name": "Korin",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.164,
+      "clase": "palido"
+    },
+    {
+      "name": "Android 16",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.513,
+      "clase": "color"
+    },
+    {
+      "name": "King Kai",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.434,
+      "clase": "color"
+    },
+    {
+      "name": "Moro",
+      "series": "Dragon Ball",
+      "rarity": "epica",
+      "sat": 0.241,
+      "clase": "color"
+    },
+    {
+      "name": "Granolah",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.224,
+      "clase": "color"
+    },
+    {
+      "name": "Omega Shenron",
+      "series": "Dragon Ball",
+      "rarity": "legendaria",
+      "sat": 0.263,
+      "clase": "color"
+    },
+    {
+      "name": "Super 17",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.534,
+      "clase": "color"
+    },
+    {
+      "name": "Baby",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.533,
+      "clase": "color"
+    },
+    {
+      "name": "Tengen Uzui",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.149,
+      "clase": "palido"
+    },
+    {
+      "name": "Gyomei Himejima",
+      "series": "Demon Slayer",
+      "rarity": "epica",
+      "sat": 0.079,
+      "clase": "byn"
+    },
+    {
+      "name": "Rui",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.091,
+      "clase": "palido"
+    },
+    {
+      "name": "Enmu",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.051,
+      "clase": "byn"
+    },
+    {
+      "name": "Daki",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.315,
+      "clase": "color"
+    },
+    {
+      "name": "Gyutaro",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.197,
+      "clase": "color"
+    },
+    {
+      "name": "Yushiro",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.219,
+      "clase": "color"
+    },
+    {
+      "name": "Aoi Kanzaki",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.274,
+      "clase": "color"
+    },
+    {
+      "name": "Kanae Kocho",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.189,
+      "clase": "color"
+    },
+    {
+      "name": "Sabito",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.069,
+      "clase": "byn"
+    },
+    {
+      "name": "Makomo",
+      "series": "Demon Slayer",
+      "rarity": "comun",
+      "sat": 0.089,
+      "clase": "palido"
+    },
+    {
+      "name": "Nakime",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.187,
+      "clase": "color"
+    },
+    {
+      "name": "Kaigaku",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "Hantengu",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.339,
+      "clase": "color"
+    },
+    {
+      "name": "Gyokko",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.196,
+      "clase": "color"
+    },
+    {
+      "name": "Kagaya Ubuyashiki",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.211,
+      "clase": "color"
+    },
+    {
+      "name": "Hotaru Haganezuka",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.165,
+      "clase": "palido"
+    },
+    {
+      "name": "Michikatsu Tsugikuni",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.321,
+      "clase": "color"
+    },
+    {
+      "name": "Kyogai",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.619,
+      "clase": "color"
+    },
+    {
+      "name": "Spider Demon Son",
+      "series": "Demon Slayer",
+      "rarity": "rara",
+      "sat": 0.541,
+      "clase": "color"
+    },
+    {
+      "name": "Kinji Hakari",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.144,
+      "clase": "palido"
+    },
+    {
+      "name": "Momo Nishimiya",
+      "series": "Jujutsu Kaisen",
+      "rarity": "comun",
+      "sat": 0.124,
+      "clase": "palido"
+    },
+    {
+      "name": "Noritoshi Kamo",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.105,
+      "clase": "palido"
+    },
+    {
+      "name": "Mai Zenin",
+      "series": "Jujutsu Kaisen",
+      "rarity": "comun",
+      "sat": 0.071,
+      "clase": "byn"
+    },
+    {
+      "name": "Kasumi Miwa",
+      "series": "Jujutsu Kaisen",
+      "rarity": "comun",
+      "sat": 0.098,
+      "clase": "palido"
+    },
+    {
+      "name": "Kokichi Muta",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Hanami",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.063,
+      "clase": "byn"
+    },
+    {
+      "name": "Dagon",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.236,
+      "clase": "color"
+    },
+    {
+      "name": "Mahoraga",
+      "series": "Jujutsu Kaisen",
+      "rarity": "legendaria",
+      "sat": 0.036,
+      "clase": "byn"
+    },
+    {
+      "name": "Rika Orimoto",
+      "series": "Jujutsu Kaisen",
+      "rarity": "epica",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Masamichi Yaga",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.046,
+      "clase": "byn"
+    },
+    {
+      "name": "Yuki Tsukumo",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.091,
+      "clase": "palido"
+    },
+    {
+      "name": "Fumihiko Takaba",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.24,
+      "clase": "color"
+    },
+    {
+      "name": "Hajime Kashimo",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.066,
+      "clase": "byn"
+    },
+    {
+      "name": "Naoya Zenin",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.092,
+      "clase": "palido"
+    },
+    {
+      "name": "Naobito Zenin",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.04,
+      "clase": "byn"
+    },
+    {
+      "name": "Uraume",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.058,
+      "clase": "byn"
+    },
+    {
+      "name": "Reggie Star",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.047,
+      "clase": "byn"
+    },
+    {
+      "name": "Higuruma Hiromi",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.054,
+      "clase": "byn"
+    },
+    {
+      "name": "Ryu Ishigori",
+      "series": "Jujutsu Kaisen",
+      "rarity": "rara",
+      "sat": 0.065,
+      "clase": "byn"
+    },
+    {
+      "name": "Dot Pyxis",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.154,
+      "clase": "palido"
+    },
+    {
+      "name": "Keith Sadies",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.237,
+      "clase": "color"
+    },
+    {
+      "name": "Floch Forster",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Porco Galliard",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Colt Grice",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Lara Tybur",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Willy Tybur",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Theo Magath",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.008,
+      "clase": "byn"
+    },
+    {
+      "name": "Eren Kruger",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Uri Reiss",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0.003,
+      "clase": "byn"
+    },
+    {
+      "name": "Rod Reiss",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.027,
+      "clase": "byn"
+    },
+    {
+      "name": "Frieda Reiss",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Karl Fritz",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0.003,
+      "clase": "byn"
+    },
+    {
+      "name": "Hannes",
+      "series": "Attack on Titan",
+      "rarity": "comun",
+      "sat": 0.009,
+      "clase": "byn"
+    },
+    {
+      "name": "Petra Ral",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0.006,
+      "clase": "byn"
+    },
+    {
+      "name": "Mike Zacharias",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0.005,
+      "clase": "byn"
+    },
+    {
+      "name": "Nanaba",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0.01,
+      "clase": "byn"
+    },
+    {
+      "name": "Bertolt Hoover",
+      "series": "Attack on Titan",
+      "rarity": "rara",
+      "sat": 0.031,
+      "clase": "byn"
+    },
+    {
+      "name": "Nejire Hado",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.256,
+      "clase": "color"
+    },
+    {
+      "name": "Tamaki Amajiki",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Himiko Toga",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.113,
+      "clase": "palido"
+    },
+    {
+      "name": "Twice",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.041,
+      "clase": "byn"
+    },
+    {
+      "name": "Mr. Compress",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.166,
+      "clase": "palido"
+    },
+    {
+      "name": "Spinner",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.146,
+      "clase": "palido"
+    },
+    {
+      "name": "Kurogiri",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.291,
+      "clase": "color"
+    },
+    {
+      "name": "All For One",
+      "series": "My Hero Academia",
+      "rarity": "mitica",
+      "sat": 0.087,
+      "clase": "palido"
+    },
+    {
+      "name": "Gran Torino",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.236,
+      "clase": "color"
+    },
+    {
+      "name": "Best Jeanist",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.199,
+      "clase": "color"
+    },
+    {
+      "name": "Edgeshot",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.19,
+      "clase": "color"
+    },
+    {
+      "name": "Mt. Lady",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.164,
+      "clase": "palido"
+    },
+    {
+      "name": "Midnight",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.164,
+      "clase": "palido"
+    },
+    {
+      "name": "Eri",
+      "series": "My Hero Academia",
+      "rarity": "legendaria",
+      "sat": 0.177,
+      "clase": "palido"
+    },
+    {
+      "name": "Kota Izumi",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "La Brava",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.24,
+      "clase": "color"
+    },
+    {
+      "name": "Gentle Criminal",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.11,
+      "clase": "palido"
+    },
+    {
+      "name": "Stain",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.118,
+      "clase": "palido"
+    },
+    {
+      "name": "Nighteye",
+      "series": "My Hero Academia",
+      "rarity": "epica",
+      "sat": 0.034,
+      "clase": "byn"
+    },
+    {
+      "name": "Fat Gum",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.322,
+      "clase": "color"
+    },
+    {
+      "name": "Ryukyu",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.199,
+      "clase": "color"
+    },
+    {
+      "name": "Mashirao Ojiro",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.115,
+      "clase": "palido"
+    },
+    {
+      "name": "Mezo Shoji",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.263,
+      "clase": "color"
+    },
+    {
+      "name": "Rikido Sato",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.261,
+      "clase": "color"
+    },
+    {
+      "name": "Hanta Sero",
+      "series": "My Hero Academia",
+      "rarity": "comun",
+      "sat": 0.129,
+      "clase": "palido"
+    },
+    {
+      "name": "Present Mic",
+      "series": "My Hero Academia",
+      "rarity": "rara",
+      "sat": 0.075,
+      "clase": "byn"
+    },
+    {
+      "name": "Shunsui Kyoraku",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.252,
+      "clase": "color"
+    },
+    {
+      "name": "Jushiro Ukitake",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.219,
+      "clase": "color"
+    },
+    {
+      "name": "Retsu Unohana",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.163,
+      "clase": "palido"
+    },
+    {
+      "name": "Sajin Komamura",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.29,
+      "clase": "color"
+    },
+    {
+      "name": "Shinji Hirako",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.249,
+      "clase": "color"
+    },
+    {
+      "name": "Kensei Muguruma",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.468,
+      "clase": "color"
+    },
+    {
+      "name": "Lisa Yadomaru",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.15,
+      "clase": "palido"
+    },
+    {
+      "name": "Hiyori Sarugaki",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.225,
+      "clase": "color"
+    },
+    {
+      "name": "Ichibei Hyosube",
+      "series": "Bleach",
+      "rarity": "legendaria",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Askin Nakk Le Vaar",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.292,
+      "clase": "color"
+    },
+    {
+      "name": "Yhwach",
+      "series": "Bleach",
+      "rarity": "mitica",
+      "sat": 0.381,
+      "clase": "color"
+    },
+    {
+      "name": "Gerard Valkyrie",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.453,
+      "clase": "color"
+    },
+    {
+      "name": "Lille Barro",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.44,
+      "clase": "color"
+    },
+    {
+      "name": "Bambietta Basterbine",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.535,
+      "clase": "color"
+    },
+    {
+      "name": "Bazz-B",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.267,
+      "clase": "color"
+    },
+    {
+      "name": "As Nodt",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Coyote Starrk",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.373,
+      "clase": "color"
+    },
+    {
+      "name": "Baraggan Louisenbairn",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.165,
+      "clase": "palido"
+    },
+    {
+      "name": "Tier Harribel",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.4,
+      "clase": "color"
+    },
+    {
+      "name": "Nnoitra Gilga",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.088,
+      "clase": "palido"
+    },
+    {
+      "name": "Rangiku Matsumoto",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.248,
+      "clase": "color"
+    },
+    {
+      "name": "Shuhei Hisagi",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.262,
+      "clase": "color"
+    },
+    {
+      "name": "Ikkaku Madarame",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.466,
+      "clase": "color"
+    },
+    {
+      "name": "Yachiru Kusajishi",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.104,
+      "clase": "palido"
+    },
+    {
+      "name": "Nemu Kurotsuchi",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.306,
+      "clase": "color"
+    },
+    {
+      "name": "Soi Fon",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.199,
+      "clase": "color"
+    },
+    {
+      "name": "Ryuken Ishida",
+      "series": "Bleach",
+      "rarity": "epica",
+      "sat": 0.115,
+      "clase": "palido"
+    },
+    {
+      "name": "Masaki Kurosaki",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.514,
+      "clase": "color"
+    },
+    {
+      "name": "Don Kanonji",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.519,
+      "clase": "color"
+    },
+    {
+      "name": "Tatsuki Arisawa",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.227,
+      "clase": "color"
+    },
+    {
+      "name": "Naomi Misora",
+      "series": "Death Note",
+      "rarity": "rara",
+      "sat": 0.426,
+      "clase": "color"
+    },
+    {
+      "name": "Ray Penber",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.276,
+      "clase": "color"
+    },
+    {
+      "name": "Lind L. Tailor",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.139,
+      "clase": "palido"
+    },
+    {
+      "name": "Hideki Ide",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Shuichi Aizawa",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.149,
+      "clase": "palido"
+    },
+    {
+      "name": "Kanzo Mogi",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.114,
+      "clase": "palido"
+    },
+    {
+      "name": "Kiyomi Takada",
+      "series": "Death Note",
+      "rarity": "rara",
+      "sat": 0.151,
+      "clase": "palido"
+    },
+    {
+      "name": "Halle Lidner",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.11,
+      "clase": "palido"
+    },
+    {
+      "name": "Roger Ruvie",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.269,
+      "clase": "color"
+    },
+    {
+      "name": "Demegawa",
+      "series": "Death Note",
+      "rarity": "comun",
+      "sat": 0.156,
+      "clase": "palido"
+    },
+    {
+      "name": "Atomic Samurai",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.362,
+      "clase": "color"
+    },
+    {
+      "name": "Child Emperor",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.414,
+      "clase": "color"
+    },
+    {
+      "name": "Drive Knight",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.002,
+      "clase": "byn"
+    },
+    {
+      "name": "Pig God",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.345,
+      "clase": "color"
+    },
+    {
+      "name": "Zombieman",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.301,
+      "clase": "color"
+    },
+    {
+      "name": "Flashy Flash",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.289,
+      "clase": "color"
+    },
+    {
+      "name": "Superalloy Darkshine",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.005,
+      "clase": "byn"
+    },
+    {
+      "name": "Tanktop Master",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.258,
+      "clase": "color"
+    },
+    {
+      "name": "Metal Knight",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.409,
+      "clase": "color"
+    },
+    {
+      "name": "Blast",
+      "series": "One Punch Man",
+      "rarity": "legendaria",
+      "sat": 0.273,
+      "clase": "color"
+    },
+    {
+      "name": "Psykos",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.182,
+      "clase": "color"
+    },
+    {
+      "name": "Orochi",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.687,
+      "clase": "color"
+    },
+    {
+      "name": "Black Sperm",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Overgrown Rover",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.396,
+      "clase": "color"
+    },
+    {
+      "name": "Gouketsu",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.31,
+      "clase": "color"
+    },
+    {
+      "name": "Evil Natural Water",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.715,
+      "clase": "color"
+    },
+    {
+      "name": "Amai Mask",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.235,
+      "clase": "color"
+    },
+    {
+      "name": "Mosquito Girl",
+      "series": "One Punch Man",
+      "rarity": "comun",
+      "sat": 0.307,
+      "clase": "color"
+    },
+    {
+      "name": "Vaccine Man",
+      "series": "One Punch Man",
+      "rarity": "rara",
+      "sat": 0.355,
+      "clase": "color"
+    },
+    {
+      "name": "Carnage Kabuto",
+      "series": "One Punch Man",
+      "rarity": "epica",
+      "sat": 0.329,
+      "clase": "color"
+    },
+    {
+      "name": "Ging Freecss",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.273,
+      "clase": "color"
+    },
+    {
+      "name": "Biscuit Krueger",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.529,
+      "clase": "color"
+    },
+    {
+      "name": "Kite",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.269,
+      "clase": "color"
+    },
+    {
+      "name": "Knuckle Bine",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.325,
+      "clase": "color"
+    },
+    {
+      "name": "Shoot McMahon",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.339,
+      "clase": "color"
+    },
+    {
+      "name": "Morel Mackernasey",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.248,
+      "clase": "color"
+    },
+    {
+      "name": "Palm Siberia",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.313,
+      "clase": "color"
+    },
+    {
+      "name": "Meleoron",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.379,
+      "clase": "color"
+    },
+    {
+      "name": "Shaiapouf",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.186,
+      "clase": "color"
+    },
+    {
+      "name": "Neferpitou",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.3,
+      "clase": "color"
+    },
+    {
+      "name": "Youpi",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.408,
+      "clase": "color"
+    },
+    {
+      "name": "Komugi",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.094,
+      "clase": "palido"
+    },
+    {
+      "name": "Zeno Zoldyck",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.266,
+      "clase": "color"
+    },
+    {
+      "name": "Silva Zoldyck",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.144,
+      "clase": "palido"
+    },
+    {
+      "name": "Illumi Zoldyck",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.225,
+      "clase": "color"
+    },
+    {
+      "name": "Kalluto Zoldyck",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.454,
+      "clase": "color"
+    },
+    {
+      "name": "Alluka Zoldyck",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.336,
+      "clase": "color"
+    },
+    {
+      "name": "Nobunaga Hazama",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.145,
+      "clase": "palido"
+    },
+    {
+      "name": "Feitan Portor",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.165,
+      "clase": "palido"
+    },
+    {
+      "name": "Phinks Magcub",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.246,
+      "clase": "color"
+    },
+    {
+      "name": "Machi Komacine",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.319,
+      "clase": "color"
+    },
+    {
+      "name": "Uvogin",
+      "series": "Hunter x Hunter",
+      "rarity": "epica",
+      "sat": 0.204,
+      "clase": "color"
+    },
+    {
+      "name": "Shalnark",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.151,
+      "clase": "palido"
+    },
+    {
+      "name": "Pakunoda",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.218,
+      "clase": "color"
+    },
+    {
+      "name": "Bonolenov Ndongo",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.19,
+      "clase": "color"
+    },
+    {
+      "name": "Shizuku Murasaki",
+      "series": "Hunter x Hunter",
+      "rarity": "rara",
+      "sat": 0.144,
+      "clase": "palido"
+    },
+    {
+      "name": "Riza Hawkeye",
+      "series": "Fullmetal Alchemist",
+      "rarity": "rara",
+      "sat": 0.207,
+      "clase": "color"
+    },
+    {
+      "name": "Maes Hughes",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.255,
+      "clase": "color"
+    },
+    {
+      "name": "Alex Louis Armstrong",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.421,
+      "clase": "color"
+    },
+    {
+      "name": "Olivier Mira Armstrong",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.38,
+      "clase": "color"
+    },
+    {
+      "name": "Ling Yao",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.367,
+      "clase": "color"
+    },
+    {
+      "name": "Greed",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.533,
+      "clase": "color"
+    },
+    {
+      "name": "Envy",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.534,
+      "clase": "color"
+    },
+    {
+      "name": "Lust",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.755,
+      "clase": "color"
+    },
+    {
+      "name": "Gluttony",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.432,
+      "clase": "color"
+    },
+    {
+      "name": "Wrath",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.668,
+      "clase": "color"
+    },
+    {
+      "name": "Pride",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.191,
+      "clase": "color"
+    },
+    {
+      "name": "Sloth",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.41,
+      "clase": "color"
+    },
+    {
+      "name": "Izumi Curtis",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.101,
+      "clase": "palido"
+    },
+    {
+      "name": "Hohenheim",
+      "series": "Fullmetal Alchemist",
+      "rarity": "legendaria",
+      "sat": 0.294,
+      "clase": "color"
+    },
+    {
+      "name": "Lan Fan",
+      "series": "Fullmetal Alchemist",
+      "rarity": "rara",
+      "sat": 0.378,
+      "clase": "color"
+    },
+    {
+      "name": "May Chang",
+      "series": "Fullmetal Alchemist",
+      "rarity": "rara",
+      "sat": 0.128,
+      "clase": "palido"
+    },
+    {
+      "name": "Solf J. Kimblee",
+      "series": "Fullmetal Alchemist",
+      "rarity": "epica",
+      "sat": 0.108,
+      "clase": "palido"
+    },
+    {
+      "name": "Nina Tucker",
+      "series": "Fullmetal Alchemist",
+      "rarity": "comun",
+      "sat": 0.324,
+      "clase": "color"
+    },
+    {
+      "name": "Aki Hayakawa",
+      "series": "Chainsaw Man",
+      "rarity": "epica",
+      "sat": 0.063,
+      "clase": "byn"
+    },
+    {
+      "name": "Himeno",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0.043,
+      "clase": "byn"
+    },
+    {
+      "name": "Kishibe",
+      "series": "Chainsaw Man",
+      "rarity": "epica",
+      "sat": 0.05,
+      "clase": "byn"
+    },
+    {
+      "name": "Reze",
+      "series": "Chainsaw Man",
+      "rarity": "legendaria",
+      "sat": 0.075,
+      "clase": "byn"
+    },
+    {
+      "name": "Quanxi",
+      "series": "Chainsaw Man",
+      "rarity": "epica",
+      "sat": 0.102,
+      "clase": "palido"
+    },
+    {
+      "name": "Kobeni Higashiyama",
+      "series": "Chainsaw Man",
+      "rarity": "comun",
+      "sat": 0.046,
+      "clase": "byn"
+    },
+    {
+      "name": "Hirofumi Yoshida",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0.028,
+      "clase": "byn"
+    },
+    {
+      "name": "Yoru",
+      "series": "Chainsaw Man",
+      "rarity": "legendaria",
+      "sat": 0.649,
+      "clase": "color"
+    },
+    {
+      "name": "Asa Mitaka",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0.609,
+      "clase": "color"
+    },
+    {
+      "name": "Katana Man",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0.215,
+      "clase": "color"
+    },
+    {
+      "name": "Santa Claus",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0.122,
+      "clase": "palido"
+    },
+    {
+      "name": "Angel Devil",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0.075,
+      "clase": "byn"
+    },
+    {
+      "name": "Nayuta",
+      "series": "Chainsaw Man",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Aging Devil",
+      "series": "Chainsaw Man",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Gun Devil",
+      "series": "Chainsaw Man",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Darkness Devil",
+      "series": "Chainsaw Man",
+      "rarity": "mitica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Fern",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.064,
+      "clase": "byn"
+    },
+    {
+      "name": "Stark",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Himmel",
+      "series": "Frieren",
+      "rarity": "legendaria",
+      "sat": 0.097,
+      "clase": "palido"
+    },
+    {
+      "name": "Heiter",
+      "series": "Frieren",
+      "rarity": "epica",
+      "sat": 0.052,
+      "clase": "byn"
+    },
+    {
+      "name": "Eisen",
+      "series": "Frieren",
+      "rarity": "epica",
+      "sat": 0.417,
+      "clase": "color"
+    },
+    {
+      "name": "Ubel",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.067,
+      "clase": "byn"
+    },
+    {
+      "name": "Denken",
+      "series": "Frieren",
+      "rarity": "epica",
+      "sat": 0.15,
+      "clase": "palido"
+    },
+    {
+      "name": "Serie",
+      "series": "Frieren",
+      "rarity": "mitica",
+      "sat": 0.137,
+      "clase": "palido"
+    },
+    {
+      "name": "Flamme",
+      "series": "Frieren",
+      "rarity": "legendaria",
+      "sat": 0.066,
+      "clase": "byn"
+    },
+    {
+      "name": "Qual",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.047,
+      "clase": "byn"
+    },
+    {
+      "name": "Aura",
+      "series": "Frieren",
+      "rarity": "epica",
+      "sat": 0.229,
+      "clase": "color"
+    },
+    {
+      "name": "Lugner",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.141,
+      "clase": "palido"
+    },
+    {
+      "name": "Sein",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Richter",
+      "series": "Frieren",
+      "rarity": "rara",
+      "sat": 0.18,
+      "clase": "palido"
+    },
+    {
+      "name": "Cha Hae-In",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.25,
+      "clase": "color"
+    },
+    {
+      "name": "Go Gunhee",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.367,
+      "clase": "color"
+    },
+    {
+      "name": "Yoo Jinho",
+      "series": "Solo Leveling",
+      "rarity": "rara",
+      "sat": 0.17,
+      "clase": "palido"
+    },
+    {
+      "name": "Choi Jong-In",
+      "series": "Solo Leveling",
+      "rarity": "rara",
+      "sat": 0.2,
+      "clase": "color"
+    },
+    {
+      "name": "Baek Yoonho",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.325,
+      "clase": "color"
+    },
+    {
+      "name": "Ma Dongwook",
+      "series": "Solo Leveling",
+      "rarity": "rara",
+      "sat": 0.151,
+      "clase": "palido"
+    },
+    {
+      "name": "Woo Jinchul",
+      "series": "Solo Leveling",
+      "rarity": "rara",
+      "sat": 0.267,
+      "clase": "color"
+    },
+    {
+      "name": "Hwang Dongsoo",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.408,
+      "clase": "color"
+    },
+    {
+      "name": "Thomas Andre",
+      "series": "Solo Leveling",
+      "rarity": "legendaria",
+      "sat": 0.295,
+      "clase": "color"
+    },
+    {
+      "name": "Liu Zhigang",
+      "series": "Solo Leveling",
+      "rarity": "legendaria",
+      "sat": 0.436,
+      "clase": "color"
+    },
+    {
+      "name": "Christopher Reed",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.206,
+      "clase": "color"
+    },
+    {
+      "name": "Goto Ryuji",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.345,
+      "clase": "color"
+    },
+    {
+      "name": "Antares",
+      "series": "Solo Leveling",
+      "rarity": "mitica",
+      "sat": 0.349,
+      "clase": "color"
+    },
+    {
+      "name": "Ashborn",
+      "series": "Solo Leveling",
+      "rarity": "mitica",
+      "sat": 0.675,
+      "clase": "color"
+    },
+    {
+      "name": "Beru",
+      "series": "Solo Leveling",
+      "rarity": "legendaria",
+      "sat": 0.328,
+      "clase": "color"
+    },
+    {
+      "name": "Igris",
+      "series": "Solo Leveling",
+      "rarity": "epica",
+      "sat": 0.594,
+      "clase": "color"
+    },
+    {
+      "name": "Ash Ketchum",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.211,
+      "clase": "color"
+    },
+    {
+      "name": "Pikachu",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.316,
+      "clase": "color"
+    },
+    {
+      "name": "Misty",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.3,
+      "clase": "color"
+    },
+    {
+      "name": "Brock",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.226,
+      "clase": "color"
+    },
+    {
+      "name": "Gary Oak",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Jessie",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.107,
+      "clase": "palido"
+    },
+    {
+      "name": "James",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.047,
+      "clase": "byn"
+    },
+    {
+      "name": "Meowth",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.061,
+      "clase": "byn"
+    },
+    {
+      "name": "Professor Oak",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.089,
+      "clase": "palido"
+    },
+    {
+      "name": "Mewtwo",
+      "series": "Pokémon",
+      "rarity": "mitica",
+      "sat": 0.064,
+      "clase": "byn"
+    },
+    {
+      "name": "Mew",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.058,
+      "clase": "byn"
+    },
+    {
+      "name": "Charizard",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.147,
+      "clase": "palido"
+    },
+    {
+      "name": "Blastoise",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.137,
+      "clase": "palido"
+    },
+    {
+      "name": "Dragonite",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.14,
+      "clase": "palido"
+    },
+    {
+      "name": "Lucario",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.054,
+      "clase": "byn"
+    },
+    {
+      "name": "Greninja",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.13,
+      "clase": "palido"
+    },
+    {
+      "name": "Rayquaza",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.286,
+      "clase": "color"
+    },
+    {
+      "name": "Lugia",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.037,
+      "clase": "byn"
+    },
+    {
+      "name": "Ho-Oh",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.183,
+      "clase": "color"
+    },
+    {
+      "name": "Dialga",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Palkia",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.044,
+      "clase": "byn"
+    },
+    {
+      "name": "Giratina",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.151,
+      "clase": "palido"
+    },
+    {
+      "name": "Arceus",
+      "series": "Pokémon",
+      "rarity": "mitica",
+      "sat": 0.031,
+      "clase": "byn"
+    },
+    {
+      "name": "Eternatus",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.161,
+      "clase": "palido"
+    },
+    {
+      "name": "Giovanni",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.095,
+      "clase": "palido"
+    },
+    {
+      "name": "Lance",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.104,
+      "clase": "palido"
+    },
+    {
+      "name": "Cynthia",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.068,
+      "clase": "byn"
+    },
+    {
+      "name": "Leon",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.196,
+      "clase": "color"
+    },
+    {
+      "name": "N",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.049,
+      "clase": "byn"
+    },
+    {
+      "name": "Darkrai",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.057,
+      "clase": "byn"
+    },
+    {
+      "name": "Agumon",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.27,
+      "clase": "color"
+    },
+    {
+      "name": "Gabumon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.127,
+      "clase": "palido"
+    },
+    {
+      "name": "Tai Kamiya",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.168,
+      "clase": "palido"
+    },
+    {
+      "name": "Matt Ishida",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.308,
+      "clase": "color"
+    },
+    {
+      "name": "Wargreymon",
+      "series": "Digimon",
+      "rarity": "legendaria",
+      "sat": 0.123,
+      "clase": "palido"
+    },
+    {
+      "name": "MetalGarurumon",
+      "series": "Digimon",
+      "rarity": "legendaria",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Omnimon",
+      "series": "Digimon",
+      "rarity": "legendaria",
+      "sat": 0.125,
+      "clase": "palido"
+    },
+    {
+      "name": "Patamon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.137,
+      "clase": "palido"
+    },
+    {
+      "name": "Angemon",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.044,
+      "clase": "byn"
+    },
+    {
+      "name": "Gatomon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.073,
+      "clase": "byn"
+    },
+    {
+      "name": "Angewomon",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.039,
+      "clase": "byn"
+    },
+    {
+      "name": "Veemon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.168,
+      "clase": "palido"
+    },
+    {
+      "name": "Guilmon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.126,
+      "clase": "palido"
+    },
+    {
+      "name": "Renamon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.082,
+      "clase": "palido"
+    },
+    {
+      "name": "Impmon",
+      "series": "Digimon",
+      "rarity": "rara",
+      "sat": 0.122,
+      "clase": "palido"
+    },
+    {
+      "name": "Beelzemon",
+      "series": "Digimon",
+      "rarity": "legendaria",
+      "sat": 0.012,
+      "clase": "byn"
+    },
+    {
+      "name": "Gallantmon",
+      "series": "Digimon",
+      "rarity": "legendaria",
+      "sat": 0.181,
+      "clase": "color"
+    },
+    {
+      "name": "Alphamon",
+      "series": "Digimon",
+      "rarity": "legendaria",
+      "sat": 0.144,
+      "clase": "palido"
+    },
+    {
+      "name": "Myotismon",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.158,
+      "clase": "palido"
+    },
+    {
+      "name": "Leomon",
+      "series": "Digimon",
+      "rarity": "epica",
+      "sat": 0.106,
+      "clase": "palido"
+    },
+    {
+      "name": "Yugi Muto",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.316,
+      "clase": "color"
+    },
+    {
+      "name": "Seto Kaiba",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.275,
+      "clase": "color"
+    },
+    {
+      "name": "Joey Wheeler",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "rara",
+      "sat": 0.382,
+      "clase": "color"
+    },
+    {
+      "name": "Dark Magician",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.243,
+      "clase": "color"
+    },
+    {
+      "name": "Blue-Eyes White Dragon",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.347,
+      "clase": "color"
+    },
+    {
+      "name": "Red-Eyes Black Dragon",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.391,
+      "clase": "color"
+    },
+    {
+      "name": "Exodia",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "mitica",
+      "sat": 0.4,
+      "clase": "color"
+    },
+    {
+      "name": "Slifer the Sky Dragon",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.304,
+      "clase": "color"
+    },
+    {
+      "name": "Obelisk the Tormentor",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.371,
+      "clase": "color"
+    },
+    {
+      "name": "The Winged Dragon of Ra",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.294,
+      "clase": "color"
+    },
+    {
+      "name": "Maximillion Pegasus",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "epica",
+      "sat": 0.169,
+      "clase": "palido"
+    },
+    {
+      "name": "Marik Ishtar",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "epica",
+      "sat": 0.219,
+      "clase": "color"
+    },
+    {
+      "name": "Bakura",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "epica",
+      "sat": 0.218,
+      "clase": "color"
+    },
+    {
+      "name": "Tea Gardner",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "comun",
+      "sat": 0.364,
+      "clase": "color"
+    },
+    {
+      "name": "Mai Valentine",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "rara",
+      "sat": 0.266,
+      "clase": "color"
+    },
+    {
+      "name": "Jaden Yuki",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "epica",
+      "sat": 0.371,
+      "clase": "color"
+    },
+    {
+      "name": "Yusei Fudo",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "epica",
+      "sat": 0.289,
+      "clase": "color"
+    },
+    {
+      "name": "Stardust Dragon",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.126,
+      "clase": "palido"
+    },
+    {
+      "name": "Black Luster Soldier",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.329,
+      "clase": "color"
+    },
+    {
+      "name": "Kuriboh",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "comun",
+      "sat": 0.346,
+      "clase": "color"
+    },
+    {
+      "name": "Dark Magician Girl",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "epica",
+      "sat": 0.306,
+      "clase": "color"
+    },
+    {
+      "name": "Blue-Eyes Ultimate Dragon",
+      "series": "Yu-Gi-Oh!",
+      "rarity": "legendaria",
+      "sat": 0.443,
+      "clase": "color"
+    },
+    {
+      "name": "Natsu Dragneel",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.213,
+      "clase": "color"
+    },
+    {
+      "name": "Lucy Heartfilia",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.29,
+      "clase": "color"
+    },
+    {
+      "name": "Erza Scarlet",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.413,
+      "clase": "color"
+    },
+    {
+      "name": "Gray Fullbuster",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.203,
+      "clase": "color"
+    },
+    {
+      "name": "Wendy Marvell",
+      "series": "Fairy Tail",
+      "rarity": "rara",
+      "sat": 0.281,
+      "clase": "color"
+    },
+    {
+      "name": "Happy",
+      "series": "Fairy Tail",
+      "rarity": "comun",
+      "sat": 0.367,
+      "clase": "color"
+    },
+    {
+      "name": "Gajeel Redfox",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.267,
+      "clase": "color"
+    },
+    {
+      "name": "Juvia Lockser",
+      "series": "Fairy Tail",
+      "rarity": "rara",
+      "sat": 0.302,
+      "clase": "color"
+    },
+    {
+      "name": "Mirajane Strauss",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.249,
+      "clase": "color"
+    },
+    {
+      "name": "Laxus Dreyar",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.405,
+      "clase": "color"
+    },
+    {
+      "name": "Makarov Dreyar",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.12,
+      "clase": "palido"
+    },
+    {
+      "name": "Mavis Vermillion",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.115,
+      "clase": "palido"
+    },
+    {
+      "name": "Zeref Dragneel",
+      "series": "Fairy Tail",
+      "rarity": "mitica",
+      "sat": 0.139,
+      "clase": "palido"
+    },
+    {
+      "name": "Acnologia",
+      "series": "Fairy Tail",
+      "rarity": "mitica",
+      "sat": 0.431,
+      "clase": "color"
+    },
+    {
+      "name": "Irene Belserion",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.473,
+      "clase": "color"
+    },
+    {
+      "name": "August",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.219,
+      "clase": "color"
+    },
+    {
+      "name": "Gildarts Clive",
+      "series": "Fairy Tail",
+      "rarity": "legendaria",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Levy McGarden",
+      "series": "Fairy Tail",
+      "rarity": "rara",
+      "sat": 0.397,
+      "clase": "color"
+    },
+    {
+      "name": "Panther Lily",
+      "series": "Fairy Tail",
+      "rarity": "rara",
+      "sat": 0.508,
+      "clase": "color"
+    },
+    {
+      "name": "Sting Eucliffe",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.274,
+      "clase": "color"
+    },
+    {
+      "name": "Rogue Cheney",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.328,
+      "clase": "color"
+    },
+    {
+      "name": "Jellal Fernandes",
+      "series": "Fairy Tail",
+      "rarity": "epica",
+      "sat": 0.376,
+      "clase": "color"
+    },
+    {
+      "name": "Asta",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0.173,
+      "clase": "palido"
+    },
+    {
+      "name": "Yuno",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0.183,
+      "clase": "color"
+    },
+    {
+      "name": "Noelle Silva",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0.123,
+      "clase": "palido"
+    },
+    {
+      "name": "Yami Sukehiro",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Julius Novachrono",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Luck Voltia",
+      "series": "Black Clover",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Vanessa Enoteca",
+      "series": "Black Clover",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Gauche Adlai",
+      "series": "Black Clover",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Finral Roulacase",
+      "series": "Black Clover",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Nacht Faust",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0.533,
+      "clase": "color"
+    },
+    {
+      "name": "Mereoleona Vermillion",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Fuegoleon Vermillion",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Nozel Silva",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Charlotte Roselei",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Jack the Ripper",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "William Vangeance",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Secre Swallowtail",
+      "series": "Black Clover",
+      "rarity": "rara",
+      "sat": 0.1,
+      "clase": "palido"
+    },
+    {
+      "name": "Licht",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0.191,
+      "clase": "color"
+    },
+    {
+      "name": "Dante Zogratis",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Zenon Zogratis",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Vanica Zogratis",
+      "series": "Black Clover",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Lucifero",
+      "series": "Black Clover",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Loid Forger",
+      "series": "Spy x Family",
+      "rarity": "legendaria",
+      "sat": 0.089,
+      "clase": "palido"
+    },
+    {
+      "name": "Anya Forger",
+      "series": "Spy x Family",
+      "rarity": "epica",
+      "sat": 0.176,
+      "clase": "palido"
+    },
+    {
+      "name": "Yor Forger",
+      "series": "Spy x Family",
+      "rarity": "epica",
+      "sat": 0.119,
+      "clase": "palido"
+    },
+    {
+      "name": "Bond Forger",
+      "series": "Spy x Family",
+      "rarity": "rara",
+      "sat": 0.055,
+      "clase": "byn"
+    },
+    {
+      "name": "Damian Desmond",
+      "series": "Spy x Family",
+      "rarity": "comun",
+      "sat": 0.108,
+      "clase": "palido"
+    },
+    {
+      "name": "Becky Blackbell",
+      "series": "Spy x Family",
+      "rarity": "comun",
+      "sat": 0.099,
+      "clase": "palido"
+    },
+    {
+      "name": "Yuri Briar",
+      "series": "Spy x Family",
+      "rarity": "rara",
+      "sat": 0.13,
+      "clase": "palido"
+    },
+    {
+      "name": "Fiona Frost",
+      "series": "Spy x Family",
+      "rarity": "rara",
+      "sat": 0.092,
+      "clase": "palido"
+    },
+    {
+      "name": "Franky Franklin",
+      "series": "Spy x Family",
+      "rarity": "comun",
+      "sat": 0.125,
+      "clase": "palido"
+    },
+    {
+      "name": "Sylvia Sherwood",
+      "series": "Spy x Family",
+      "rarity": "rara",
+      "sat": 0.075,
+      "clase": "byn"
+    },
+    {
+      "name": "Donovan Desmond",
+      "series": "Spy x Family",
+      "rarity": "epica",
+      "sat": 0.135,
+      "clase": "palido"
+    },
+    {
+      "name": "Henry Henderson",
+      "series": "Spy x Family",
+      "rarity": "comun",
+      "sat": 0.085,
+      "clase": "palido"
+    },
+    {
+      "name": "Takemichi Hanagaki",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0.001,
+      "clase": "byn"
+    },
+    {
+      "name": "Manjiro Sano",
+      "series": "Tokyo Revengers",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Ken Ryuguji",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Chifuyu Matsuno",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Baji Keisuke",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kazutora Hanemiya",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Tetta Kisaki",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Shuji Hanma",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Taiju Shiba",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Naoto Tachibana",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Izana Kurokawa",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kakucho",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Shinichiro Sano",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Seishu Inui",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Hajime Kokonoi",
+      "series": "Tokyo Revengers",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "South Terano",
+      "series": "Tokyo Revengers",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Jotaro Kujo",
+      "series": "JoJo",
+      "rarity": "legendaria",
+      "sat": 0.44,
+      "clase": "color"
+    },
+    {
+      "name": "Dio Brando",
+      "series": "JoJo",
+      "rarity": "mitica",
+      "sat": 0.592,
+      "clase": "color"
+    },
+    {
+      "name": "Joseph Joestar",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.287,
+      "clase": "color"
+    },
+    {
+      "name": "Josuke Higashikata",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.213,
+      "clase": "color"
+    },
+    {
+      "name": "Giorno Giovanna",
+      "series": "JoJo",
+      "rarity": "legendaria",
+      "sat": 0.333,
+      "clase": "color"
+    },
+    {
+      "name": "Jolyne Cujoh",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.361,
+      "clase": "color"
+    },
+    {
+      "name": "Kakyoin Noriaki",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.329,
+      "clase": "color"
+    },
+    {
+      "name": "Jean Pierre Polnareff",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.355,
+      "clase": "color"
+    },
+    {
+      "name": "Muhammad Avdol",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.421,
+      "clase": "color"
+    },
+    {
+      "name": "Iggy",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.117,
+      "clase": "palido"
+    },
+    {
+      "name": "Yoshikage Kira",
+      "series": "JoJo",
+      "rarity": "legendaria",
+      "sat": 0.482,
+      "clase": "color"
+    },
+    {
+      "name": "Enrico Pucci",
+      "series": "JoJo",
+      "rarity": "legendaria",
+      "sat": 0.515,
+      "clase": "color"
+    },
+    {
+      "name": "Vinegar Doppio",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.432,
+      "clase": "color"
+    },
+    {
+      "name": "Diavolo",
+      "series": "JoJo",
+      "rarity": "legendaria",
+      "sat": 0.545,
+      "clase": "color"
+    },
+    {
+      "name": "Bruno Bucciarati",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.103,
+      "clase": "palido"
+    },
+    {
+      "name": "Narancia Ghirga",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.265,
+      "clase": "color"
+    },
+    {
+      "name": "Guido Mista",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.366,
+      "clase": "color"
+    },
+    {
+      "name": "Koichi Hirose",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.391,
+      "clase": "color"
+    },
+    {
+      "name": "Okuyasu Nijimura",
+      "series": "JoJo",
+      "rarity": "rara",
+      "sat": 0.203,
+      "clase": "color"
+    },
+    {
+      "name": "Rohan Kishibe",
+      "series": "JoJo",
+      "rarity": "epica",
+      "sat": 0.309,
+      "clase": "color"
+    },
+    {
+      "name": "Kirito",
+      "series": "Sword Art Online",
+      "rarity": "legendaria",
+      "sat": 0.202,
+      "clase": "color"
+    },
+    {
+      "name": "Asuna Yuuki",
+      "series": "Sword Art Online",
+      "rarity": "epica",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Sinon",
+      "series": "Sword Art Online",
+      "rarity": "epica",
+      "sat": 0.378,
+      "clase": "color"
+    },
+    {
+      "name": "Leafa",
+      "series": "Sword Art Online",
+      "rarity": "rara",
+      "sat": 0.283,
+      "clase": "color"
+    },
+    {
+      "name": "Yui",
+      "series": "Sword Art Online",
+      "rarity": "rara",
+      "sat": 0.238,
+      "clase": "color"
+    },
+    {
+      "name": "Klein",
+      "series": "Sword Art Online",
+      "rarity": "rara",
+      "sat": 0.57,
+      "clase": "color"
+    },
+    {
+      "name": "Agil",
+      "series": "Sword Art Online",
+      "rarity": "comun",
+      "sat": 0.536,
+      "clase": "color"
+    },
+    {
+      "name": "Heathcliff",
+      "series": "Sword Art Online",
+      "rarity": "legendaria",
+      "sat": 0.158,
+      "clase": "palido"
+    },
+    {
+      "name": "Yuuki",
+      "series": "Sword Art Online",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Alice Zuberg",
+      "series": "Sword Art Online",
+      "rarity": "epica",
+      "sat": 0.502,
+      "clase": "color"
+    },
+    {
+      "name": "Eugeo",
+      "series": "Sword Art Online",
+      "rarity": "epica",
+      "sat": 0.223,
+      "clase": "color"
+    },
+    {
+      "name": "Quinella",
+      "series": "Sword Art Online",
+      "rarity": "mitica",
+      "sat": 0.51,
+      "clase": "color"
+    },
+    {
+      "name": "Death Gun",
+      "series": "Sword Art Online",
+      "rarity": "epica",
+      "sat": 0.095,
+      "clase": "palido"
+    },
+    {
+      "name": "Argo",
+      "series": "Sword Art Online",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Subaru Natsuki",
+      "series": "Re:Zero",
+      "rarity": "epica",
+      "sat": 0.748,
+      "clase": "color"
+    },
+    {
+      "name": "Emilia",
+      "series": "Re:Zero",
+      "rarity": "epica",
+      "sat": 0.063,
+      "clase": "byn"
+    },
+    {
+      "name": "Ram",
+      "series": "Re:Zero",
+      "rarity": "rara",
+      "sat": 0.277,
+      "clase": "color"
+    },
+    {
+      "name": "Beatrice",
+      "series": "Re:Zero",
+      "rarity": "rara",
+      "sat": 0.275,
+      "clase": "color"
+    },
+    {
+      "name": "Puck",
+      "series": "Re:Zero",
+      "rarity": "rara",
+      "sat": 0.135,
+      "clase": "palido"
+    },
+    {
+      "name": "Reinhard van Astrea",
+      "series": "Re:Zero",
+      "rarity": "legendaria",
+      "sat": 0.305,
+      "clase": "color"
+    },
+    {
+      "name": "Crusch Karsten",
+      "series": "Re:Zero",
+      "rarity": "rara",
+      "sat": 0.463,
+      "clase": "color"
+    },
+    {
+      "name": "Wilhelm van Astrea",
+      "series": "Re:Zero",
+      "rarity": "epica",
+      "sat": 0.653,
+      "clase": "color"
+    },
+    {
+      "name": "Julius Juukulius",
+      "series": "Re:Zero",
+      "rarity": "rara",
+      "sat": 0.632,
+      "clase": "color"
+    },
+    {
+      "name": "Priscilla Barielle",
+      "series": "Re:Zero",
+      "rarity": "rara",
+      "sat": 0.491,
+      "clase": "color"
+    },
+    {
+      "name": "Petelgeuse Romanee-Conti",
+      "series": "Re:Zero",
+      "rarity": "epica",
+      "sat": 0.52,
+      "clase": "color"
+    },
+    {
+      "name": "Satella",
+      "series": "Re:Zero",
+      "rarity": "mitica",
+      "sat": 0.158,
+      "clase": "palido"
+    },
+    {
+      "name": "Roswaal L. Mathers",
+      "series": "Re:Zero",
+      "rarity": "epica",
+      "sat": 0.524,
+      "clase": "color"
+    },
+    {
+      "name": "Echidna",
+      "series": "Re:Zero",
+      "rarity": "legendaria",
+      "sat": 0.367,
+      "clase": "color"
+    },
+    {
+      "name": "Ainz Ooal Gown",
+      "series": "Overlord",
+      "rarity": "mitica",
+      "sat": 0.205,
+      "clase": "color"
+    },
+    {
+      "name": "Albedo",
+      "series": "Overlord",
+      "rarity": "legendaria",
+      "sat": 0.065,
+      "clase": "byn"
+    },
+    {
+      "name": "Shalltear Bloodfallen",
+      "series": "Overlord",
+      "rarity": "legendaria",
+      "sat": 0.163,
+      "clase": "palido"
+    },
+    {
+      "name": "Demiurge",
+      "series": "Overlord",
+      "rarity": "epica",
+      "sat": 0.12,
+      "clase": "palido"
+    },
+    {
+      "name": "Cocytus",
+      "series": "Overlord",
+      "rarity": "epica",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Aura Bella Fiora",
+      "series": "Overlord",
+      "rarity": "rara",
+      "sat": 0.13,
+      "clase": "palido"
+    },
+    {
+      "name": "Mare Bello Fiore",
+      "series": "Overlord",
+      "rarity": "rara",
+      "sat": 0.14,
+      "clase": "palido"
+    },
+    {
+      "name": "Sebas Tian",
+      "series": "Overlord",
+      "rarity": "epica",
+      "sat": 0.07,
+      "clase": "byn"
+    },
+    {
+      "name": "Narberal Gamma",
+      "series": "Overlord",
+      "rarity": "rara",
+      "sat": 0.043,
+      "clase": "byn"
+    },
+    {
+      "name": "Momon",
+      "series": "Overlord",
+      "rarity": "legendaria",
+      "sat": 0.205,
+      "clase": "color"
+    },
+    {
+      "name": "Gazef Stronoff",
+      "series": "Overlord",
+      "rarity": "epica",
+      "sat": 0.096,
+      "clase": "palido"
+    },
+    {
+      "name": "Evileye",
+      "series": "Overlord",
+      "rarity": "epica",
+      "sat": 0.296,
+      "clase": "color"
+    },
+    {
+      "name": "Kazuma Satou",
+      "series": "Konosuba",
+      "rarity": "epica",
+      "sat": 0.088,
+      "clase": "palido"
+    },
+    {
+      "name": "Aqua",
+      "series": "Konosuba",
+      "rarity": "epica",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Megumin",
+      "series": "Konosuba",
+      "rarity": "epica",
+      "sat": 0.185,
+      "clase": "color"
+    },
+    {
+      "name": "Darkness",
+      "series": "Konosuba",
+      "rarity": "rara",
+      "sat": 0.126,
+      "clase": "palido"
+    },
+    {
+      "name": "Wiz",
+      "series": "Konosuba",
+      "rarity": "rara",
+      "sat": 0.113,
+      "clase": "palido"
+    },
+    {
+      "name": "Yunyun",
+      "series": "Konosuba",
+      "rarity": "comun",
+      "sat": 0.123,
+      "clase": "palido"
+    },
+    {
+      "name": "Vanir",
+      "series": "Konosuba",
+      "rarity": "epica",
+      "sat": 0.102,
+      "clase": "palido"
+    },
+    {
+      "name": "Eris",
+      "series": "Konosuba",
+      "rarity": "legendaria",
+      "sat": 0.087,
+      "clase": "palido"
+    },
+    {
+      "name": "Mitsurugi Kyouya",
+      "series": "Konosuba",
+      "rarity": "rara",
+      "sat": 0.16,
+      "clase": "palido"
+    },
+    {
+      "name": "Chomusuke",
+      "series": "Konosuba",
+      "rarity": "comun",
+      "sat": 0.099,
+      "clase": "palido"
+    },
+    {
+      "name": "Meliodas",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0.185,
+      "clase": "color"
+    },
+    {
+      "name": "Elizabeth Liones",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.219,
+      "clase": "color"
+    },
+    {
+      "name": "Ban",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0.352,
+      "clase": "color"
+    },
+    {
+      "name": "Diane",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.629,
+      "clase": "color"
+    },
+    {
+      "name": "Gowther",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.067,
+      "clase": "byn"
+    },
+    {
+      "name": "Merlin",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Escanor",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Hawk",
+      "series": "The Seven Deadly Sins",
+      "rarity": "comun",
+      "sat": 0.072,
+      "clase": "byn"
+    },
+    {
+      "name": "Zeldris",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0.269,
+      "clase": "color"
+    },
+    {
+      "name": "Estarossa",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0.068,
+      "clase": "byn"
+    },
+    {
+      "name": "Mael",
+      "series": "The Seven Deadly Sins",
+      "rarity": "legendaria",
+      "sat": 0.068,
+      "clase": "byn"
+    },
+    {
+      "name": "Ludociel",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.225,
+      "clase": "color"
+    },
+    {
+      "name": "Monspeet",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.364,
+      "clase": "color"
+    },
+    {
+      "name": "Galan",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.282,
+      "clase": "color"
+    },
+    {
+      "name": "Drole",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.477,
+      "clase": "color"
+    },
+    {
+      "name": "Gloxinia",
+      "series": "The Seven Deadly Sins",
+      "rarity": "epica",
+      "sat": 0.559,
+      "clase": "color"
+    },
+    {
+      "name": "Shinra Kusakabe",
+      "series": "Fire Force",
+      "rarity": "epica",
+      "sat": 0.302,
+      "clase": "color"
+    },
+    {
+      "name": "Arthur Boyle",
+      "series": "Fire Force",
+      "rarity": "epica",
+      "sat": 0.334,
+      "clase": "color"
+    },
+    {
+      "name": "Maki Oze",
+      "series": "Fire Force",
+      "rarity": "rara",
+      "sat": 0.349,
+      "clase": "color"
+    },
+    {
+      "name": "Tamaki Kotatsu",
+      "series": "Fire Force",
+      "rarity": "rara",
+      "sat": 0.241,
+      "clase": "color"
+    },
+    {
+      "name": "Iris",
+      "series": "Fire Force",
+      "rarity": "comun",
+      "sat": 0.242,
+      "clase": "color"
+    },
+    {
+      "name": "Viktor Licht",
+      "series": "Fire Force",
+      "rarity": "rara",
+      "sat": 0.152,
+      "clase": "palido"
+    },
+    {
+      "name": "Benimaru Shinmon",
+      "series": "Fire Force",
+      "rarity": "legendaria",
+      "sat": 0.433,
+      "clase": "color"
+    },
+    {
+      "name": "Joker",
+      "series": "Fire Force",
+      "rarity": "epica",
+      "sat": 0.173,
+      "clase": "palido"
+    },
+    {
+      "name": "Sho Kusakabe",
+      "series": "Fire Force",
+      "rarity": "legendaria",
+      "sat": 0.269,
+      "clase": "color"
+    },
+    {
+      "name": "Haumea",
+      "series": "Fire Force",
+      "rarity": "epica",
+      "sat": 0.365,
+      "clase": "color"
+    },
+    {
+      "name": "Charon",
+      "series": "Fire Force",
+      "rarity": "epica",
+      "sat": 0.245,
+      "clase": "color"
+    },
+    {
+      "name": "Leonard Burns",
+      "series": "Fire Force",
+      "rarity": "epica",
+      "sat": 0.241,
+      "clase": "color"
+    },
+    {
+      "name": "Akitaru Obi",
+      "series": "Fire Force",
+      "rarity": "rara",
+      "sat": 0.219,
+      "clase": "color"
+    },
+    {
+      "name": "Takehisa Hinawa",
+      "series": "Fire Force",
+      "rarity": "rara",
+      "sat": 0.448,
+      "clase": "color"
+    },
+    {
+      "name": "Senku Ishigami",
+      "series": "Dr. Stone",
+      "rarity": "legendaria",
+      "sat": 0.177,
+      "clase": "palido"
+    },
+    {
+      "name": "Tsukasa Shishio",
+      "series": "Dr. Stone",
+      "rarity": "epica",
+      "sat": 0.261,
+      "clase": "color"
+    },
+    {
+      "name": "Kohaku",
+      "series": "Dr. Stone",
+      "rarity": "rara",
+      "sat": 0.114,
+      "clase": "palido"
+    },
+    {
+      "name": "Chrome",
+      "series": "Dr. Stone",
+      "rarity": "rara",
+      "sat": 0.226,
+      "clase": "color"
+    },
+    {
+      "name": "Gen Asagiri",
+      "series": "Dr. Stone",
+      "rarity": "rara",
+      "sat": 0.151,
+      "clase": "palido"
+    },
+    {
+      "name": "Suika",
+      "series": "Dr. Stone",
+      "rarity": "comun",
+      "sat": 0.239,
+      "clase": "color"
+    },
+    {
+      "name": "Ryusui Nanami",
+      "series": "Dr. Stone",
+      "rarity": "epica",
+      "sat": 0.246,
+      "clase": "color"
+    },
+    {
+      "name": "Ukyo Saionji",
+      "series": "Dr. Stone",
+      "rarity": "rara",
+      "sat": 0.235,
+      "clase": "color"
+    },
+    {
+      "name": "Hyoga",
+      "series": "Dr. Stone",
+      "rarity": "epica",
+      "sat": 0.113,
+      "clase": "palido"
+    },
+    {
+      "name": "Moz",
+      "series": "Dr. Stone",
+      "rarity": "rara",
+      "sat": 0.148,
+      "clase": "palido"
+    },
+    {
+      "name": "Xeno Houston Wingfield",
+      "series": "Dr. Stone",
+      "rarity": "epica",
+      "sat": 0.076,
+      "clase": "byn"
+    },
+    {
+      "name": "Stanley Snyder",
+      "series": "Dr. Stone",
+      "rarity": "rara",
+      "sat": 0.086,
+      "clase": "palido"
+    },
+    {
+      "name": "Shoyo Hinata",
+      "series": "Haikyuu",
+      "rarity": "epica",
+      "sat": 0.479,
+      "clase": "color"
+    },
+    {
+      "name": "Tobio Kageyama",
+      "series": "Haikyuu",
+      "rarity": "epica",
+      "sat": 0.401,
+      "clase": "color"
+    },
+    {
+      "name": "Kei Tsukishima",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.529,
+      "clase": "color"
+    },
+    {
+      "name": "Daichi Sawamura",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.273,
+      "clase": "color"
+    },
+    {
+      "name": "Asahi Azumane",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.099,
+      "clase": "palido"
+    },
+    {
+      "name": "Yu Nishinoya",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.58,
+      "clase": "color"
+    },
+    {
+      "name": "Tooru Oikawa",
+      "series": "Haikyuu",
+      "rarity": "epica",
+      "sat": 0.108,
+      "clase": "palido"
+    },
+    {
+      "name": "Hajime Iwaizumi",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.234,
+      "clase": "color"
+    },
+    {
+      "name": "Tetsuro Kuroo",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.226,
+      "clase": "color"
+    },
+    {
+      "name": "Kenma Kozume",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.455,
+      "clase": "color"
+    },
+    {
+      "name": "Kotaro Bokuto",
+      "series": "Haikyuu",
+      "rarity": "epica",
+      "sat": 0.099,
+      "clase": "palido"
+    },
+    {
+      "name": "Keiji Akaashi",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.232,
+      "clase": "color"
+    },
+    {
+      "name": "Wakatoshi Ushijima",
+      "series": "Haikyuu",
+      "rarity": "epica",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Atsumu Miya",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.355,
+      "clase": "color"
+    },
+    {
+      "name": "Osamu Miya",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.234,
+      "clase": "color"
+    },
+    {
+      "name": "Satori Tendo",
+      "series": "Haikyuu",
+      "rarity": "rara",
+      "sat": 0.346,
+      "clase": "color"
+    },
+    {
+      "name": "Gintoki Sakata",
+      "series": "Gintama",
+      "rarity": "legendaria",
+      "sat": 0.167,
+      "clase": "palido"
+    },
+    {
+      "name": "Shinpachi Shimura",
+      "series": "Gintama",
+      "rarity": "comun",
+      "sat": 0.362,
+      "clase": "color"
+    },
+    {
+      "name": "Kagura",
+      "series": "Gintama",
+      "rarity": "rara",
+      "sat": 0.342,
+      "clase": "color"
+    },
+    {
+      "name": "Toshiro Hijikata",
+      "series": "Gintama",
+      "rarity": "epica",
+      "sat": 0.364,
+      "clase": "color"
+    },
+    {
+      "name": "Sougo Okita",
+      "series": "Gintama",
+      "rarity": "epica",
+      "sat": 0.38,
+      "clase": "color"
+    },
+    {
+      "name": "Kotaro Katsura",
+      "series": "Gintama",
+      "rarity": "epica",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Shinsuke Takasugi",
+      "series": "Gintama",
+      "rarity": "legendaria",
+      "sat": 0.241,
+      "clase": "color"
+    },
+    {
+      "name": "Isao Kondo",
+      "series": "Gintama",
+      "rarity": "rara",
+      "sat": 0.206,
+      "clase": "color"
+    },
+    {
+      "name": "Tae Shimura",
+      "series": "Gintama",
+      "rarity": "comun",
+      "sat": 0.287,
+      "clase": "color"
+    },
+    {
+      "name": "Utsuro",
+      "series": "Gintama",
+      "rarity": "legendaria",
+      "sat": 0.179,
+      "clase": "palido"
+    },
+    {
+      "name": "Kamui",
+      "series": "Gintama",
+      "rarity": "epica",
+      "sat": 0.28,
+      "clase": "color"
+    },
+    {
+      "name": "Umibozu",
+      "series": "Gintama",
+      "rarity": "epica",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Shigeo Kageyama",
+      "series": "Mob Psycho 100",
+      "rarity": "legendaria",
+      "sat": 0.138,
+      "clase": "palido"
+    },
+    {
+      "name": "Reigen Arataka",
+      "series": "Mob Psycho 100",
+      "rarity": "epica",
+      "sat": 0.076,
+      "clase": "byn"
+    },
+    {
+      "name": "Ritsu Kageyama",
+      "series": "Mob Psycho 100",
+      "rarity": "rara",
+      "sat": 0.133,
+      "clase": "palido"
+    },
+    {
+      "name": "Teruki Hanazawa",
+      "series": "Mob Psycho 100",
+      "rarity": "epica",
+      "sat": 0.065,
+      "clase": "byn"
+    },
+    {
+      "name": "Dimple",
+      "series": "Mob Psycho 100",
+      "rarity": "rara",
+      "sat": 0.437,
+      "clase": "color"
+    },
+    {
+      "name": "Tome Kurata",
+      "series": "Mob Psycho 100",
+      "rarity": "comun",
+      "sat": 0.434,
+      "clase": "color"
+    },
+    {
+      "name": "Shou Suzuki",
+      "series": "Mob Psycho 100",
+      "rarity": "rara",
+      "sat": 0.158,
+      "clase": "palido"
+    },
+    {
+      "name": "Toichiro Suzuki",
+      "series": "Mob Psycho 100",
+      "rarity": "legendaria",
+      "sat": 0.737,
+      "clase": "color"
+    },
+    {
+      "name": "Serizawa Katsuya",
+      "series": "Mob Psycho 100",
+      "rarity": "epica",
+      "sat": 0.196,
+      "clase": "color"
+    },
+    {
+      "name": "Tsubomi Takane",
+      "series": "Mob Psycho 100",
+      "rarity": "comun",
+      "sat": 0.125,
+      "clase": "palido"
+    },
+    {
+      "name": "Thorfinn",
+      "series": "Vinland Saga",
+      "rarity": "legendaria",
+      "sat": 0.011,
+      "clase": "byn"
+    },
+    {
+      "name": "Askeladd",
+      "series": "Vinland Saga",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Thors",
+      "series": "Vinland Saga",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Canute",
+      "series": "Vinland Saga",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Thorkell",
+      "series": "Vinland Saga",
+      "rarity": "epica",
+      "sat": 0.257,
+      "clase": "color"
+    },
+    {
+      "name": "Bjorn",
+      "series": "Vinland Saga",
+      "rarity": "rara",
+      "sat": 0.034,
+      "clase": "byn"
+    },
+    {
+      "name": "Einar",
+      "series": "Vinland Saga",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Gudrid",
+      "series": "Vinland Saga",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Hild",
+      "series": "Vinland Saga",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Snake",
+      "series": "Vinland Saga",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Leif Erikson",
+      "series": "Vinland Saga",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Ylva",
+      "series": "Vinland Saga",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Lelouch Lamperouge",
+      "series": "Code Geass",
+      "rarity": "mitica",
+      "sat": 0.124,
+      "clase": "palido"
+    },
+    {
+      "name": "Suzaku Kururugi",
+      "series": "Code Geass",
+      "rarity": "legendaria",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "C.C.",
+      "series": "Code Geass",
+      "rarity": "legendaria",
+      "sat": 0.31,
+      "clase": "color"
+    },
+    {
+      "name": "Kallen Stadtfeld",
+      "series": "Code Geass",
+      "rarity": "epica",
+      "sat": 0.342,
+      "clase": "color"
+    },
+    {
+      "name": "Nunnally Lamperouge",
+      "series": "Code Geass",
+      "rarity": "rara",
+      "sat": 0.29,
+      "clase": "color"
+    },
+    {
+      "name": "Charles zi Britannia",
+      "series": "Code Geass",
+      "rarity": "legendaria",
+      "sat": 0.176,
+      "clase": "palido"
+    },
+    {
+      "name": "Schneizel el Britannia",
+      "series": "Code Geass",
+      "rarity": "epica",
+      "sat": 0.2,
+      "clase": "color"
+    },
+    {
+      "name": "Euphemia li Britannia",
+      "series": "Code Geass",
+      "rarity": "rara",
+      "sat": 0.48,
+      "clase": "color"
+    },
+    {
+      "name": "Jeremiah Gottwald",
+      "series": "Code Geass",
+      "rarity": "rara",
+      "sat": 0.619,
+      "clase": "color"
+    },
+    {
+      "name": "Cornelia li Britannia",
+      "series": "Code Geass",
+      "rarity": "epica",
+      "sat": 0.343,
+      "clase": "color"
+    },
+    {
+      "name": "Rolo Lamperouge",
+      "series": "Code Geass",
+      "rarity": "rara",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Marianne vi Britannia",
+      "series": "Code Geass",
+      "rarity": "epica",
+      "sat": 0.088,
+      "clase": "palido"
+    },
+    {
+      "name": "Mao",
+      "series": "Code Geass",
+      "rarity": "rara",
+      "sat": 0.315,
+      "clase": "color"
+    },
+    {
+      "name": "V.V.",
+      "series": "Code Geass",
+      "rarity": "epica",
+      "sat": 0.282,
+      "clase": "color"
+    },
+    {
+      "name": "Shinji Ikari",
+      "series": "Evangelion",
+      "rarity": "epica",
+      "sat": 0.093,
+      "clase": "palido"
+    },
+    {
+      "name": "Rei Ayanami",
+      "series": "Evangelion",
+      "rarity": "legendaria",
+      "sat": 0.188,
+      "clase": "color"
+    },
+    {
+      "name": "Asuka Langley Soryu",
+      "series": "Evangelion",
+      "rarity": "legendaria",
+      "sat": 0.235,
+      "clase": "color"
+    },
+    {
+      "name": "Misato Katsuragi",
+      "series": "Evangelion",
+      "rarity": "epica",
+      "sat": 0.194,
+      "clase": "color"
+    },
+    {
+      "name": "Gendo Ikari",
+      "series": "Evangelion",
+      "rarity": "legendaria",
+      "sat": 0.249,
+      "clase": "color"
+    },
+    {
+      "name": "Kaworu Nagisa",
+      "series": "Evangelion",
+      "rarity": "mitica",
+      "sat": 0.22,
+      "clase": "color"
+    },
+    {
+      "name": "Mari Makinami",
+      "series": "Evangelion",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Ritsuko Akagi",
+      "series": "Evangelion",
+      "rarity": "rara",
+      "sat": 0.084,
+      "clase": "palido"
+    },
+    {
+      "name": "Toji Suzuhara",
+      "series": "Evangelion",
+      "rarity": "comun",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Pen Pen",
+      "series": "Evangelion",
+      "rarity": "comun",
+      "sat": 0.101,
+      "clase": "palido"
+    },
+    {
+      "name": "Lilith",
+      "series": "Evangelion",
+      "rarity": "legendaria",
+      "sat": 0.471,
+      "clase": "color"
+    },
+    {
+      "name": "Adam",
+      "series": "Evangelion",
+      "rarity": "legendaria",
+      "sat": 0.205,
+      "clase": "color"
+    },
+    {
+      "name": "Sachiel",
+      "series": "Evangelion",
+      "rarity": "epica",
+      "sat": 0.103,
+      "clase": "palido"
+    },
+    {
+      "name": "Zeruel",
+      "series": "Evangelion",
+      "rarity": "epica",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Spike Spiegel",
+      "series": "Cowboy Bebop",
+      "rarity": "legendaria",
+      "sat": 0.257,
+      "clase": "color"
+    },
+    {
+      "name": "Jet Black",
+      "series": "Cowboy Bebop",
+      "rarity": "epica",
+      "sat": 0.17,
+      "clase": "palido"
+    },
+    {
+      "name": "Faye Valentine",
+      "series": "Cowboy Bebop",
+      "rarity": "epica",
+      "sat": 0.31,
+      "clase": "color"
+    },
+    {
+      "name": "Edward Wong",
+      "series": "Cowboy Bebop",
+      "rarity": "rara",
+      "sat": 0.399,
+      "clase": "color"
+    },
+    {
+      "name": "Ein",
+      "series": "Cowboy Bebop",
+      "rarity": "comun",
+      "sat": 0.247,
+      "clase": "color"
+    },
+    {
+      "name": "Vicious",
+      "series": "Cowboy Bebop",
+      "rarity": "legendaria",
+      "sat": 0.215,
+      "clase": "color"
+    },
+    {
+      "name": "Julia",
+      "series": "Cowboy Bebop",
+      "rarity": "rara",
+      "sat": 0.344,
+      "clase": "color"
+    },
+    {
+      "name": "Okarun",
+      "series": "Dandadan",
+      "rarity": "epica",
+      "sat": 0.081,
+      "clase": "palido"
+    },
+    {
+      "name": "Momo Ayase",
+      "series": "Dandadan",
+      "rarity": "epica",
+      "sat": 0.22,
+      "clase": "color"
+    },
+    {
+      "name": "Aira Shiratori",
+      "series": "Dandadan",
+      "rarity": "rara",
+      "sat": 0.212,
+      "clase": "color"
+    },
+    {
+      "name": "Jiji",
+      "series": "Dandadan",
+      "rarity": "rara",
+      "sat": 0.128,
+      "clase": "palido"
+    },
+    {
+      "name": "Turbo Granny",
+      "series": "Dandadan",
+      "rarity": "epica",
+      "sat": 0.111,
+      "clase": "palido"
+    },
+    {
+      "name": "Seiko Ayase",
+      "series": "Dandadan",
+      "rarity": "rara",
+      "sat": 0.063,
+      "clase": "byn"
+    },
+    {
+      "name": "Kinta Sakata",
+      "series": "Dandadan",
+      "rarity": "comun",
+      "sat": 0.107,
+      "clase": "palido"
+    },
+    {
+      "name": "Vamola",
+      "series": "Dandadan",
+      "rarity": "rara",
+      "sat": 0.167,
+      "clase": "palido"
+    },
+    {
+      "name": "Rin Sawaki",
+      "series": "Dandadan",
+      "rarity": "comun",
+      "sat": 0.223,
+      "clase": "color"
+    },
+    {
+      "name": "Zuma",
+      "series": "Dandadan",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kafka Hibino",
+      "series": "Kaiju No. 8",
+      "rarity": "legendaria",
+      "sat": 0.008,
+      "clase": "byn"
+    },
+    {
+      "name": "Mina Ashiro",
+      "series": "Kaiju No. 8",
+      "rarity": "epica",
+      "sat": 0.178,
+      "clase": "palido"
+    },
+    {
+      "name": "Reno Ichikawa",
+      "series": "Kaiju No. 8",
+      "rarity": "rara",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Kikoru Shinomiya",
+      "series": "Kaiju No. 8",
+      "rarity": "rara",
+      "sat": 0.064,
+      "clase": "byn"
+    },
+    {
+      "name": "Soshiro Hoshina",
+      "series": "Kaiju No. 8",
+      "rarity": "epica",
+      "sat": 0.064,
+      "clase": "byn"
+    },
+    {
+      "name": "Isao Shinomiya",
+      "series": "Kaiju No. 8",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kaiju No. 9",
+      "series": "Kaiju No. 8",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kaiju No. 10",
+      "series": "Kaiju No. 8",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Gen Narumi",
+      "series": "Kaiju No. 8",
+      "rarity": "legendaria",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Eiji Hasegawa",
+      "series": "Kaiju No. 8",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Yoichi Isagi",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Meguru Bachira",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Rin Itoshi",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Sae Itoshi",
+      "series": "Blue Lock",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Seishiro Nagi",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Reo Mikage",
+      "series": "Blue Lock",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Ryusei Shido",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Shoei Baro",
+      "series": "Blue Lock",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kunigami Rensuke",
+      "series": "Blue Lock",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Hyoma Chigiri",
+      "series": "Blue Lock",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Jinpachi Ego",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Tabito Karasu",
+      "series": "Blue Lock",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Michael Kaiser",
+      "series": "Blue Lock",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Don Lorenzo",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Noel Noa",
+      "series": "Blue Lock",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Lavinho",
+      "series": "Blue Lock",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Mash Burnedead",
+      "series": "Mashle",
+      "rarity": "legendaria",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "Finn Ames",
+      "series": "Mashle",
+      "rarity": "comun",
+      "sat": 0.119,
+      "clase": "palido"
+    },
+    {
+      "name": "Lance Crown",
+      "series": "Mashle",
+      "rarity": "epica",
+      "sat": 0.145,
+      "clase": "palido"
+    },
+    {
+      "name": "Dot Barrett",
+      "series": "Mashle",
+      "rarity": "rara",
+      "sat": 0.132,
+      "clase": "palido"
+    },
+    {
+      "name": "Lemon Irvine",
+      "series": "Mashle",
+      "rarity": "comun",
+      "sat": 0.121,
+      "clase": "palido"
+    },
+    {
+      "name": "Innocent Zero",
+      "series": "Mashle",
+      "rarity": "legendaria",
+      "sat": 0.211,
+      "clase": "color"
+    },
+    {
+      "name": "Abel Walker",
+      "series": "Mashle",
+      "rarity": "epica",
+      "sat": 0.12,
+      "clase": "palido"
+    },
+    {
+      "name": "Wahlberg Baigan",
+      "series": "Mashle",
+      "rarity": "legendaria",
+      "sat": 0.181,
+      "clase": "color"
+    },
+    {
+      "name": "Ryoh Grantz",
+      "series": "Mashle",
+      "rarity": "epica",
+      "sat": 0.128,
+      "clase": "palido"
+    },
+    {
+      "name": "Orter Madl",
+      "series": "Mashle",
+      "rarity": "epica",
+      "sat": 0.223,
+      "clase": "color"
+    },
+    {
+      "name": "Baki Hanma",
+      "series": "Baki",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Yujiro Hanma",
+      "series": "Baki",
+      "rarity": "mitica",
+      "sat": 0.336,
+      "clase": "color"
+    },
+    {
+      "name": "Jack Hanma",
+      "series": "Baki",
+      "rarity": "epica",
+      "sat": 0.202,
+      "clase": "color"
+    },
+    {
+      "name": "Doppo Orochi",
+      "series": "Baki",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kaoru Hanayama",
+      "series": "Baki",
+      "rarity": "epica",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Retsu Kaioh",
+      "series": "Baki",
+      "rarity": "epica",
+      "sat": 0.287,
+      "clase": "color"
+    },
+    {
+      "name": "Katsumi Orochi",
+      "series": "Baki",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Gouki Shibukawa",
+      "series": "Baki",
+      "rarity": "rara",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Pickle",
+      "series": "Baki",
+      "rarity": "legendaria",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Kureha Shinogi",
+      "series": "Baki",
+      "rarity": "rara",
+      "sat": 0.163,
+      "clase": "palido"
+    },
+    {
+      "name": "Lü Bu",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Thor",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.081,
+      "clase": "palido"
+    },
+    {
+      "name": "Zeus",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.026,
+      "clase": "byn"
+    },
+    {
+      "name": "Kojiro Sasaki",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.188,
+      "clase": "color"
+    },
+    {
+      "name": "Poseidon",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.089,
+      "clase": "palido"
+    },
+    {
+      "name": "Heracles",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.126,
+      "clase": "palido"
+    },
+    {
+      "name": "Shiva",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Buddha",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.152,
+      "clase": "palido"
+    },
+    {
+      "name": "Qin Shi Huang",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Hades",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.08,
+      "clase": "byn"
+    },
+    {
+      "name": "Beelzebub",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.11,
+      "clase": "palido"
+    },
+    {
+      "name": "Nikola Tesla",
+      "series": "Record of Ragnarok",
+      "rarity": "epica",
+      "sat": 0.053,
+      "clase": "byn"
+    },
+    {
+      "name": "Brunhilde",
+      "series": "Record of Ragnarok",
+      "rarity": "epica",
+      "sat": 0.118,
+      "clase": "palido"
+    },
+    {
+      "name": "Odin",
+      "series": "Record of Ragnarok",
+      "rarity": "legendaria",
+      "sat": 0.054,
+      "clase": "byn"
+    },
+    {
+      "name": "Saber",
+      "series": "Fate",
+      "rarity": "legendaria",
+      "sat": 0.159,
+      "clase": "palido"
+    },
+    {
+      "name": "Archer",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.423,
+      "clase": "color"
+    },
+    {
+      "name": "Rin Tohsaka",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.182,
+      "clase": "color"
+    },
+    {
+      "name": "Shirou Emiya",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.154,
+      "clase": "palido"
+    },
+    {
+      "name": "Sakura Matou",
+      "series": "Fate",
+      "rarity": "rara",
+      "sat": 0.072,
+      "clase": "byn"
+    },
+    {
+      "name": "Gilgamesh",
+      "series": "Fate",
+      "rarity": "legendaria",
+      "sat": 0.294,
+      "clase": "color"
+    },
+    {
+      "name": "Lancer",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.435,
+      "clase": "color"
+    },
+    {
+      "name": "Rider",
+      "series": "Fate",
+      "rarity": "rara",
+      "sat": 0.355,
+      "clase": "color"
+    },
+    {
+      "name": "Berserker",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.511,
+      "clase": "color"
+    },
+    {
+      "name": "Kirei Kotomine",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.19,
+      "clase": "color"
+    },
+    {
+      "name": "Illyasviel von Einzbern",
+      "series": "Fate",
+      "rarity": "epica",
+      "sat": 0.129,
+      "clase": "palido"
+    },
+    {
+      "name": "Kiritsugu Emiya",
+      "series": "Fate",
+      "rarity": "legendaria",
+      "sat": 0.036,
+      "clase": "byn"
+    },
+    {
+      "name": "Bulbasaur",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.174,
+      "clase": "palido"
+    },
+    {
+      "name": "Ivysaur",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.181,
+      "clase": "color"
+    },
+    {
+      "name": "Squirtle",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.179,
+      "clase": "palido"
+    },
+    {
+      "name": "Wartortle",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.102,
+      "clase": "palido"
+    },
+    {
+      "name": "Charmander",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.154,
+      "clase": "palido"
+    },
+    {
+      "name": "Charmeleon",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.17,
+      "clase": "palido"
+    },
+    {
+      "name": "Caterpie",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.245,
+      "clase": "color"
+    },
+    {
+      "name": "Metapod",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.174,
+      "clase": "palido"
+    },
+    {
+      "name": "Butterfree",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.056,
+      "clase": "byn"
+    },
+    {
+      "name": "Weedle",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.111,
+      "clase": "palido"
+    },
+    {
+      "name": "Kakuna",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.166,
+      "clase": "palido"
+    },
+    {
+      "name": "Beedrill",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.073,
+      "clase": "byn"
+    },
+    {
+      "name": "Pidgey",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.136,
+      "clase": "palido"
+    },
+    {
+      "name": "Pidgeotto",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.101,
+      "clase": "palido"
+    },
+    {
+      "name": "Pidgeot",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.107,
+      "clase": "palido"
+    },
+    {
+      "name": "Rattata",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.067,
+      "clase": "byn"
+    },
+    {
+      "name": "Raticate",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.164,
+      "clase": "palido"
+    },
+    {
+      "name": "Spearow",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.142,
+      "clase": "palido"
+    },
+    {
+      "name": "Fearow",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.295,
+      "clase": "color"
+    },
+    {
+      "name": "Ekans",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.359,
+      "clase": "color"
+    },
+    {
+      "name": "Arbok",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.208,
+      "clase": "color"
+    },
+    {
+      "name": "Raichu",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.104,
+      "clase": "palido"
+    },
+    {
+      "name": "Sandshrew",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.151,
+      "clase": "palido"
+    },
+    {
+      "name": "Sandslash",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "Nidorina",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.104,
+      "clase": "palido"
+    },
+    {
+      "name": "Nidoqueen",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.148,
+      "clase": "palido"
+    },
+    {
+      "name": "Nidorino",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.084,
+      "clase": "palido"
+    },
+    {
+      "name": "Nidoking",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Clefairy",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.097,
+      "clase": "palido"
+    },
+    {
+      "name": "Clefable",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.145,
+      "clase": "palido"
+    },
+    {
+      "name": "Vulpix",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.226,
+      "clase": "color"
+    },
+    {
+      "name": "Ninetales",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.182,
+      "clase": "color"
+    },
+    {
+      "name": "Jigglypuff",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.095,
+      "clase": "palido"
+    },
+    {
+      "name": "Wigglytuff",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.175,
+      "clase": "palido"
+    },
+    {
+      "name": "Zubat",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.094,
+      "clase": "palido"
+    },
+    {
+      "name": "Golbat",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.261,
+      "clase": "color"
+    },
+    {
+      "name": "Oddish",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.176,
+      "clase": "palido"
+    },
+    {
+      "name": "Gloom",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.232,
+      "clase": "color"
+    },
+    {
+      "name": "Vileplume",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.173,
+      "clase": "palido"
+    },
+    {
+      "name": "Paras",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.169,
+      "clase": "palido"
+    },
+    {
+      "name": "Parasect",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.205,
+      "clase": "color"
+    },
+    {
+      "name": "Venonat",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.134,
+      "clase": "palido"
+    },
+    {
+      "name": "Venomoth",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.027,
+      "clase": "byn"
+    },
+    {
+      "name": "Diglett",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "Dugtrio",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.106,
+      "clase": "palido"
+    },
+    {
+      "name": "Persian",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.065,
+      "clase": "byn"
+    },
+    {
+      "name": "Psyduck",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.324,
+      "clase": "color"
+    },
+    {
+      "name": "Golduck",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.143,
+      "clase": "palido"
+    },
+    {
+      "name": "Mankey",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.047,
+      "clase": "byn"
+    },
+    {
+      "name": "Primeape",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.119,
+      "clase": "palido"
+    },
+    {
+      "name": "Growlithe",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.139,
+      "clase": "palido"
+    },
+    {
+      "name": "Arcanine",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.133,
+      "clase": "palido"
+    },
+    {
+      "name": "Poliwag",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.102,
+      "clase": "palido"
+    },
+    {
+      "name": "Poliwhirl",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.1,
+      "clase": "palido"
+    },
+    {
+      "name": "Poliwrath",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Abra",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.158,
+      "clase": "palido"
+    },
+    {
+      "name": "Kadabra",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.242,
+      "clase": "color"
+    },
+    {
+      "name": "Alakazam",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.207,
+      "clase": "color"
+    },
+    {
+      "name": "Machop",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.104,
+      "clase": "palido"
+    },
+    {
+      "name": "Machoke",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.086,
+      "clase": "palido"
+    },
+    {
+      "name": "Machamp",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.065,
+      "clase": "byn"
+    },
+    {
+      "name": "Bellsprout",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.081,
+      "clase": "palido"
+    },
+    {
+      "name": "Weepinbell",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.108,
+      "clase": "palido"
+    },
+    {
+      "name": "Victreebel",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.21,
+      "clase": "color"
+    },
+    {
+      "name": "Tentacool",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.092,
+      "clase": "palido"
+    },
+    {
+      "name": "Tentacruel",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.101,
+      "clase": "palido"
+    },
+    {
+      "name": "Geodude",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.039,
+      "clase": "byn"
+    },
+    {
+      "name": "Graveler",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.076,
+      "clase": "byn"
+    },
+    {
+      "name": "Golem",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.044,
+      "clase": "byn"
+    },
+    {
+      "name": "Ponyta",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.272,
+      "clase": "color"
+    },
+    {
+      "name": "Helmeppo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.244,
+      "clase": "color"
+    },
+    {
+      "name": "Hina",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.295,
+      "clase": "color"
+    },
+    {
+      "name": "Bellamy",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.294,
+      "clase": "color"
+    },
+    {
+      "name": "Don Krieg",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.273,
+      "clase": "color"
+    },
+    {
+      "name": "Gin",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.29,
+      "clase": "color"
+    },
+    {
+      "name": "Kuro",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.108,
+      "clase": "palido"
+    },
+    {
+      "name": "Jango",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.388,
+      "clase": "color"
+    },
+    {
+      "name": "Alvida",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.436,
+      "clase": "color"
+    },
+    {
+      "name": "Kaya",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.015,
+      "clase": "byn"
+    },
+    {
+      "name": "Merry",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.387,
+      "clase": "color"
+    },
+    {
+      "name": "Yasopp",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.331,
+      "clase": "color"
+    },
+    {
+      "name": "Lucky Roux",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.157,
+      "clase": "palido"
+    },
+    {
+      "name": "Rockstar",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.332,
+      "clase": "color"
+    },
+    {
+      "name": "Igaram",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.154,
+      "clase": "palido"
+    },
+    {
+      "name": "Chaka",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.266,
+      "clase": "color"
+    },
+    {
+      "name": "Pell",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.208,
+      "clase": "color"
+    },
+    {
+      "name": "Koza",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.171,
+      "clase": "palido"
+    },
+    {
+      "name": "Dalton",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.298,
+      "clase": "color"
+    },
+    {
+      "name": "Kureha",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.494,
+      "clase": "color"
+    },
+    {
+      "name": "Hiluluk",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.311,
+      "clase": "color"
+    },
+    {
+      "name": "Wapol",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.464,
+      "clase": "color"
+    },
+    {
+      "name": "Morgan",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.273,
+      "clase": "color"
+    },
+    {
+      "name": "Hody Jones",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.22,
+      "clase": "color"
+    },
+    {
+      "name": "Shirahoshi",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.264,
+      "clase": "color"
+    },
+    {
+      "name": "Neptune",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.435,
+      "clase": "color"
+    },
+    {
+      "name": "Vergo",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.302,
+      "clase": "color"
+    },
+    {
+      "name": "Monet",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.172,
+      "clase": "palido"
+    },
+    {
+      "name": "Baby 5",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.38,
+      "clase": "color"
+    },
+    {
+      "name": "Buffalo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.544,
+      "clase": "color"
+    },
+    {
+      "name": "Senor Pink",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.399,
+      "clase": "color"
+    },
+    {
+      "name": "Gladius",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.371,
+      "clase": "color"
+    },
+    {
+      "name": "Trebol",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.304,
+      "clase": "color"
+    },
+    {
+      "name": "Diamante",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.32,
+      "clase": "color"
+    },
+    {
+      "name": "Pica",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.516,
+      "clase": "color"
+    },
+    {
+      "name": "Galdino",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.206,
+      "clase": "color"
+    },
+    {
+      "name": "Daz Bonez",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.229,
+      "clase": "color"
+    },
+    {
+      "name": "Zala",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.325,
+      "clase": "color"
+    },
+    {
+      "name": "Marianne",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.349,
+      "clase": "color"
+    },
+    {
+      "name": "Mr. 4",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.34,
+      "clase": "color"
+    },
+    {
+      "name": "Miss Merry Christmas",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.328,
+      "clase": "color"
+    },
+    {
+      "name": "Iruka Umino",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Ebisu",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.331,
+      "clase": "color"
+    },
+    {
+      "name": "Anko Mitarashi",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.223,
+      "clase": "color"
+    },
+    {
+      "name": "Kurenai Yuhi",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.208,
+      "clase": "color"
+    },
+    {
+      "name": "Danzo Shimura",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Fugaku Uchiha",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.227,
+      "clase": "color"
+    },
+    {
+      "name": "Mikoto Uchiha",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.176,
+      "clase": "palido"
+    },
+    {
+      "name": "Rin Nohara",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.062,
+      "clase": "byn"
+    },
+    {
+      "name": "Chiyo",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.206,
+      "clase": "color"
+    },
+    {
+      "name": "Shizune",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.229,
+      "clase": "color"
+    },
+    {
+      "name": "Inoichi Yamanaka",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.089,
+      "clase": "palido"
+    },
+    {
+      "name": "Shikaku Nara",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.306,
+      "clase": "color"
+    },
+    {
+      "name": "Choza Akimichi",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.388,
+      "clase": "color"
+    },
+    {
+      "name": "Hiashi Hyuga",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.32,
+      "clase": "color"
+    },
+    {
+      "name": "Hizashi Hyuga",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.279,
+      "clase": "color"
+    },
+    {
+      "name": "Hanabi Hyuga",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.265,
+      "clase": "color"
+    },
+    {
+      "name": "Aoba Yamashiro",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.258,
+      "clase": "color"
+    },
+    {
+      "name": "Raido Namiashi",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.32,
+      "clase": "color"
+    },
+    {
+      "name": "Genma Shiranui",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.206,
+      "clase": "color"
+    },
+    {
+      "name": "Hayate Gekko",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.257,
+      "clase": "color"
+    },
+    {
+      "name": "Izuru Kira",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.284,
+      "clase": "color"
+    },
+    {
+      "name": "Tetsuzaemon Iba",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.232,
+      "clase": "color"
+    },
+    {
+      "name": "Marechiyo Omaeda",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.314,
+      "clase": "color"
+    },
+    {
+      "name": "Isane Kotetsu",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.209,
+      "clase": "color"
+    },
+    {
+      "name": "Kiyone Kotetsu",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.323,
+      "clase": "color"
+    },
+    {
+      "name": "Yumichika Ayasegawa",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.122,
+      "clase": "palido"
+    },
+    {
+      "name": "Hanataro Yamada",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.292,
+      "clase": "color"
+    },
+    {
+      "name": "Momo Hinamori",
+      "series": "Bleach",
+      "rarity": "rara",
+      "sat": 0.292,
+      "clase": "color"
+    },
+    {
+      "name": "Jinta Hanakari",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.332,
+      "clase": "color"
+    },
+    {
+      "name": "Ururu Tsumugiya",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.218,
+      "clase": "color"
+    },
+    {
+      "name": "Keigo Asano",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.25,
+      "clase": "color"
+    },
+    {
+      "name": "Mizuiro Kojima",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.23,
+      "clase": "color"
+    },
+    {
+      "name": "Karin Kurosaki",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.1,
+      "clase": "palido"
+    },
+    {
+      "name": "Yuzu Kurosaki",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.158,
+      "clase": "palido"
+    },
+    {
+      "name": "Launch",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.305,
+      "clase": "color"
+    },
+    {
+      "name": "Yajirobe",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.394,
+      "clase": "color"
+    },
+    {
+      "name": "Dende",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.681,
+      "clase": "color"
+    },
+    {
+      "name": "Mr. Satan",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.271,
+      "clase": "color"
+    },
+    {
+      "name": "Android 19",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.554,
+      "clase": "color"
+    },
+    {
+      "name": "Cell Jr.",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.616,
+      "clase": "color"
+    },
+    {
+      "name": "Pikkon",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.361,
+      "clase": "color"
+    },
+    {
+      "name": "Kibito",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.623,
+      "clase": "color"
+    },
+    {
+      "name": "Elder Kai",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.517,
+      "clase": "color"
+    },
+    {
+      "name": "Pan",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.119,
+      "clase": "palido"
+    },
+    {
+      "name": "Uub",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.422,
+      "clase": "color"
+    },
+    {
+      "name": "Farfetch'd",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.103,
+      "clase": "palido"
+    },
+    {
+      "name": "Doduo",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.192,
+      "clase": "color"
+    },
+    {
+      "name": "Dodrio",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.104,
+      "clase": "palido"
+    },
+    {
+      "name": "Seel",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.033,
+      "clase": "byn"
+    },
+    {
+      "name": "Dewgong",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.043,
+      "clase": "byn"
+    },
+    {
+      "name": "Grimer",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.114,
+      "clase": "palido"
+    },
+    {
+      "name": "Muk",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.029,
+      "clase": "byn"
+    },
+    {
+      "name": "Shellder",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.096,
+      "clase": "palido"
+    },
+    {
+      "name": "Cloyster",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.094,
+      "clase": "palido"
+    },
+    {
+      "name": "Gastly",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.125,
+      "clase": "palido"
+    },
+    {
+      "name": "Haunter",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.056,
+      "clase": "byn"
+    },
+    {
+      "name": "Onix",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.035,
+      "clase": "byn"
+    },
+    {
+      "name": "Drowzee",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.18,
+      "clase": "color"
+    },
+    {
+      "name": "Hypno",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.203,
+      "clase": "color"
+    },
+    {
+      "name": "Krabby",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.1,
+      "clase": "palido"
+    },
+    {
+      "name": "Kingler",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.087,
+      "clase": "palido"
+    },
+    {
+      "name": "Voltorb",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.166,
+      "clase": "palido"
+    },
+    {
+      "name": "Electrode",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.076,
+      "clase": "byn"
+    },
+    {
+      "name": "Exeggcute",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.047,
+      "clase": "byn"
+    },
+    {
+      "name": "Exeggutor",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Cubone",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.146,
+      "clase": "palido"
+    },
+    {
+      "name": "Marowak",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.091,
+      "clase": "palido"
+    },
+    {
+      "name": "Hitmonlee",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.079,
+      "clase": "byn"
+    },
+    {
+      "name": "Hitmonchan",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.096,
+      "clase": "palido"
+    },
+    {
+      "name": "Lickitung",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.121,
+      "clase": "palido"
+    },
+    {
+      "name": "Koffing",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.11,
+      "clase": "palido"
+    },
+    {
+      "name": "Weezing",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.149,
+      "clase": "palido"
+    },
+    {
+      "name": "Rhyhorn",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.063,
+      "clase": "byn"
+    },
+    {
+      "name": "Rhydon",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.052,
+      "clase": "byn"
+    },
+    {
+      "name": "Chansey",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.096,
+      "clase": "palido"
+    },
+    {
+      "name": "Tangela",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.248,
+      "clase": "color"
+    },
+    {
+      "name": "Kangaskhan",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.111,
+      "clase": "palido"
+    },
+    {
+      "name": "Horsea",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.199,
+      "clase": "color"
+    },
+    {
+      "name": "Seadra",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.114,
+      "clase": "palido"
+    },
+    {
+      "name": "Goldeen",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.07,
+      "clase": "byn"
+    },
+    {
+      "name": "Seaking",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.083,
+      "clase": "palido"
+    },
+    {
+      "name": "Staryu",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Starmie",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.095,
+      "clase": "palido"
+    },
+    {
+      "name": "Mr. Mime",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.11,
+      "clase": "palido"
+    },
+    {
+      "name": "Scyther",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Jynx",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.123,
+      "clase": "palido"
+    },
+    {
+      "name": "Electabuzz",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.123,
+      "clase": "palido"
+    },
+    {
+      "name": "Magmar",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.205,
+      "clase": "color"
+    },
+    {
+      "name": "Pinsir",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.028,
+      "clase": "byn"
+    },
+    {
+      "name": "Tauros",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.09,
+      "clase": "palido"
+    },
+    {
+      "name": "Magikarp",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.519,
+      "clase": "color"
+    },
+    {
+      "name": "Ditto",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.084,
+      "clase": "palido"
+    },
+    {
+      "name": "Porygon",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.16,
+      "clase": "palido"
+    },
+    {
+      "name": "Omanyte",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.12,
+      "clase": "palido"
+    },
+    {
+      "name": "Omastar",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.118,
+      "clase": "palido"
+    },
+    {
+      "name": "Kabuto",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.171,
+      "clase": "palido"
+    },
+    {
+      "name": "Kabutops",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.108,
+      "clase": "palido"
+    },
+    {
+      "name": "Aerodactyl",
+      "series": "Pokémon",
+      "rarity": "epica",
+      "sat": 0.026,
+      "clase": "byn"
+    },
+    {
+      "name": "Articuno",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.193,
+      "clase": "color"
+    },
+    {
+      "name": "Zapdos",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.12,
+      "clase": "palido"
+    },
+    {
+      "name": "Moltres",
+      "series": "Pokémon",
+      "rarity": "legendaria",
+      "sat": 0.098,
+      "clase": "palido"
+    },
+    {
+      "name": "Dratini",
+      "series": "Pokémon",
+      "rarity": "comun",
+      "sat": 0.044,
+      "clase": "byn"
+    },
+    {
+      "name": "Dragonair",
+      "series": "Pokémon",
+      "rarity": "rara",
+      "sat": 0.095,
+      "clase": "palido"
+    },
+    {
+      "name": "Chess",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.291,
+      "clase": "color"
+    },
+    {
+      "name": "Kuromarimo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.342,
+      "clase": "color"
+    },
+    {
+      "name": "Fullbody",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.2,
+      "clase": "color"
+    },
+    {
+      "name": "Pearl",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.24,
+      "clase": "color"
+    },
+    {
+      "name": "Fukaboshi",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.283,
+      "clase": "color"
+    },
+    {
+      "name": "Caribou",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.43,
+      "clase": "color"
+    },
+    {
+      "name": "Jora",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.457,
+      "clase": "color"
+    },
+    {
+      "name": "Lao G",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.326,
+      "clase": "color"
+    },
+    {
+      "name": "Dellinger",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.322,
+      "clase": "color"
+    },
+    {
+      "name": "Machvise",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Rebecca",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.414,
+      "clase": "color"
+    },
+    {
+      "name": "Kyros",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.492,
+      "clase": "color"
+    },
+    {
+      "name": "Viola",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.408,
+      "clase": "color"
+    },
+    {
+      "name": "Fisher Tiger",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.238,
+      "clase": "color"
+    },
+    {
+      "name": "Zeo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.243,
+      "clase": "color"
+    },
+    {
+      "name": "Ikaros Much",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.07,
+      "clase": "byn"
+    },
+    {
+      "name": "Dosun",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.305,
+      "clase": "color"
+    },
+    {
+      "name": "Daruma",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.278,
+      "clase": "color"
+    },
+    {
+      "name": "Hyouzou",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.243,
+      "clase": "color"
+    },
+    {
+      "name": "Vander Decken IX",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.23,
+      "clase": "color"
+    },
+    {
+      "name": "Coribou",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.155,
+      "clase": "palido"
+    },
+    {
+      "name": "Cavendish",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.318,
+      "clase": "color"
+    },
+    {
+      "name": "Bartolomeo",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.439,
+      "clase": "color"
+    },
+    {
+      "name": "Don Chinjao",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.293,
+      "clase": "color"
+    },
+    {
+      "name": "Hajrudin",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.37,
+      "clase": "color"
+    },
+    {
+      "name": "Ideo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Leo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.477,
+      "clase": "color"
+    },
+    {
+      "name": "Mansherry",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.36,
+      "clase": "color"
+    },
+    {
+      "name": "Inuarashi",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.433,
+      "clase": "color"
+    },
+    {
+      "name": "Nekomamushi",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.578,
+      "clase": "color"
+    },
+    {
+      "name": "Pedro",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.456,
+      "clase": "color"
+    },
+    {
+      "name": "Kanjuro",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.49,
+      "clase": "color"
+    },
+    {
+      "name": "Raizo",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.441,
+      "clase": "color"
+    },
+    {
+      "name": "Momonosuke",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0.32,
+      "clase": "color"
+    },
+    {
+      "name": "Sentomaru",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.288,
+      "clase": "color"
+    },
+    {
+      "name": "Hannyabal",
+      "series": "One Piece",
+      "rarity": "comun",
+      "sat": 0,
+      "clase": "byn"
+    },
+    {
+      "name": "Shiryu",
+      "series": "One Piece",
+      "rarity": "epica",
+      "sat": 0.42,
+      "clase": "color"
+    },
+    {
+      "name": "Jesus Burgess",
+      "series": "One Piece",
+      "rarity": "rara",
+      "sat": 0.431,
+      "clase": "color"
+    },
+    {
+      "name": "Tazuna",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.236,
+      "clase": "color"
+    },
+    {
+      "name": "Inari",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.329,
+      "clase": "color"
+    },
+    {
+      "name": "Tsunami",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.265,
+      "clase": "color"
+    },
+    {
+      "name": "Gato",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.153,
+      "clase": "palido"
+    },
+    {
+      "name": "Yashamaru",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.32,
+      "clase": "color"
+    },
+    {
+      "name": "Karura",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.263,
+      "clase": "color"
+    },
+    {
+      "name": "Rasa",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.469,
+      "clase": "color"
+    },
+    {
+      "name": "Yagura",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.347,
+      "clase": "color"
+    },
+    {
+      "name": "Utakata",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.461,
+      "clase": "color"
+    },
+    {
+      "name": "Han",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.374,
+      "clase": "color"
+    },
+    {
+      "name": "Roshi",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.25,
+      "clase": "color"
+    },
+    {
+      "name": "Yugito Nii",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.477,
+      "clase": "color"
+    },
+    {
+      "name": "Mei Terumi",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.553,
+      "clase": "color"
+    },
+    {
+      "name": "Ao",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.11,
+      "clase": "palido"
+    },
+    {
+      "name": "Chojuro",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.157,
+      "clase": "palido"
+    },
+    {
+      "name": "Darui",
+      "series": "Naruto",
+      "rarity": "epica",
+      "sat": 0.267,
+      "clase": "color"
+    },
+    {
+      "name": "C",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.344,
+      "clase": "color"
+    },
+    {
+      "name": "Mabui",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.432,
+      "clase": "color"
+    },
+    {
+      "name": "Samui",
+      "series": "Naruto",
+      "rarity": "rara",
+      "sat": 0.279,
+      "clase": "color"
+    },
+    {
+      "name": "Atsui",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.255,
+      "clase": "color"
+    },
+    {
+      "name": "Karui",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.351,
+      "clase": "color"
+    },
+    {
+      "name": "Omoi",
+      "series": "Naruto",
+      "rarity": "comun",
+      "sat": 0.173,
+      "clase": "palido"
+    },
+    {
+      "name": "Oolong",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.463,
+      "clase": "color"
+    },
+    {
+      "name": "Puar",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.583,
+      "clase": "color"
+    },
+    {
+      "name": "Bra",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.693,
+      "clase": "color"
+    },
+    {
+      "name": "Marron",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.428,
+      "clase": "color"
+    },
+    {
+      "name": "Garlic Jr.",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.546,
+      "clase": "color"
+    },
+    {
+      "name": "Dr. Gero",
+      "series": "Dragon Ball",
+      "rarity": "rara",
+      "sat": 0.54,
+      "clase": "color"
+    },
+    {
+      "name": "Grand Kai",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.346,
+      "clase": "color"
+    },
+    {
+      "name": "Giru",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.441,
+      "clase": "color"
+    },
+    {
+      "name": "Ledgic",
+      "series": "Dragon Ball",
+      "rarity": "comun",
+      "sat": 0.547,
+      "clase": "color"
+    },
+    {
+      "name": "Chizuru Honsho",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.395,
+      "clase": "color"
+    },
+    {
+      "name": "Kanae Katagiri",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.348,
+      "clase": "color"
+    },
+    {
+      "name": "Ryunosuke Yuki",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.118,
+      "clase": "palido"
+    },
+    {
+      "name": "Shino Madarame",
+      "series": "Bleach",
+      "rarity": "comun",
+      "sat": 0.292,
+      "clase": "color"
+    }
+  ]
+}

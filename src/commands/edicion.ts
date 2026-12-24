@@ -45,7 +45,7 @@ async function sendAudio(ctx: CommandContext, file: string): Promise<void> {
 export const edicionCommands: CommandDef[] = [
   {
     name: 'sinfranjas',
-    description: 'Sacar las franjas pretas (letterbox) de un video o sticker.',
+    description: 'Quitar las franjas negras (letterbox) de un video o sticker.',
     usage: '/sinfranjas (respondiendo un video o sticker)',
     category: 'utilidades',
     handler: async (ctx) => {
@@ -57,7 +57,7 @@ export const edicionCommands: CommandDef[] = [
       try {
         const out = await removeLetterbox(input.path, ctx.config.tempDir);
         if (!out) {
-          await ctx.reply('Ese video no tiene franjas pretas. Ya está completo.');
+          await ctx.reply('Ese video no tiene franjas negras. Ya está completo.');
           return;
         }
         await sendVideo(ctx, out, '✂️ Sin franjas. Así queda completo.');
@@ -65,7 +65,7 @@ export const edicionCommands: CommandDef[] = [
       } catch (err) {
         log.error({ err }, 'Error en /sinfranjas');
         const e = err as Error;
-        if (e.message === 'TOO_BIG') await ctx.reply('El resultado quedó mucho pesado para el WhatsApp (más de 64 MB).');
+        if (e.message === 'TOO_BIG') await ctx.reply('El resultado quedó demasiado pesado para WhatsApp (más de 64 MB).');
         else await ctx.reply('No conseguí sacar las franjas de ese video. Intenta con otro.');
       } finally {
         safeUnlink(input.path);
@@ -100,8 +100,8 @@ export const edicionCommands: CommandDef[] = [
       } catch (err) {
         log.error({ err }, 'Error en /volumen');
         const e = err as Error;
-        if (e.message === 'TOO_BIG') await ctx.reply('El resultado quedó mucho pesado para el WhatsApp (más de 64 MB).');
-        else await ctx.reply('No conseguí cambiar el volume de esto.');
+        if (e.message === 'TOO_BIG') await ctx.reply('El resultado quedó demasiado pesado para WhatsApp (más de 64 MB).');
+        else await ctx.reply('No pude cambiar el volumen de esto.');
       } finally {
         safeUnlink(input.path);
       }
@@ -125,7 +125,7 @@ export const edicionCommands: CommandDef[] = [
       }
       const input = await getMediaInput(ctx, ['video', 'audio']);
       if (!input) {
-        await ctx.reply('Responde un video o audio con /cortar <início> <fin>.');
+        await ctx.reply('Responde un video o audio con /cortar <inicio> <fin>.');
         return;
       }
       try {
@@ -140,7 +140,7 @@ export const edicionCommands: CommandDef[] = [
       } catch (err) {
         log.error({ err }, 'Error en /cortar');
         const e = err as Error;
-        if (e.message === 'TOO_BIG') await ctx.reply('El resultado quedó mucho pesado para el WhatsApp (más de 64 MB).');
+        if (e.message === 'TOO_BIG') await ctx.reply('El resultado quedó demasiado pesado para WhatsApp (más de 64 MB).');
         else await ctx.reply('No conseguí cortar eso. Intenta con otro.');
       } finally {
         safeUnlink(input.path);
@@ -166,7 +166,7 @@ export const edicionCommands: CommandDef[] = [
       } catch (err) {
         log.error({ err }, 'Error en /tomp3');
         const e = err as Error;
-        if (e.message === 'TOO_BIG') await ctx.reply('El audio quedó mucho pesado para el WhatsApp (más de 64 MB).');
+        if (e.message === 'TOO_BIG') await ctx.reply('El audio quedó demasiado pesado para WhatsApp (más de 64 MB).');
         else await ctx.reply('No conseguí sacar el audio de ese video.');
       } finally {
         safeUnlink(input.path);
@@ -191,8 +191,8 @@ export const edicionCommands: CommandDef[] = [
       } catch (err) {
         log.error({ err }, 'Error en /tomp4');
         const e = err as Error;
-        if (e.message === 'TOO_BIG') await ctx.reply('El video quedó mucho pesado para el WhatsApp (más de 64 MB).');
-        else await ctx.reply('No conseguí converter eso para video.');
+        if (e.message === 'TOO_BIG') await ctx.reply('El video quedó demasiado pesado para WhatsApp (más de 64 MB).');
+        else await ctx.reply('No pude convertir eso a video.');
       } finally {
         safeUnlink(input.path);
       }
@@ -218,13 +218,13 @@ export const edicionCommands: CommandDef[] = [
           ctx,
           out,
           `🗜️ *Comprimido.*\n\n• Antes: ${(before / 1024).toFixed(0)} kB\n• Ahora: ${(after / 1024).toFixed(0)} kB` +
-            (duration ? `\n• Duração: ${formatTime(duration)}` : ''),
+            (duration ? `\n• Duración: ${formatTime(duration)}` : ''),
         );
         safeUnlink(out);
       } catch (err) {
         log.error({ err }, 'Error en /quality');
         const e = err as Error;
-        if (e.message === 'TOO_BIG') await ctx.reply('El video quedó mucho pesado para el WhatsApp (más de 64 MB).');
+        if (e.message === 'TOO_BIG') await ctx.reply('El video quedó demasiado pesado para WhatsApp (más de 64 MB).');
         else await ctx.reply('No conseguí comprimir ese video. Intenta con otro.');
       } finally {
         safeUnlink(input.path);

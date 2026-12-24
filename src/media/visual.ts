@@ -20,6 +20,8 @@
  * monocromo y se colorean con fill.
  */
 import sharp from 'sharp';
+import fs from 'fs';
+import path from 'path';
 import type { WASocket } from '@whiskeysockets/baileys';
 import type { CommandContext } from '../types';
 import { cardValue, cardSuit, blackjackValue, HANGMAN_MAX_WRONG, type HangmanState } from '../social/games';
@@ -36,13 +38,18 @@ export const VISUAL_SIZES = {
   duel: { w: 800, h: 380 },
 } as const;
 
-const FONT = 'sans-serif';
+const FONT = 'Montserrat, sans-serif';
 const GOLD = '#d4af37';
 const GOLD_BRIGHT = '#ffd700';
 const WHITE = '#ffffff';
 const MUTED = '#b0b7c3';
 const DARK_BG_1 = '#23203a';
 const DARK_BG_2 = '#14101f';
+/* Identidad CHAKA BOT (paleta del panel): violeta + lima + magenta. */
+const VIOLET = '#7c3aed';
+const VIOLET_DEEP = '#2a1650';
+const LIME = '#a3e635';
+const MAGENTA = '#ec4899';
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -72,14 +79,48 @@ function luminance(hex: string): number {
   return 0.2126 * f((n >> 16) & 0xff) + 0.7152 * f((n >> 8) & 0xff) + 0.0722 * f(n & 0xff);
 }
 
-/** Tamaño de fuente para que el texto quepa en maxWidth (DejaVu bold ≈ 0.62em por carácter). */
+/** Tamaño de fuente para que el texto quepa en maxWidth (Montserrat bold ≈ 0.66em por carácter). */
 function fitFontSize(text: string, maxWidth: number, baseSize: number, minSize = 24): number {
-  const size = Math.floor(maxWidth / (Math.max(1, text.length) * 0.62));
+  const size = Math.floor(maxWidth / (Math.max(1, text.length) * 0.66));
   return Math.max(minSize, Math.min(baseSize, size));
 }
 
 async function svgToPng(svg: string): Promise<Buffer> {
   return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+/**
+ * Foto real de fundo (Dotonbori, Osaka, à noite — Wikimedia Commons, CC BY-SA,
+ * `assets/images/menu-bg.jpg`): rua de neon, a cara da Ciudad Neón. Carregada
+ * uma vez e cacheada; se o arquivo não existir (ex.: deploy antigo), volta
+ * null e cada render usa o gradiente de antes. Nunca lança.
+ */
+let menuBgCache: Buffer | null | undefined;
+async function menuBackground(w: number, h: number): Promise<Buffer | null> {
+  if (menuBgCache === undefined) {
+    menuBgCache = null;
+    const candidates = [
+      path.resolve(process.cwd(), 'assets/images/menu-bg.jpg'),
+      path.resolve(__dirname, '../../../assets/images/menu-bg.jpg'),
+      path.resolve(__dirname, '../../assets/images/menu-bg.jpg'),
+    ];
+    for (const p of candidates) {
+      try {
+        if (fs.existsSync(p)) {
+          menuBgCache = fs.readFileSync(p);
+          break;
+        }
+      } catch {
+        /* probar el siguiente */
+      }
+    }
+  }
+  if (!menuBgCache) return null;
+  try {
+    return await sharp(menuBgCache).resize(w, h, { fit: 'cover', position: 'centre' }).jpeg({ quality: 82 }).toBuffer();
+  } catch {
+    return null;
+  }
 }
 
 function linearGradient(id: string, from: string, to: string): string {
@@ -217,41 +258,56 @@ export async function sendImage(
 
 /* ---------------- 1. banner del /menu ---------------- */
 
-/** Banner de apertura del menú: nombre, nº de comandos y categorías. */
-export async function renderMenuBanner(totalCommands: number, chips: string[]): Promise<Buffer> {
+/**
+ * Banner de apertura del menú — póster/capa, no lista de texto.
+ *
+ * El diseño anterior era texto corrido + rejilla de chips sobre un fondo
+ * plano y se veía como una captura de pantalla. Este es una portada:
+ * marca gigante a la izquierda, número héroe (total de comandos) en un
+ * medallón a la derecha y una sola línea de tagline. Las categorías van
+ * en el texto del /menu (caption), nunca dibujadas en la imagen.
+ */
+export async function renderMenuBanner(totalCommands: number, _chips: string[]): Promise<Buffer> {
   const { w, h } = VISUAL_SIZES.menuBanner;
-  const parts: string[] = [
-    linearGradient('bg', DARK_BG_1, DARK_BG_2),
-    `<rect width="${w}" height="${h}" fill="url(#bg)"/>`,
-    `<rect x="0" y="0" width="${w}" height="10" fill="${GOLD}"/>`,
-    `<circle cx="712" cy="52" r="90" fill="${GOLD}" fill-opacity="0.08"/>`,
-    `<circle cx="740" cy="250" r="60" fill="${GOLD}" fill-opacity="0.06"/>`,
-    `<text x="40" y="92" font-family="${FONT}" font-size="62" font-weight="bold" fill="${WHITE}">CHAKA BOT</text>`,
-    `<text x="40" y="138" font-family="${FONT}" font-size="26" font-weight="bold" fill="${GOLD_BRIGHT}">${totalCommands} comandos</text>`,
-    `<text x="40" y="176" font-family="${FONT}" font-size="22" fill="${MUTED}">escribe /menu &lt;categoría&gt; para ver los comandos</text>`,
-  ];
-  // Chips de categorías en hasta 3 filas.
-  const chipH = 32;
-  const gap = 10;
-  let x = 40;
-  let y = 196;
-  let perRow = 0;
-  for (const label of chips) {
-    const cw = Math.round(label.length * 9.5) + 26;
-    if (perRow >= 7 || x + cw > w - 40) {
-      x = 40;
-      y += chipH + gap;
-      perRow = 0;
-      if (y > h - 12) break;
-    }
-    parts.push(
-      `<rect x="${x}" y="${y}" width="${cw}" height="${chipH}" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="${GOLD}" stroke-opacity="0.5"/>`,
-      `<text x="${x + cw / 2}" y="${y + 22}" text-anchor="middle" font-family="${FONT}" font-size="18" fill="${WHITE}">${esc(label)}</text>`,
-    );
-    x += cw + gap;
-    perRow += 1;
+  const total = String(Math.max(0, Math.trunc(totalCommands)));
+  // Fondo: foto real de neon (Dotonbori) com velo escuro; sem a foto, gradiente.
+  const photo = await menuBackground(w, h);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
+    (photo
+      ? `<rect width="${w}" height="${h}" fill="#14101f" fill-opacity="0.62"/>`
+      : `${linearGradient('bg', VIOLET_DEEP, DARK_BG_2)}<rect width="${w}" height="${h}" fill="url(#bg)"/>`) +
+    // Manchas de color (magenta arriba a la derecha, violeta abajo a la izquierda).
+    `<circle cx="720" cy="-30" r="190" fill="${MAGENTA}" fill-opacity="0.35"/>` +
+    `<circle cx="60" cy="360" r="150" fill="${VIOLET}" fill-opacity="0.45"/>` +
+    `<circle cx="620" cy="300" r="70" fill="${LIME}" fill-opacity="0.12"/>` +
+    // Marca de agua gigante.
+    `<text x="14" y="322" font-family="${FONT}" font-size="150" font-weight="bold" fill="#ffffff" fill-opacity="0.05" letter-spacing="4">CHAKA</text>` +
+    // Píldora superior.
+    `<rect x="48" y="38" width="172" height="34" rx="17" fill="${LIME}"/>` +
+    `<text x="134" y="61" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="bold" fill="#14101f">MENÚ PRINCIPAL</text>` +
+    // Nombre: CHAKA en blanco, BOT en lima.
+    `<text x="46" y="168" font-family="${FONT}" font-size="76" font-weight="bold" fill="${WHITE}" letter-spacing="2">CHAKA<tspan fill="${LIME}"> BOT</tspan></text>` +
+    `<text x="48" y="214" font-family="${FONT}" font-size="25" fill="#d8d3ea">Juegos, economía, stickers y mucho más</text>` +
+    `<text x="48" y="252" font-family="${FONT}" font-size="21" fill="${MUTED}">escribe /menu &lt;categoría&gt; para ver los comandos</text>` +
+    // Medallón del total de comandos.
+    `<circle cx="660" cy="150" r="96" fill="${MAGENTA}" fill-opacity="0.22"/>` +
+    `<circle cx="660" cy="150" r="96" fill="none" stroke="${LIME}" stroke-width="4"/>` +
+    `<circle cx="660" cy="150" r="80" fill="#14101f" fill-opacity="0.55"/>` +
+    `<text x="660" y="168" text-anchor="middle" font-family="${FONT}" font-size="64" font-weight="bold" fill="${LIME}">${esc(total)}</text>` +
+    `<text x="660" y="198" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="bold" fill="${WHITE}">COMANDOS</text>` +
+    // Destellos.
+    `<circle cx="540" cy="52" r="5" fill="${LIME}"/>` +
+    `<circle cx="742" cy="262" r="6" fill="${MAGENTA}"/>` +
+    `<circle cx="516" cy="286" r="4" fill="${WHITE}" fill-opacity="0.7"/>` +
+    // Barra inferior tricolor.
+    `<rect x="0" y="${h - 8}" width="${w}" height="8" fill="${VIOLET}"/>` +
+    `<rect x="0" y="${h - 8}" width="${Math.round(w * 0.55)}" height="8" fill="${MAGENTA}"/>` +
+    `<rect x="0" y="${h - 8}" width="${Math.round(w * 0.28)}" height="8" fill="${LIME}"/>` +
+    `</svg>`;
+  if (photo) {
+    return sharp(photo).composite([{ input: Buffer.from(svg) }]).png().toBuffer();
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${parts.join('')}</svg>`;
   return svgToPng(svg);
 }
 
@@ -294,10 +350,23 @@ export async function renderProfileCard(o: ProfileCardOpts): Promise<Buffer> {
   const frac = Math.max(0, Math.min(1, o.xpIntoLevel / span));
   const xpLabel = `XP ${fmtNum(o.xp)} / ${fmtNum(o.xpForNextLevel)} · faltan ${fmtNum(o.xpForNextLevel - o.xp)} para el nivel ${o.level + 1}`;
 
-  // Capa de fondo (gradiente/sólido o foto con velo oscuro para leer el texto).
+  // Capa de fondo (gradiente/sólido, foto del usuario o foto real de neon
+  // por defecto, siempre con velo oscuro para leer el texto).
   let base: sharp.Sharp;
+  let photoBg = false;
   if (bg.kind === 'image') {
     base = sharp(bg.buffer).resize(w, h, { fit: 'cover' });
+  } else if (bg.kind === 'default') {
+    const photo = await menuBackground(w, h);
+    if (photo) {
+      base = sharp(photo);
+      photoBg = true;
+    } else {
+      const bgSvg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
+        `${linearGradient('bg', DARK_BG_1, DARK_BG_2)}<rect width="${w}" height="${h}" fill="url(#bg)"/></svg>`;
+      base = sharp(Buffer.from(bgSvg)).png();
+    }
   } else {
     const [c1, c2] =
       bg.kind === 'gradient' ? [bg.from, bg.to] : bg.kind === 'solid' ? [bg.color, shade(bg.color, -50)] : [DARK_BG_1, DARK_BG_2];
@@ -308,7 +377,7 @@ export async function renderProfileCard(o: ProfileCardOpts): Promise<Buffer> {
   }
 
   const overlay: string[] = [];
-  if (bg.kind === 'image') {
+  if (bg.kind === 'image' || photoBg) {
     overlay.push(`<rect width="${w}" height="${h}" fill="#000000" fill-opacity="0.55"/>`);
   }
   overlay.push(`<rect x="0" y="0" width="${w}" height="10" fill="${accent}"/>`);
@@ -375,32 +444,44 @@ export interface BankCardOpts {
   total: number;
 }
 
-/** Tarjeta del banco: cartera, bóveda y total en grande. */
+/**
+ * Tarjeta del banco — parece una tarjeta bancaria de verdad, no una tabla.
+ * Cuerpo con gradiente violeta→magenta, chip dorado, marca y los tres
+ * saldos como campos de la tarjeta; los círculos lima/magenta de la
+ * esquina son el sello de la marca.
+ */
 export async function renderBankCard(o: BankCardOpts): Promise<Buffer> {
   const { w, h } = VISUAL_SIZES.bankCard;
-  const cols: { label: string; value: string; sub: string }[] = [
-    { label: 'CARTERA', value: fmtNum(o.wallet), sub: 'para gastar' },
-    { label: 'BÓVEDA', value: fmtNum(o.vault), sub: 'protegida de /robar' },
-    { label: 'TOTAL', value: fmtNum(o.total), sub: 'todo junto' },
-  ];
   const parts: string[] = [
-    linearGradient('bg', DARK_BG_1, DARK_BG_2),
+    linearGradient('bg', DARK_BG_2, '#1c1033'),
     `<rect width="${w}" height="${h}" fill="url(#bg)"/>`,
-    `<rect x="0" y="0" width="${w}" height="10" fill="${GOLD}"/>`,
-    `<text x="40" y="72" font-family="${FONT}" font-size="40" font-weight="bold" fill="${GOLD_BRIGHT}">BANCO CHAKA</text>`,
-    `<text x="${w - 40}" y="66" text-anchor="end" font-family="${FONT}" font-size="22" fill="${MUTED}">${esc(trunc(o.name, 24))}</text>`,
+    linearGradient('card', VIOLET, MAGENTA),
+    // Cuerpo de la tarjeta.
+    `<rect x="28" y="22" width="${w - 56}" height="${h - 44}" rx="24" fill="url(#card)"/>`,
+    `<rect x="28" y="22" width="${w - 56}" height="${h - 44}" rx="24" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>`,
+    `<circle cx="700" cy="60" r="90" fill="#ffffff" fill-opacity="0.08"/>`,
+    `<circle cx="90" cy="250" r="70" fill="#000000" fill-opacity="0.10"/>`,
+    // Chip dorado.
+    `<rect x="64" y="66" width="66" height="50" rx="10" fill="${GOLD_BRIGHT}" stroke="#b8860b" stroke-width="2"/>`,
+    `<line x1="64" y1="91" x2="130" y2="91" stroke="#b8860b" stroke-width="2"/>`,
+    `<line x1="97" y1="66" x2="97" y2="116" stroke="#b8860b" stroke-width="2"/>`,
+    `<text x="152" y="100" font-family="${FONT}" font-size="30" font-weight="bold" fill="${WHITE}" letter-spacing="3">BANCO CHAKA</text>`,
+    `<text x="${w - 64}" y="100" text-anchor="end" font-family="${FONT}" font-size="20" fill="#f3e8ff">${esc(trunc(o.name, 22))}</text>`,
+    // Total: número héroe de la tarjeta.
+    `<text x="64" y="168" font-family="${FONT}" font-size="19" font-weight="bold" fill="#f3e8ff" letter-spacing="2">TOTAL</text>`,
+    `<text x="64" y="222" font-family="${FONT}" font-size="54" font-weight="bold" fill="${WHITE}">${esc(fmtNum(o.total))}</text>`,
+    `<text x="64" y="250" font-family="${FONT}" font-size="18" fill="#f3e8ff">créditos</text>`,
+    // Cartera y bóveda, a la derecha.
+    `<text x="470" y="168" font-family="${FONT}" font-size="19" font-weight="bold" fill="#f3e8ff" letter-spacing="2">CARTERA</text>`,
+    `<text x="470" y="206" font-family="${FONT}" font-size="34" font-weight="bold" fill="${WHITE}">${esc(fmtNum(o.wallet))}</text>`,
+    `<text x="470" y="232" font-family="${FONT}" font-size="17" fill="#f3e8ff">para gastar</text>`,
+    `<text x="620" y="168" font-family="${FONT}" font-size="19" font-weight="bold" fill="#f3e8ff" letter-spacing="2">BÓVEDA</text>`,
+    `<text x="620" y="206" font-family="${FONT}" font-size="34" font-weight="bold" fill="${WHITE}">${esc(fmtNum(o.vault))}</text>`,
+    `<text x="620" y="232" font-family="${FONT}" font-size="17" fill="#f3e8ff">a salvo</text>`,
+    // Sello de marca: dos círculos solapados.
+    `<circle cx="712" cy="254" r="22" fill="${LIME}" fill-opacity="0.9"/>`,
+    `<circle cx="736" cy="254" r="22" fill="${WHITE}" fill-opacity="0.55"/>`,
   ];
-  cols.forEach((c, i) => {
-    const cx = 40 + i * 253;
-    parts.push(
-      `<text x="${cx}" y="140" font-family="${FONT}" font-size="20" font-weight="bold" fill="${GOLD}">${c.label}</text>`,
-      `<text x="${cx}" y="200" font-family="${FONT}" font-size="52" font-weight="bold" fill="${WHITE}">${esc(c.value)}</text>`,
-      `<text x="${cx}" y="238" font-family="${FONT}" font-size="19" fill="${MUTED}">${c.sub}</text>`,
-    );
-  });
-  parts.push(
-    `<text x="40" y="282" font-family="${FONT}" font-size="19" fill="${MUTED}">la bóveda no se puede robar · /depositar &lt;cantidad|todo&gt; · /retirar &lt;cantidad&gt;</text>`,
-  );
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${parts.join('')}</svg>`;
   return svgToPng(svg);
 }
@@ -417,7 +498,11 @@ export interface ResultCardOpts {
   outcome?: ResultOutcome;
 }
 
-/** Tarjeta de resultado: título, cantidad ganada/perdida y saldo. */
+/**
+ * Tarjeta de resultado — póster centrado con el color del resultado como
+ * luz ambiental. Antes era texto alineado a la izquierda con una barra
+ * lateral de color: parecía una notificación capturada.
+ */
 export async function renderResultCard(o: ResultCardOpts): Promise<Buffer> {
   const { w, h } = VISUAL_SIZES.resultCard;
   const outcome = o.outcome ?? 'info';
@@ -430,15 +515,20 @@ export async function renderResultCard(o: ResultCardOpts): Promise<Buffer> {
   const parts: string[] = [
     linearGradient('bg', DARK_BG_1, DARK_BG_2),
     `<rect width="${w}" height="${h}" fill="url(#bg)"/>`,
-    `<rect x="0" y="0" width="14" height="${h}" fill="${color}"/>`,
-    `<text x="48" y="92" font-family="${FONT}" font-size="46" font-weight="bold" fill="${WHITE}">${esc(trunc(o.title, 26))}</text>`,
+    // Luz ambiental del resultado + anillo decorativo.
+    `<circle cx="${w / 2}" cy="150" r="210" fill="${color}" fill-opacity="0.16"/>`,
+    `<circle cx="${w / 2}" cy="150" r="132" fill="none" stroke="${color}" stroke-opacity="0.55" stroke-width="3"/>`,
+    `<circle cx="80" cy="40" r="5" fill="${color}"/>`,
+    `<circle cx="${w - 80}" cy="260" r="5" fill="${color}"/>`,
+    `<text x="${w / 2}" y="86" text-anchor="middle" font-family="${FONT}" font-size="42" font-weight="bold" fill="${WHITE}" letter-spacing="1">${esc(trunc(o.title, 26))}</text>`,
   ];
   if (o.subtitle) {
-    parts.push(`<text x="48" y="134" font-family="${FONT}" font-size="24" fill="${MUTED}">${esc(trunc(o.subtitle, 46))}</text>`);
+    parts.push(`<text x="${w / 2}" y="122" text-anchor="middle" font-family="${FONT}" font-size="22" fill="${MUTED}">${esc(trunc(o.subtitle, 46))}</text>`);
   }
   parts.push(
-    `<text x="48" y="212" font-family="${FONT}" font-size="58" font-weight="bold" fill="${color}">${esc(amountText)}</text>`,
-    `<text x="48" y="262" font-family="${FONT}" font-size="24" fill="${MUTED}">Saldo: ${fmtNum(o.balance)} créditos</text>`,
+    `<text x="${w / 2}" y="196" text-anchor="middle" font-family="${FONT}" font-size="56" font-weight="bold" fill="${color}">${esc(amountText)}</text>`,
+    `<text x="${w / 2}" y="240" text-anchor="middle" font-family="${FONT}" font-size="22" fill="${MUTED}">Saldo: ${fmtNum(o.balance)} créditos</text>`,
+    `<rect x="0" y="${h - 8}" width="${w}" height="8" fill="${color}"/>`,
   );
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${parts.join('')}</svg>`;
   return svgToPng(svg);
@@ -672,26 +762,44 @@ export async function renderWelcome(o: WelcomeOpts): Promise<Buffer> {
   const name = trunc(o.name.replace(/^@/, ''), 22);
   const group = trunc(o.groupName, 34);
 
+  // Fondo: foto real de neon com velo escuro; sem a foto, gradiente.
+  const welcomePhoto = await menuBackground(w, h);
   const overlay: string[] = [
-    linearGradient('bg', c1, c2),
-    `<rect width="${w}" height="${h}" fill="url(#bg)"/>`,
+    ...(welcomePhoto
+      ? [`<rect width="${w}" height="${h}" fill="#000000" fill-opacity="0.45"/>`]
+      : [linearGradient('bg', c1, c2), `<rect width="${w}" height="${h}" fill="url(#bg)"/>`]),
     `<circle cx="880" cy="40" r="120" fill="#ffffff" fill-opacity="0.05"/>`,
     `<circle cx="60" cy="330" r="90" fill="#ffffff" fill-opacity="0.05"/>`,
     `<circle cx="150" cy="180" r="100" fill="none" stroke="#ffffff" stroke-width="6"/>`,
     `<text x="290" y="140" font-family="${FONT}" font-size="54" font-weight="bold" fill="${GOLD_BRIGHT}">${title}</text>`,
     `<text x="290" y="198" font-family="${FONT}" font-size="42" font-weight="bold" fill="${WHITE}">${esc(name)}</text>`,
     `<text x="290" y="244" font-family="${FONT}" font-size="26" fill="${MUTED}">${esc(group)}</text>`,
-    `<text x="290" y="290" font-family="${FONT}" font-size="25" font-weight="bold" fill="${GOLD_BRIGHT}">${
-      isWelcome ? `Miembro #${o.memberCount}` : 'se fue del grupo'
-    }</text>`,
   ];
+  // Miembro nº como píldora (antes era solo una línea de texto).
+  const badgeText = isWelcome ? `Miembro #${o.memberCount}` : 'se fue del grupo';
+  const badgeW = Math.round(badgeText.length * 13.5) + 36;
+  overlay.push(
+    `<rect x="290" y="258" width="${badgeW}" height="40" rx="20" fill="${isWelcome ? LIME : '#f87171'}"/>`,
+    `<text x="${290 + badgeW / 2}" y="285" text-anchor="middle" font-family="${FONT}" font-size="22" font-weight="bold" fill="#14101f">${esc(badgeText)}</text>`,
+    `<text x="${w - 32}" y="${h - 22}" text-anchor="end" font-family="${FONT}" font-size="18" font-weight="bold" fill="#ffffff" fill-opacity="0.45" letter-spacing="2">CHAKA BOT</text>`,
+  );
   const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${overlay.join('')}</svg>`;
-  const base = sharp(Buffer.from(overlaySvg)).png();
   const AV = 190;
   const avatarBuf = o.avatar
     ? await circleAvatar(o.avatar, AV)
     : await initialAvatar(name, isWelcome ? '#16a34a' : '#b91c1c', AV);
-  return base.composite([{ input: avatarBuf, left: 55, top: 85 }]).png().toBuffer();
+  // sharp: un solo .composite() — una segunda llamada reemplaza la primera,
+  // por eso overlay y avatar van juntos en el mismo array.
+  if (welcomePhoto) {
+    return sharp(welcomePhoto)
+      .composite([
+        { input: Buffer.from(overlaySvg) },
+        { input: avatarBuf, left: 55, top: 85 },
+      ])
+      .png()
+      .toBuffer();
+  }
+  return sharp(Buffer.from(overlaySvg)).png().composite([{ input: avatarBuf, left: 55, top: 85 }]).png().toBuffer();
 }
 
 /* ---------------- 9. duelo (barras de HP) ---------------- */
@@ -729,6 +837,11 @@ export async function renderDuel(o: DuelOpts): Promise<Buffer> {
       `<text x="${w / 2}" y="348" text-anchor="middle" font-family="${FONT}" font-size="22" fill="${MUTED}">Le toca a ${esc(trunc(o.turnName.replace(/^@/, ''), 24))}</text>`,
     );
   }
+  // Medallón VS entre las dos barras de HP.
+  parts.push(
+    `<circle cx="${w / 2}" cy="206" r="30" fill="${MAGENTA}" stroke="${WHITE}" stroke-width="3"/>`,
+    `<text x="${w / 2}" y="215" text-anchor="middle" font-family="${FONT}" font-size="24" font-weight="bold" fill="${WHITE}">VS</text>`,
+  );
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${parts.join('')}</svg>`;
   return svgToPng(svg);
 }

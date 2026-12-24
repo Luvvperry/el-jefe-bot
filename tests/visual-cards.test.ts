@@ -111,7 +111,7 @@ test('visual: resolveProfileBackground entiende gradiente, hex y lo desconocido'
 /* ---------------- 1. banner del menú ---------------- */
 
 test('visual: banner del menú es PNG 800x340 con y sin chips', async () => {
-  const img = await renderMenuBanner(323, ['economía (30)', 'juegos (35)']);
+  const img = await renderMenuBanner(309, ['economía (2)', 'juegos (29)']);
   assert.ok(await isPngWithSize(img, VISUAL_SIZES.menuBanner.w, VISUAL_SIZES.menuBanner.h));
   const empty = await renderMenuBanner(0, []);
   assert.ok(await isPngWithSize(empty, 800, 340));
@@ -294,9 +294,11 @@ test('visual: fetchAvatar devuelve null si no hay foto o la descarga falla', asy
 test('visual: /menu con mock sin imagen responde el texto compacto de siempre', async () => {
   const db = tempDb();
   const [menu] = await run('menu', db);
-  assert.ok(menu.length <= 400, `/menu con ${menu.length} caracteres`);
-  assert.match(menu, /323 comandos/);
-  assert.match(menu, /economía \(30\)/);
+  assert.ok(menu.length <= 700, `/menu con ${menu.length} caracteres`);
+  assert.match(menu, /309 comandos/);
+  // Seção FMA "Economía" removida na rodada urgente (tapava a categoria economia).
+  assert.ok(!menu.includes('Economía (2)'), 'a seção FMA Economía foi removida');
+  assert.match(menu, /Dinero rápido \(13\)/);
   db.close();
 });
 

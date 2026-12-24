@@ -1,5 +1,5 @@
 /**
- * AUDITORIA FINAL — todos os 323 comandos, um por um.
+ * AUDITORIA FINAL — todos os 309 comandos, um por um.
  *
  * Invoca cada comando registrado com 3 variantes de contexto mockado
  * (sem args / com args+admin+menção+citado / com imagem citada) e registra
@@ -209,7 +209,7 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-test('auditoria-final: os 323 comandos executam sem lançar exceção', async () => {
+test('auditoria-final: os 309 comandos executam sem lançar exceção', async () => {
   const realExit = process.exit;
   let exitAttempted = '';
   // Blindagem: nenhum handler pode matar o processo de teste.
@@ -233,7 +233,7 @@ test('auditoria-final: os 323 comandos executam sem lançar exceção', async ()
   const slow: Array<{ command: string; variant: string; ms: number }> = [];
   try {
     registerAllCommands();
-    assert.equal(commandCount(), 323, 'a auditoria espera 323 comandos registrados');
+    assert.equal(commandCount(), 309, 'a auditoria espera 309 comandos registrados');
     const commands = listCommands();
 
     for (const def of commands) {
@@ -297,7 +297,7 @@ test('auditoria-final: os 323 comandos executam sem lançar exceção', async ()
     console.log(`\n[auditoria] FALHAS: ${failures.length}`);
     for (const f of failures) console.log(`  /${f.command} [${f.variant}] ${f.kind}: ${f.error}`);
   } else {
-    console.log('\n[auditoria] 323/323 comandos executaram sem exceção nas 3 variantes (969 invocações).');
+    console.log('\n[auditoria] 309/309 comandos executaram sem exceção nas 3 variantes (927 invocações).');
   }
   assert.equal(failures.length, 0, `comandos quebrados: ${failures.map((f) => `/${f.command}[${f.variant}] ${f.kind}`).join(', ')}`);
 });

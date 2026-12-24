@@ -8,7 +8,7 @@ import { getStickerSignature } from '../database/lote7';
 import { createPack, listPacks, saveStickerToPack, getPackFiles } from '../stickers/packs';
 import { makeAudioCover } from '../audio/composer';
 import { buildSoundStickerFromImageAndAudio, sendBuiltSoundSticker } from '../stickers/sound';
-import { downloadQuotedOrOwnMedia, messageText } from './helpers';
+import { downloadQuotedOrOwnMedia, messageText, reactWorking, reactDone, reactError } from './helpers';
 import { tempFile, safeUnlink, fileSizeOk } from '../utils/files';
 import { sanitize } from '../utils/text';
 import { bump } from '../bot/state';
@@ -34,7 +34,7 @@ async function handleSticker(ctx: Parameters<CommandDef['handler']>[0]): Promise
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media) {
     await ctx.reply(
-      'no. para un sticker necesito de una imagen: responde ella con /sticker.',
+      'no. para un sticker necesito una imagen: responde a una con /sticker.',
     );
     return;
   }
@@ -48,7 +48,7 @@ async function handleSticker(ctx: Parameters<CommandDef['handler']>[0]): Promise
     return;
   }
   if (media.buffer.length > ctx.config.maxImageBytes) {
-    await ctx.reply('Esa imagen está mucho pesada (máx. 10 MB). Manda una más leve.');
+    await ctx.reply('Esa imagen pesa demasiado (máx. 10 MB). Manda una más ligera.');
     return;
   }
   const ok = await isSupportedImage(media.buffer);
@@ -120,7 +120,7 @@ async function handleAudio30(ctx: Parameters<CommandDef['handler']>[0]): Promise
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media || media.kind !== 'audio') {
     await ctx.reply(
-      'para el audio30 necesito de un audio (máx. 30 s): responde él con /audio30.',
+      'para el audio30 necesito un audio (máx. 30 s): responde a uno con /audio30.',
     );
     return;
   }
@@ -131,13 +131,16 @@ async function handleAudio30(ctx: Parameters<CommandDef['handler']>[0]): Promise
     // ¿Hay una imagen citada además del audio? El audio viene citado; la imagen
     // tendría que venir en el mismo mensaje, así que si no hay, usamos portada.
     cover = await makeAudioCover(ctx.config.tempDir);
+    await reactWorking(ctx);
     const built = await buildSoundStickerFromImageAndAudio(cover, audioPath, ctx.config.maxAudioSeconds);
     await sendBuiltSoundSticker(ctx.sock, ctx.chatId, built, ctx.msg);
+    await reactDone(ctx);
     bump('stickersCreated');
     incrementCounter(ctx.db, 'stickers_created');
     incrementCounter(ctx.db, 'sound_stickers');
   } catch (err) {
     log.error({ err }, 'Error en audio30');
+    await reactError(ctx);
     await ctx.reply('No conseguí montar tu sticker con sonido. Manda otro audio (máx. 30 s).');
   } finally {
     safeUnlink(audioPath);
@@ -149,27 +152,27 @@ export const stickerCommands: CommandDef[] = [
   {
     name: 'sticker',
     aliases: ['s'],
-    description: 'Vira una imagen en sticker (responde la imagen).',
+    description: 'Convierte una imagen en sticker (responde la imagen).',
     usage: '/sticker (respondiendo una imagen)',
     category: 'stickers',
     handler: handleSticker,
   },
   {
     name: 'toimg',
-    description: 'Vira un sticker en imagen.',
+    description: 'Convierte un sticker en imagen.',
     usage: '/toimg (respondiendo un sticker)',
     category: 'stickers',
     handler: async (ctx) => {
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media || media.kind !== 'sticker') {
-        await ctx.reply('Responde un sticker con /toimg para virar imagen.');
+        await ctx.reply('Responde un sticker con /toimg para convertirlo en imagen.');
         return;
       }
       try {
         const png = await stickerToPng(media.buffer);
         await ctx.sock.sendMessage(ctx.chatId, { image: png, caption: 'Aquí está tu sticker como imagen 🖼️' }, { quoted: ctx.msg });
       } catch {
-        await ctx.reply('No conseguí virar ese sticker en imagen.');
+        await ctx.reply('No pude convertir ese sticker en imagen.');
       }
     },
   },
@@ -204,7 +207,7 @@ export const stickerCommands: CommandDef[] = [
   },
   {
     name: 'stickertexto',
-    description: 'Cria un sticker con texto.',
+    description: 'Crea un sticker con texto.',
     usage: '/stickertexto [texto]',
     category: 'stickers',
     handler: async (ctx) => {
@@ -225,7 +228,7 @@ export const stickerCommands: CommandDef[] = [
   },
   {
     name: 'stickeranimado',
-    description: 'Vira un GIF o video corto en sticker animado (máx. 6 s).',
+    description: 'Convierte un GIF o video corto en sticker animado (máx. 6 s).',
     usage: '/stickeranimado (respondiendo un GIF o video)',
     category: 'stickers',
     handler: async (ctx) => handleAnimated(ctx),
@@ -240,7 +243,7 @@ export const stickerCommands: CommandDef[] = [
   },
   {
     name: 'pack',
-    description: 'Cria e gerencia packs de stickers.',
+    description: 'Crea y gestiona packs de stickers.',
     usage: '/pack crear <nombre> | /pack listar | /pack ver <id> | /pack agregar <id> (respondiendo un sticker)',
     category: 'stickers',
     handler: async (ctx) => {
@@ -252,16 +255,16 @@ export const stickerCommands: CommandDef[] = [
           return;
         }
         const id = createPack(ctx.db, name, ctx.senderJid, ctx.groupId);
-        await ctx.reply(`pack *${name}* criado (ID ${id}) 🎨 · adiciona stickers com /pack agregar ${id}`);
+        await ctx.reply(`pack *${name}* creado (ID ${id}) 🎨 · añade stickers con /pack agregar ${id}`);
         return;
       }
       if (sub === 'listar' || sub === 'lista' || !sub) {
         const packs = listPacks(ctx.db, ctx.senderJid);
         if (packs.length === 0) {
-          await ctx.reply('No tienes packs aún. Cria un con: /pack crear <nombre>');
+          await ctx.reply('No tienes packs aún. Crea uno con: /pack crear <nombre>');
           return;
         }
-        const lines = packs.map((p) => `• #${p.id} *${p.name}* — ${p.items} stickers (${p.category ?? 'geral'})`);
+        const lines = packs.map((p) => `• #${p.id} *${p.name}* — ${p.items} stickers (${p.category ?? 'general'})`);
         await ctx.reply(`*Tus packs de stickers:*\n\n${lines.join('\n')}\n\nPara ver un: /pack ver <id>`);
         return;
       }

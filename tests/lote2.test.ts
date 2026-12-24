@@ -229,10 +229,11 @@ test('lote2: /rw deja un personaje suelto 2 min y /c lo reclama una sola vez', a
   const rw2 = await run('rw', ctx);
   assert.match(rw2.replies.join('\n'), /próximo personaje sale en/);
 
-  // Reclamo: una sola vez.
+  // Reclamo: una sola vez. Estilo FMA: /c es SOLO texto, sin imagen.
   const { ctx: ctx2 } = makeCtx(db, { senderJid: U2 });
   const claimed = await run('c', ctx2);
-  assert.match(claimed.sent[0]?.caption ?? claimed.replies.join('\n'), /reclamó a /);
+  assert.equal(claimed.sent.length, 0, '/c no debe mandar imagen, solo texto como el FMA');
+  assert.match(claimed.replies.join('\n'), /reclamó a /);
   assert.equal(countUserCards(db, U2, G1), 1);
   const again = await run('c', ctx);
   assert.match(again.replies.join('\n'), /ya tiene dueño/);
@@ -281,7 +282,7 @@ test('lote2: mejorar cuesta créditos y fragmentos y sube nivel y valor', async 
   addCredits(db, U1, 1000);
   addFragments(db, U1, 20);
   const up = await run('mejorar', ctx, [], 'naruto');
-  assert.match(up.sent[0]?.caption ?? up.replies.join('\n'), /subiu de nivel/);
+  assert.match(up.sent[0]?.caption ?? up.replies.join('\n'), /subió de nivel/);
   assert.equal(getCredits(db, U1), 900);
   assert.equal(getFragments(db, U1), 15);
   const after = getUserCard(db, cardId)!;
@@ -588,7 +589,7 @@ test('lote2: arena — poder, ranking y batalla con premio', async () => {
 
 /* ---------------- registro de comandos ---------------- */
 
-test('lote2: los 23 comandos nuevos están registrados, sin alias con punto (total actualizado por el Lote 7: 323)', () => {
+test('lote2: los 23 comandos nuevos están registrados, sin alias con punto (total actualizado por la auditoría enxuta: 309)', () => {
   registerAllCommands();
   const expected: [string, string][] = [
     ['rw', 'cartas'],
@@ -622,5 +623,5 @@ test('lote2: los 23 comandos nuevos están registrados, sin alias con punto (tot
     assert.ok((cmd?.usage.length ?? 0) > 1, `/${name} sin uso`);
     assert.ok(!(cmd?.aliases ?? []).some((a) => a.includes('.')), `/${name} con alias con punto`);
   }
-  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
+  assert.equal(commandCount(), 309, `Se esperaban 309 comandos, hay ${commandCount()}`);
 });

@@ -21,9 +21,9 @@ export async function makeAudioCover(tempDir: string, label = 'CHAKA BOT • AUD
     </defs>
     <rect width="720" height="720" fill="url(#g)"/>
     <circle cx="360" cy="300" r="110" fill="none" stroke="#25D366" stroke-width="10"/>
-    <text x="360" y="330" font-family="Arial, sans-serif" font-size="90" font-weight="900" fill="#FFFFFF" text-anchor="middle">♪</text>
-    <text x="360" y="500" font-family="Arial, sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" text-anchor="middle">CHAKA BOT</text>
-    <text x="360" y="560" font-family="Arial, sans-serif" font-size="30" fill="#25D366" text-anchor="middle">${label}</text>
+    <text x="360" y="330" font-family="Montserrat, Arial, sans-serif" font-size="90" font-weight="900" fill="#FFFFFF" text-anchor="middle">♪</text>
+    <text x="360" y="500" font-family="Montserrat, Arial, sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" text-anchor="middle">CHAKA BOT</text>
+    <text x="360" y="560" font-family="Montserrat, Arial, sans-serif" font-size="30" fill="#25D366" text-anchor="middle">${label}</text>
   </svg>`;
   const out = tempFile(tempDir, '.png');
   await sharp(Buffer.from(svg)).png().toFile(out);

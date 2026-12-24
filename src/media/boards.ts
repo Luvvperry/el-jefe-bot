@@ -32,7 +32,7 @@ export async function renderTtt(board: TttBoard): Promise<Buffer> {
     } else if (mark === 'O') {
       lines.push(`<circle cx="${cx}" cy="${cy}" r="${cell * 0.3}" fill="none" stroke="#40c4ff" stroke-width="14"/>`);
     } else {
-      lines.push(`<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#ffffff" fill-opacity="0.35">${i + 1}</text>`);
+      lines.push(`<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="42" fill="#ffffff" fill-opacity="0.35">${i + 1}</text>`);
     }
   });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${lines.join('')}</svg>`;
@@ -92,13 +92,13 @@ export async function renderDamas(board: DamasBoard): Promise<Buffer> {
       parts.push(`<circle cx="${cx}" cy="${cy}" r="${cell * 0.36}" fill="${g.fill}" stroke="#000000" stroke-opacity="0.35" stroke-width="2"/>`);
       parts.push(`<circle cx="${cx}" cy="${cy}" r="${cell * 0.24}" fill="none" stroke="#000000" stroke-opacity="0.25" stroke-width="2"/>`);
       if (g.label) {
-        parts.push(`<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="sans-serif" font-size="30" fill="#ffd700">${g.label}</text>`);
+        parts.push(`<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="30" fill="#ffd700">${g.label}</text>`);
       }
     }
   }
   // Coordenadas.
   for (let c = 0; c < 8; c++) {
-    parts.push(`<text x="${c * cell + cell / 2}" y="${H - 6}" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#ffffff">${String.fromCharCode(97 + c)}</text>`);
+    parts.push(`<text x="${c * cell + cell / 2}" y="${H - 6}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="16" fill="#ffffff">${String.fromCharCode(97 + c)}</text>`);
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${parts.join('')}</svg>`;
   return sharp(Buffer.from(svg)).png().toBuffer();
@@ -117,8 +117,8 @@ export async function renderNaval(
   const W = S * 2 + GAP;
   const H = S + 50;
   const parts: string[] = [`<rect width="${W}" height="${H}" fill="#0d1b2a"/>`];
-  parts.push(`<text x="${S / 2}" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="bold" fill="#ffffff">TU FLOTA</text>`);
-  parts.push(`<text x="${S + GAP + S / 2}" y="30" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="bold" fill="#ffffff">ENEMIGO</text>`);
+  parts.push(`<text x="${S / 2}" y="30" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">TU FLOTA</text>`);
+  parts.push(`<text x="${S + GAP + S / 2}" y="30" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">ENEMIGO</text>`);
   const drawBoard = (ox: number, oy: number, showShips: boolean, shots: ('hit' | 'miss')[][]) => {
     for (let r = 0; r < 10; r++) {
       for (let c = 0; c < 10; c++) {
@@ -129,7 +129,7 @@ export async function renderNaval(
         const fill = shot === 'hit' ? '#e53935' : shot === 'miss' ? '#546e7a' : isShip ? '#43a047' : '#1e3a5f';
         parts.push(`<rect x="${x + 1}" y="${y + 1}" width="${cell - 2}" height="${cell - 2}" fill="${fill}" stroke="#ffffff" stroke-opacity="0.2"/>`);
         if (shot === 'hit') {
-          parts.push(`<text x="${x + cell / 2}" y="${y + cell / 2 + 8}" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#ffffff">✕</text>`);
+          parts.push(`<text x="${x + cell / 2}" y="${y + cell / 2 + 8}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="24" fill="#ffffff">✕</text>`);
         }
       }
     }
@@ -160,7 +160,7 @@ export async function renderDistinto(target: { row: number; col: number }, diffe
       } else {
         parts.push(`<circle cx="${cx}" cy="${cy}" r="28" fill="${isTarget ? '#ff7043' : '#42a5f5'}"/>`);
       }
-      parts.push(`<text x="${cx}" y="${cy + 44}" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#37474f">${String.fromCharCode(65 + c)}${r + 1}</text>`);
+      parts.push(`<text x="${cx}" y="${cy + 44}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="14" fill="#37474f">${String.fromCharCode(65 + c)}${r + 1}</text>`);
     }
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${parts.join('')}</svg>`;

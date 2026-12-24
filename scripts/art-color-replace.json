@@ -1,0 +1,328 @@
+{
+  "generated_at": "2026-12-24T11:54:42.648Z",
+  "ok": 7,
+  "total": 60,
+  "replaced": [
+    {
+      "name": "Mikasa Ackerman",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Armin Arlert",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Levi Ackerman",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Erwin Smith",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Historia Reiss",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Connie Springer",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Jean Kirstein",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Annie Leonhart",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Hange Zoe",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Ymir",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Pieck Finger",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Gabi Braun",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Falco Grice",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Kenny Ackerman",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Grisha Yeager",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Ymir Fritz",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Mahoraga",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Floch Forster",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Porco Galliard",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Colt Grice",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Lara Tybur",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Willy Tybur",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Theo Magath",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Eren Kruger",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Uri Reiss",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Rod Reiss",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Frieda Reiss",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Karl Fritz",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Hannes",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Mike Zacharias",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Nanaba",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Bertolt Hoover",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Kishibe",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Angel Devil",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Aging Devil",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Darkness Devil",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Meowth",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/d/d6/0052Meowth.png/revision/latest?cb=20260203103425",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/0/01/0052Meowth-Alola_LGPE.png/revision/latest?cb=20181129000751",
+      "sat": 0.237,
+      "file": "File:0052Meowth-Alola LGPE.png"
+    },
+    {
+      "name": "Mewtwo",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Palkia",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/b/b7/0484Palkia.png/revision/latest/scale-to-width-down/480?cb=20260223063527",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/6/64/0484Palkia_Pt_Shiny.png/revision/latest?cb=20141124105728",
+      "sat": 0.153,
+      "file": "File:0484Palkia Pt Shiny.png"
+    },
+    {
+      "name": "N",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Angemon",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Gatomon",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Angewomon",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Beelzemon",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Thors",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Bjorn",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Einar",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Hild",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Snake",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Mari Makinami",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Kikoru Shinomiya",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Eiji Hasegawa",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Sae Itoshi",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Noel Noa",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Lavinho",
+      "ok": false,
+      "error": "sin candidata a color en la página"
+    },
+    {
+      "name": "Geodude",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/e/ed/0074AGeodude.png/revision/latest?cb=20260203112440",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/0/00/0074Geodude_Back_III_Shiny.png/revision/latest?cb=20240801123736",
+      "sat": 0.248,
+      "file": "File:0074Geodude Back III Shiny.png"
+    },
+    {
+      "name": "Graveler",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/d/d4/0075Graveler.png/revision/latest?cb=20260203112320",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/a/a1/0075Graveler_FRLG.png/revision/latest?cb=20120626215417",
+      "sat": 0.174,
+      "file": "File:0075Graveler FRLG.png"
+    },
+    {
+      "name": "Seel",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/2/22/0086Seel.png/revision/latest?cb=20260203115658",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/9/95/0086Seel_Yl.png/revision/latest?cb=20120626161909",
+      "sat": 0.154,
+      "file": "File:0086Seel Yl.png"
+    },
+    {
+      "name": "Dewgong",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/2/2b/0087Dewgong.png/revision/latest?cb=20260203115705",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/d/d9/0087Dewgong_Yl.png/revision/latest?cb=20120626161920",
+      "sat": 0.166,
+      "file": "File:0087Dewgong Yl.png"
+    },
+    {
+      "name": "Dratini",
+      "ok": true,
+      "oldUrl": "https://static.wikia.nocookie.net/pokemon/images/a/ae/0147Dratini.png/revision/latest?cb=20260203160228",
+      "newUrl": "https://static.wikia.nocookie.net/pokemon/images/5/5d/0147Dratini_OS_Anime_2.png/revision/latest?cb=20140820061414",
+      "sat": 0.165,
+      "file": "File:0147Dratini OS Anime 2.png"
+    }
+  ]
+}

@@ -10,9 +10,9 @@ const EXPECTED_COMMANDS = [
   'ia', 'reset', 'traducir', 'resumir', 'transcribir', 'explicar', 'ocr', 'prompts',
   'sticker', 's', 'toimg', 'tomedia', 'stickertexto', 'stickeranimado',
   'audio30', 'stickerconaudio', 'pack',
-  'top', 'rank', 'nivel', 'diario',
+  'diario',
   'juego', 'dado', 'moneda', '8ball', 'ppt', 'adivinanza', 'ship', 'roast',
-  'frase', 'reto', 'meme', 'sorteo', 'encuesta', 'apodo', 'tragamonedas', 'slots',
+  'frase', 'reto', 'meme', 'encuesta', 'apodo', 'tragamonedas', 'slots',
   'activar', 'desactivar', 'bienvenida', 'despedida', 'antispam', 'antilink', 'antiraid', 'autoresp',
   'mute', 'unmute', 'ban', 'warn', 'warnings', 'unwarn', 'setrules', 'mutados',
 ];
@@ -38,7 +38,7 @@ test('no hay comandos duplicados en el registro', () => {
 
 test('el registro coincide con la lista pública', () => {
   assert.equal(commandCount(), registryList().length);
-  // 58 comandos únicos (la lista EXPECTED incluye 4 alias: s, rank, stickerconaudio, slots).
+  // 58 comandos únicos (la lista EXPECTED incluye 3 alias: s, stickerconaudio, slots).
   assert.ok(commandCount() >= 55, `Solo ${commandCount()} comandos únicos`);
 });
 
@@ -50,8 +50,9 @@ test('parseCommand: prefijo, nombre, args y texto', () => {
   assert.equal(parseCommand('/8ball ¿qué pasa?', '/')?.name, '8ball');
 });
 
-test('alias /s resuelve a /sticker y /rank a /top', () => {
+test('alias /s resuelve a /sticker (y /rank ya no existe: /top fue removido, queda /ranking)', () => {
   assert.equal(getCommand('s')?.name, 'sticker');
-  assert.equal(getCommand('rank')?.name, 'top');
+  assert.equal(getCommand('rank'), undefined);
+  assert.equal(getCommand('top'), undefined);
   assert.equal(getCommand('stickerconaudio')?.name, 'audio30');
 });

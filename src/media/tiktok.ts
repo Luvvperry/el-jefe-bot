@@ -1,8 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { tempFile, downloadUrlToFile, withTimeout, safeUnlink } from '../utils/files';
-import { downloadTikTokNoWatermark } from './tikwm';
+import { tempFile, downloadUrlToFile, withTimeoutAbort, safeUnlink, DownloadError } from '../utils/files';
+import { downloadTikTokNoWatermark, tiktokDownloadHeaders } from './tikwm';
+import { getLogger } from '../utils/logger';
+
+const log = getLogger();
 
 /**
  * LOTE 7+ — Cadena de fuentes de TikTok con failover silencioso.
@@ -57,7 +60,21 @@ export type TikTokSourceFn = (
   url: string,
   tempDir: string,
   maxBytes: number,
+  /** Aborta el download/encode de la fuente de verdad (con el timeout de la cadena). */
+  signal?: AbortSignal,
 ) => Promise<{ file: string; title: string; duration: number | null }>;
+
+/** Una tentativa da cadeia, para log estruturado e mensagem de falha. */
+export interface TikTokAttempt {
+  source: TikTokSourceName;
+  ok: boolean;
+  ms: number;
+  bytes: number;
+  /** HTTP status do CDN/servidor, quando houve resposta. */
+  httpStatus?: number | null;
+  /** Causa curta (ex.: 'HTTP_403', 'TIMEOUT', 'TIKWM_FAIL'). */
+  error?: string;
+}
 
 export interface TikTokSource {
   name: TikTokSourceName;
@@ -68,9 +85,9 @@ export interface TikTokSource {
 export interface TikTokChainOptions {
   /** Fuentes a probar, en orden. Por defecto tikwm → drummerduck. */
   sources?: TikTokSource[];
-  /** Timeout firme por fuente (por defecto 120 s). */
+  /** Timeout firme por fuente (por defecto 60 s). */
   sourceTimeoutMs?: number;
-  /** Timeout firme de toda la cadena (por defecto 240 s). */
+  /** Timeout firme de toda la cadena (por defecto 120 s). */
   overallTimeoutMs?: number;
   /** Avisado cuando una fuente falla y se prueba la siguiente. */
   onFallback?: (from: TikTokSourceName, to: TikTokSourceName) => void;
@@ -80,10 +97,19 @@ export interface TikTokChainOptions {
   cacheTtlMs?: number;
   /** Tope total del cache (por defecto 200 MB). */
   cacheMaxBytes?: number;
+  /** Cada tentativa (fuente / ms / bytes / status / error) para log/mensaje. */
+  onAttempt?: (attempt: TikTokAttempt) => void;
+  /** Aborta a cadeia de verdade (vem do withTimeoutAbort do comando). */
+  signal?: AbortSignal;
 }
 
-export const TIKTOK_CHAIN_SOURCE_TIMEOUT_MS = 120_000;
-export const TIKTOK_CHAIN_OVERALL_TIMEOUT_MS = 240_000;
+export const TIKTOK_CHAIN_SOURCE_TIMEOUT_MS = 60_000;
+/**
+ * Presupuesto de la cadena: 120 s. Antes 240 s — con build (90 s) +
+ * envío (30 s) el peor caso era 480 s contra el total del /sapro de
+ * 240 s. Ahora: cadena 120 + build 90 + envío 30 = 240 s exactos.
+ */
+export const TIKTOK_CHAIN_OVERALL_TIMEOUT_MS = 120_000;
 export const TIKTOK_CACHE_TTL_MS = 30 * 60 * 1000;
 export const TIKTOK_CACHE_MAX_BYTES = 200 * 1024 * 1024;
 
@@ -238,13 +264,14 @@ export async function downloadTikTokViaDrummerduck(
   url: string,
   tempDir: string,
   maxBytes: number = 64 * 1024 * 1024,
+  signal?: AbortSignal,
 ): Promise<{ file: string; title: string; duration: number | null }> {
   const info = await fetchDrummerduckInfo(url);
   if (!info) throw new Error('DRUMMERDUCK_FAIL');
   const out = tempFile(tempDir, '.mp4');
   try {
-    await withTimeout(
-      downloadUrlToFile(info.playUrl, out, { timeoutMs: DRUMMERDUCK_DOWNLOAD_TIMEOUT_MS, maxBytes }),
+    await withTimeoutAbort(
+      (s) => downloadUrlToFile(info.playUrl, out, { timeoutMs: DRUMMERDUCK_DOWNLOAD_TIMEOUT_MS, maxBytes, signal: s }),
       DRUMMERDUCK_DOWNLOAD_TIMEOUT_MS + 5_000,
       'download',
     );
@@ -278,18 +305,30 @@ export async function downloadTikTokViaTikwmDirect(
   url: string,
   tempDir: string,
   maxBytes: number = 64 * 1024 * 1024,
+  signal?: AbortSignal,
 ): Promise<{ file: string; title: string; duration: number | null }> {
   const id = tiktokVideoId(url);
   if (!id) throw new Error('TIKWM_DIRECT_FAIL');
   const out = tempFile(tempDir, '.mp4');
   try {
-    await withTimeout(
-      downloadUrlToFile(`${TIKWM_DIRECT_URL}${id}.mp4`, out, { timeoutMs: TIKWM_DIRECT_TIMEOUT_MS, maxBytes }),
+    // Headers de navegador (UA Chrome + Referer + ttwid): el CDN del
+    // tikwm/TikTok bloquea UAs de bot con 403 desde IP de datacenter.
+    const headers = await tiktokDownloadHeaders(signal);
+    const bytes = await withTimeoutAbort(
+      (s) => downloadUrlToFile(`${TIKWM_DIRECT_URL}${id}.mp4`, out, { timeoutMs: TIKWM_DIRECT_TIMEOUT_MS, maxBytes, headers, signal: s }),
       TIKWM_DIRECT_TIMEOUT_MS + 5_000,
       'download',
     );
+    if (bytes === 0) throw new Error('TIKWM_DIRECT_FAIL');
   } catch (err) {
     if (err instanceof Error && err.message === 'TOO_BIG') throw err;
+    // Guardar la causa real en el error para el log de la cadena.
+    if (err instanceof DownloadError) {
+      const wrapped = new Error('TIKWM_DIRECT_FAIL');
+      (wrapped as Error & { httpStatus?: number; code?: string }).httpStatus = err.httpStatus;
+      (wrapped as Error & { httpStatus?: number; code?: string }).code = err.code;
+      throw wrapped;
+    }
     throw new Error('TIKWM_DIRECT_FAIL');
   }
   return { file: out, title: 'video de TikTok', duration: null };
@@ -297,11 +336,15 @@ export async function downloadTikTokViaTikwmDirect(
 
 /**
  * Baja un video de TikTok probando las fuentes en orden, cada una con
- * timeout firme. Si una fuente falla o se atasca, la siguiente asume sin
+ * timeout firme QUE CANCELA el trabajo (AbortSignal: el download/encode
+ * de una fuente lenta muere de verdad, no sigue en background segurando
+ * slot). Si una fuente falla o se atasca, la siguiente asume sin
  * que el usuario lo note (onFallback avisa al comando para un mensaje
  * corto). Lanza `TOO_BIG` si el video pasa de maxBytes en todas las
- * fuentes, o el último error si todas fallan. Nunca cuelga: el peor caso
- * está acotado por overallTimeoutMs.
+ * fuentes, o el último error si todas fallan (con `attempts` adjunto:
+ * fuente / ms / bytes / HTTP status / error de cada intento, para el
+ * log estructurado y el mensaje de falla). Nunca cuelga: el peor caso
+ * está acotado por overallTimeoutMs (120 s).
  */
 export async function downloadTikTokVideo(
   url: string,
@@ -320,13 +363,28 @@ export async function downloadTikTokVideo(
     if (hit) return hit;
   }
 
-  const run = async (): Promise<TikTokDownload> => {
+  const attempts: TikTokAttempt[] = [];
+  const run = async (chainSignal: AbortSignal): Promise<TikTokDownload> => {
     let lastError: Error = new Error('TIKTOK_FAIL');
     for (let i = 0; i < sources.length; i++) {
       const src = sources[i];
       if (i > 0) opts.onFallback?.(sources[i - 1].name, src.name);
+      const t0 = Date.now();
       try {
-        const dl = await withTimeout(src.fn(url, tempDir, maxBytes), sourceTimeoutMs, `tiktok:${src.name}`);
+        const dl = await withTimeoutAbort(
+          (s) => src.fn(url, tempDir, maxBytes, s),
+          sourceTimeoutMs,
+          `tiktok:${src.name}`,
+          chainSignal,
+        );
+        const bytes = fileSizeOf(dl.file);
+        const attempt: TikTokAttempt = { source: src.name, ok: true, ms: Date.now() - t0, bytes };
+        attempts.push(attempt);
+        opts.onAttempt?.(attempt);
+        log.info(
+          { source: src.name, ms: attempt.ms, bytes, url: url.slice(0, 80) },
+          'TikTok: fuente OK',
+        );
         const result: TikTokDownload = {
           file: dl.file,
           title: dl.title,
@@ -339,11 +397,49 @@ export async function downloadTikTokVideo(
       } catch (err) {
         lastError = err as Error;
         if (lastError.message === 'TOO_BIG') throw lastError;
+        const e = lastError as Error & { httpStatus?: number; code?: string };
+        const attempt: TikTokAttempt = {
+          source: src.name,
+          ok: false,
+          ms: Date.now() - t0,
+          bytes: 0,
+          httpStatus: e.httpStatus ?? null,
+          error: e.code ?? lastError.message,
+        };
+        attempts.push(attempt);
+        opts.onAttempt?.(attempt);
+        log.warn(
+          { source: src.name, ms: attempt.ms, httpStatus: attempt.httpStatus, error: attempt.error },
+          'TikTok: fuente falló, probando la siguiente',
+        );
         // seguir con la siguiente fuente
       }
     }
-    throw lastError;
+    const wrapped = lastError;
+    (wrapped as Error & { attempts?: TikTokAttempt[] }).attempts = attempts;
+    throw wrapped;
   };
 
-  return withTimeout(run(), overallTimeoutMs, 'tiktok');
+  try {
+    return await withTimeoutAbort(
+      (chainSignal) => run(chainSignal),
+      overallTimeoutMs,
+      'tiktok',
+      opts.signal,
+    );
+  } catch (err) {
+    // El timeout geral já carrega as tentativas se alguma fonte rodou.
+    if (err instanceof Error && !(err as Error & { attempts?: TikTokAttempt[] }).attempts) {
+      (err as Error & { attempts?: TikTokAttempt[] }).attempts = attempts;
+    }
+    throw err;
+  }
+}
+
+function fileSizeOf(file: string): number {
+  try {
+    return fs.statSync(file).size;
+  } catch {
+    return 0;
+  }
 }

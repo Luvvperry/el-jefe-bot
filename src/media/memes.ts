@@ -45,7 +45,7 @@ function svgText(lines: string[], yStart: number, fontSize: number): string {
     .map((line, i) => {
       const y = yStart + i * (fontSize * 1.15);
       const safe = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      return `<text x="360" y="${y.toFixed(0)}" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="900" fill="#FFFFFF" stroke="#000000" stroke-width="7" paint-order="stroke" text-anchor="middle">${safe}</text>`;
+      return `<text x="360" y="${y.toFixed(0)}" font-family="Montserrat, Arial, sans-serif" font-size="${fontSize}" font-weight="900" fill="#FFFFFF" stroke="#000000" stroke-width="7" paint-order="stroke" text-anchor="middle">${safe}</text>`;
     })
     .join('');
 }

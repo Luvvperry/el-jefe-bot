@@ -417,12 +417,11 @@ test('lote3: invitaciones — crear, buscar por rival y borrar', () => {
 
 /* ---------------- registro de comandos ---------------- */
 
-test('lote3: los 21 comandos nuevos están registrados, sin alias con punto (total actualizado por el Lote 7: 323)', () => {
+test('lote3: los 20 comandos nuevos están registrados, sin alias con punto (total actualizado por la auditoría enxuta: 309)', () => {
   registerAllCommands();
   const expected: [string, string][] = [
     ['trivia', 'juegos'],
     ['respuesta', 'juegos'],
-    ['jugada', 'juegos'],
     ['uno', 'juegos'],
     ['ttt', 'juegos'],
     ['c4', 'juegos'],
@@ -452,11 +451,12 @@ test('lote3: los 21 comandos nuevos están registrados, sin alias con punto (tot
       assert.ok(!alias.includes('.'), `alias con punto prohibido en /${name}: ${alias}`);
     }
   }
-  // /ppt sigue existiendo y /jugada es un comando aparte (no un alias de /ppt).
+  // /ppt sigue existiendo y /jugada fue removido en la auditoría enxuta:
+  // /ppt es el único piedra-papel-tijera contra el bot.
   assert.ok(getCommand('ppt'), '/ppt debe seguir existiendo');
-  assert.notEqual(getCommand('jugada'), getCommand('ppt'));
+  assert.equal(getCommand('jugada'), undefined, '/jugada fue removido (duplicado de /ppt)');
   // /adivinanza sigue existiendo y /adivina es otro comando.
   assert.ok(getCommand('adivinanza'), '/adivinanza debe seguir existiendo');
   assert.notEqual(getCommand('adivina'), getCommand('adivinanza'));
-  assert.equal(commandCount(), 323, `Se esperaban 323 comandos, hay ${commandCount()}`);
+  assert.equal(commandCount(), 309, `Se esperaban 309 comandos, hay ${commandCount()}`);
 });

@@ -88,7 +88,7 @@ function buildRouletteSvg(spin: number | null): string {
     const am = (i + 0.5) * STEP;
     const [tx, ty] = polar(238, am);
     pockets.push(
-      `<text x="${fmt(tx)}" y="${fmt(ty)}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="30" font-weight="bold" fill="#ffffff" transform="rotate(${fmt(am + 90)} ${fmt(tx)} ${fmt(ty)})">${n}</text>`,
+      `<text x="${fmt(tx)}" y="${fmt(ty)}" text-anchor="middle" dominant-baseline="central" font-family="Montserrat, sans-serif" font-size="30" font-weight="bold" fill="#ffffff" transform="rotate(${fmt(am + 90)} ${fmt(tx)} ${fmt(ty)})">${n}</text>`,
     );
   }
   parts.push(`<g transform="rotate(${fmt(rot)} ${CX} ${CY})">${pockets.join('')}</g>`);
@@ -97,13 +97,13 @@ function buildRouletteSvg(spin: number | null): string {
   parts.push(`<circle cx="${CX}" cy="${CY}" r="148" fill="#0d3b2e" stroke="#d4af37" stroke-width="4"/>`);
   parts.push(`<circle cx="${CX}" cy="${CY}" r="118" fill="none" stroke="#d4af37" stroke-width="1" stroke-opacity="0.5"/>`);
   if (spin === null) {
-    parts.push(`<text x="${CX}" y="${CY - 8}" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="bold" fill="#d4af37">CHAKA BOT</text>`);
-    parts.push(`<text x="${CX}" y="${CY + 34}" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#ffffff">RULETA</text>`);
+    parts.push(`<text x="${CX}" y="${CY - 8}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="36" font-weight="bold" fill="#d4af37">CHAKA BOT</text>`);
+    parts.push(`<text x="${CX}" y="${CY + 34}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="22" fill="#ffffff">RULETA</text>`);
   } else {
     const color = rouletteColor(spin);
-    parts.push(`<text x="${CX}" y="${CY - 14}" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#d4af37">CHAKA BOT</text>`);
-    parts.push(`<text x="${CX}" y="${CY + 52}" text-anchor="middle" font-family="sans-serif" font-size="72" font-weight="bold" fill="#ffffff">${spin}</text>`);
-    parts.push(`<text x="${CX}" y="${CY + 96}" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#d4af37">${esc(COLOR_NAME[color].toUpperCase())}</text>`);
+    parts.push(`<text x="${CX}" y="${CY - 14}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="20" fill="#d4af37">CHAKA BOT</text>`);
+    parts.push(`<text x="${CX}" y="${CY + 52}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="72" font-weight="bold" fill="#ffffff">${spin}</text>`);
+    parts.push(`<text x="${CX}" y="${CY + 96}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="26" font-weight="bold" fill="#d4af37">${esc(COLOR_NAME[color].toUpperCase())}</text>`);
   }
 
   if (winnerIdx >= 0) {

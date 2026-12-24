@@ -98,7 +98,7 @@ export const ACTIONS: InteractionAction[] = [
     '{a} mordió a {b} con cariño, cuidado 😅',
     '{a} le dio una mordida suave a {b}, de puro amor 😏',
   ] },
-  { name: 'lamber', kind: 'carino', label: 'se lamió', emoji: '👅', api: O, category: 'lick', fallbackApi: N, fallbackCategory: 'bite', texts: [
+  { name: 'lamer', kind: 'carino', label: 'se lamió', emoji: '👅', api: O, category: 'lick', fallbackApi: N, fallbackCategory: 'bite', texts: [
     '{a} lamió a {b} 😳👅',
     '{a} le dio una lamida a {b}, qué raro pero bueno 😅',
     '{a} está lamiendo a {b} como si fuera un helado 😋',

@@ -182,10 +182,9 @@ test('lote1: ranking del grupo solo con usuarios activos en él', () => {
 
 /* ---------------- registro de comandos nuevos ---------------- */
 
-test('lote1: los 12 comandos nuevos están registrados, con categoría y sin punto', () => {
+test('lote1: los 11 comandos nuevos están registrados, con categoría y sin punto', () => {
   registerAllCommands();
   const expected: [string, string][] = [
-    ['economia', 'economia'],
     ['registro', 'economia'],
     ['prostituirse', 'economia'],
     ['ranking', 'social'],
@@ -287,17 +286,14 @@ test('lote1: /pescar guarda un pez y /robar se bloquea con armadura', async () =
   db.close();
 });
 
-test('lote1: /economia muestra cooldowns y saldos; /registro lista movimientos', async () => {
+test('lote1: /banco muestra saldos y /registro lista movimientos (/economia fue removido en la auditoría enxuta)', async () => {
   const db = tempDb();
   registerAllCommands();
   const { ctx } = makeCtx(db);
   addCredits(db, U1, 250);
-  const eco0 = await run('economia', ctx);
-  assert.match(eco0.join('\n'), /\/trabajar — pronto/);
-  assert.match(eco0.join('\n'), /cartera: 250/);
+  const banco = await run('banco', ctx);
+  assert.match(banco.join('\n'), /cartera: 250/);
   await run('trabajar', ctx);
-  const eco1 = await run('economia', ctx);
-  assert.match(eco1.join('\n'), /\/trabajar — em/);
   const reg = await run('registro', ctx);
   assert.match(reg.join('\n'), /Trabajo/);
   db.close();

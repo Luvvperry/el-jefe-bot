@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-24T12:27:19.062Z",
+  "ok": 4,
+  "total": 7,
+  "report": [
+    {
+      "name": "Skull Knight",
+      "ok": false
+    },
+    {
+      "name": "Yoshimura",
+      "ok": false
+    },
+    {
+      "name": "Maka Albarn",
+      "ok": true,
+      "sat": 0.105,
+      "via": "vsbattles:Maka Albarn",
+      "url": "https://static.wikia.nocookie.net/vsbattles/images/1/16/MakaAnimeRender.png/revision/latest/scale-to-width-down/480?cb=20250829022509"
+    },
+    {
+      "name": "Crona",
+      "ok": true,
+      "sat": 0.11,
+      "via": "vsbattles:Crona",
+      "url": "https://static.wikia.nocookie.net/vsbattles/images/c/c5/CronaVol.png/revision/latest/scale-to-width-down/480?cb=20241103012017"
+    },
+    {
+      "name": "Hiyori Iki",
+      "ok": false
+    },
+    {
+      "name": "Bishamon",
+      "ok": true,
+      "sat": 0.242,
+      "via": "vsbattles:Bishamon",
+      "url": "https://static.wikia.nocookie.net/vsbattles/images/3/3e/BishamonRend.png/revision/latest/scale-to-width-down/480?cb=20210112161611"
+    },
+    {
+      "name": "Kazuma",
+      "ok": true,
+      "sat": 0.203,
+      "via": "vsbattles:Kazuma",
+      "url": "https://static.wikia.nocookie.net/vsbattles/images/c/c3/Kazuma_Divine_Gate.png/revision/latest/scale-to-width-down/480?cb=20260505140035"
+    }
+  ]
+}

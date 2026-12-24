@@ -31,7 +31,6 @@ import type Database from 'better-sqlite3';
 import {
   randomTrivia,
   checkTriviaAnswer,
-  normalizePptMove,
   normalizeAnswer,
   tttWinner,
   tttPlay,
@@ -75,7 +74,6 @@ import {
   type UnoColor,
   type TriviaQuestion,
 } from '../social/minigames';
-import { jugarPpt } from '../social/games';
 import { renderTtt, renderC4, renderDamas, renderNaval, renderDistinto, pixelateImage } from '../media/boards';
 import { renderResultCard, renderDuel, replyImage } from '../media/visual';
 import { renderCard } from '../cards/render';
@@ -565,21 +563,6 @@ export const minijuegosCommands: CommandDef[] = [
         { title: '¡TRIVIA!', subtitle: `Respuesta: ${trivia.question.options[trivia.question.answer]}`, amount: 25, balance, outcome: 'win' },
         `🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`,
       );
-    },
-  },
-  {
-    name: 'jugada',
-    description: 'Piedra, papel o tijera contra el CHAKA BOT (vale pedra/tesoura).',
-    usage: '/jugada <piedra|papel|tijera>',
-    category: 'juegos',
-    handler: async (ctx) => {
-      const move = normalizePptMove(ctx.args[0] ?? ctx.text);
-      if (!move) {
-        await ctx.reply('Jugada inválida. Usa: /jugada piedra, /jugada papel o /jugada tijera (también vale pedra y tesoura).');
-        return;
-      }
-      const result = jugarPpt(move);
-      await ctx.reply(`✊✋✌️ ${result.mensaje}`);
     },
   },
   {

@@ -41,7 +41,7 @@
 import type { WAMessage } from '@whiskeysockets/baileys';
 import { WAMessageStubType } from '@whiskeysockets/baileys';
 import type { RouterDeps } from '../events/message';
-import { recordDecryptFailure } from './decrypt-diag';
+import { recordDecryptFailure, decryptAlertPending, sendDecryptAlert } from './decrypt-diag';
 import { getLogger } from '../utils/logger';
 
 const log = getLogger();
@@ -119,6 +119,13 @@ export function createMessageDispatcher(opts: DispatcherOptions): Dispatcher {
       const error = msg.messageStubParameters?.[0] ?? 'unknown decrypt failure';
       recordDecryptFailure(chatId, error);
       log.warn({ chatId, error, msgId: msg.key?.id }, 'Mensaje no descifrado (stub CIPHERTEXT): Baileys envió retry receipt');
+      // Aviso al grupo al cruzar el umbral (5 fallos en 10 min): el envío
+      // NO depende de descifrar, y sin este cableado el aviso quedaba solo
+      // en el panel + log y el grupo seguía ciego. sendDecryptAlert marca
+      // el aviso como enviado, así que no se repite en la misma ventana.
+      if (chatId.endsWith('@g.us') && decryptAlertPending(chatId)) {
+        void sendDecryptAlert(deps.sock, chatId);
+      }
       return;
     }
 

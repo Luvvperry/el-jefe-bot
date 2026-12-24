@@ -21,13 +21,51 @@ const RARITY_DOT: Record<Rarity, string> = {
   mitica: '#ef4444',
 };
 
+// ---------------------------------------------------------------------------
+// Atributos de combate (estilo carta TCG / Pokémon): ATK, DEF y PODER.
+// Deterministas por personaje (hash de id+nombre): la misma carta siempre
+// muestra los mismos números, y los rangos crecen con la rareza para que
+// una legendaria siempre pegue más fuerte que una común.
+// ---------------------------------------------------------------------------
+
+export interface CardStats {
+  atk: number;
+  def: number;
+  /** Poder total = ATK + DEF (el número grande de la carta). */
+  poder: number;
+}
+
+const STAT_RANGES: Record<Rarity, { atk: [number, number]; def: [number, number] }> = {
+  comun: { atk: [90, 320], def: [90, 320] },
+  rara: { atk: [260, 560], def: [260, 560] },
+  epica: { atk: [520, 920], def: [500, 900] },
+  legendaria: { atk: [880, 1420], def: [820, 1350] },
+  mitica: { atk: [1350, 2000], def: [1250, 1900] },
+};
+
+export function cardStats(ch: CharacterDef): CardStats {
+  const h = crypto.createHash('sha1').update(`${ch.id}|${ch.name}`).digest();
+  const range = STAT_RANGES[ch.rarity as Rarity] ?? STAT_RANGES.comun;
+  const pick = (off: number, [lo, hi]: [number, number]): number =>
+    lo + (h.readUInt16BE(off) % (hi - lo + 1));
+  const atk = pick(0, range.atk);
+  const def = pick(2, range.def);
+  return { atk, def, poder: atk + def };
+}
+
 /**
- * Estilo FMA: la carta es una carta coleccionable de verdad, no un recuadro
- * genérico. El arte va a sangre (ocupa TODA la carta, de borde a borde),
- * con un marco grueso del color de la rareza, el nombre arriba sobre el
- * arte y las estrellas + valor abajo sobre el arte. En el /rw el bot manda
- * el arte crudo con la leyenda en el texto (como el FMA); esta imagen es
- * la vista de carta con dueño (/c, /carta, /coleccion, mercado...).
+ * Estilo TCG (carta rara coleccionable, tipo Pokémon): el arte a color va
+ * a sangre (ocupa TODA la carta, de borde a borde), con un marco grueso
+ * del color de la rareza, el nombre arriba sobre el arte y abajo una
+ * franja de atributos con ATK / DEF / PODER en números grandes, más las
+ * estrellas y el valor. En el /rw el bot manda el arte crudo con la
+ * leyenda en el texto (como el FMA); esta imagen es la vista de carta
+ * con dueño (/c, /carta, /coleccion, mercado...).
+ *
+ * El arte NUNCA se desatura: si la imagen de origen es un panel de manga
+ * en blanco y negro, el problema está en el arte (ver
+ * scripts/audit-art-color.mjs), no en este render — aquí el arte se
+ * compone tal cual, a todo color.
  */
 interface CardLayout {
   w: number;
@@ -50,6 +88,13 @@ interface CardLayout {
   seriesFont: number;
   topScrimH: number;
   bottomScrimY: number;
+  /** Franja de atributos ATK / DEF / PODER. */
+  statsY: number;
+  statsH: number;
+  statsLabelFont: number;
+  statsNumFont: number;
+  statsLabelY: number;
+  statsNumY: number;
   starsY: number;
   starsFont: number;
   valueY: number;
@@ -68,8 +113,10 @@ const FULL_LAYOUT: CardLayout = {
   levelBase: 30, levelPerChar: 12,
   nameY: 108, nameFont: 36, seriesY: 142, seriesFont: 22,
   topScrimH: 170, bottomScrimY: 430,
-  starsY: 520, starsFont: 30, valueY: 560, valueFont: 26,
-  ownerY: 596, ownerFont: 17, strokeW: 5,
+  statsY: 468, statsH: 80, statsLabelFont: 16, statsNumFont: 32,
+  statsLabelY: 492, statsNumY: 530,
+  starsY: 580, starsFont: 28, valueY: 614, valueFont: 24,
+  ownerY: 636, ownerFont: 13, strokeW: 5,
   fallbackCy: 250, fallbackFont: 150,
 };
 
@@ -79,8 +126,10 @@ const MINI_LAYOUT: CardLayout = {
   levelBase: 18, levelPerChar: 7,
   nameY: 56, nameFont: 19, seriesY: 78, seriesFont: 13,
   topScrimH: 88, bottomScrimY: 215,
-  starsY: 262, starsFont: 15, valueY: 288, valueFont: 14,
-  ownerY: 310, ownerFont: 10, strokeW: 2.5,
+  statsY: 234, statsH: 40, statsLabelFont: 8, statsNumFont: 16,
+  statsLabelY: 246, statsNumY: 265,
+  starsY: 292, starsFont: 15, valueY: 312, valueFont: 14,
+  ownerY: 318, ownerFont: 8, strokeW: 2.5,
   fallbackCy: 150, fallbackFont: 64,
 };
 
@@ -249,8 +298,9 @@ interface CardOpts {
 /**
  * Capa de la carta sobre el arte: sombras superior/inferior para que el
  * texto se lea, marco grueso de rareza + filete interior, píldoras de
- * rareza y nivel, nombre/serie arriba y estrellas + valor (+ dueño)
- * abajo. Sin arte, pinta el gradiente de rareza y la inicial de fondo.
+ * rareza y nivel, nombre/serie arriba y abajo la franja de atributos
+ * ATK / DEF / PODER con números grandes, estrellas + valor (+ dueño).
+ * Sin arte, pinta el gradiente de rareza y la inicial de fondo.
  */
 function cardOverlaySvg(
   ch: CharacterDef,
@@ -263,6 +313,7 @@ function cardOverlaySvg(
   const stars = opts.stars ?? meta.stars;
   const value = opts.value ?? ch.baseValue;
   const level = opts.level ?? 1;
+  const stats = cardStats(ch);
   const [c1, c2] = meta.bg;
   const starRow = '★'.repeat(stars) + '☆'.repeat(Math.max(0, 5 - stars));
   const label = meta.label.toUpperCase();
@@ -270,6 +321,27 @@ function cardOverlaySvg(
   const levelText = `Nv ${level}`;
   const levelW = Math.round(L.levelBase + levelText.length * L.levelPerChar);
   const stroke = `stroke="#000000" stroke-opacity="0.45" stroke-width="${L.strokeW}" paint-order="stroke"`;
+  const fmt = (n: number): string => n.toLocaleString('es-ES');
+  // Franja de atributos: tres celdas (ATK / DEF / PODER) con divisores.
+  const statsX = L.frameW + 10;
+  const statsW = L.w - (L.frameW + 10) * 2;
+  const cellW = statsW / 3;
+  const statCells: { label: string; num: string }[] = [
+    { label: 'ATK', num: fmt(stats.atk) },
+    { label: 'DEF', num: fmt(stats.def) },
+    { label: 'PODER', num: fmt(stats.poder) },
+  ];
+  const cellsSvg = statCells
+    .map((c, i) => {
+      const cx = statsX + cellW * (i + 0.5);
+      const divider =
+        i > 0
+          ? `<line x1="${statsX + cellW * i}" y1="${L.statsY + 10}" x2="${statsX + cellW * i}" y2="${L.statsY + L.statsH - 10}" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>`
+          : '';
+      return `${divider}<text x="${cx}" y="${L.statsLabelY}" text-anchor="middle" font-family="sans-serif" font-size="${L.statsLabelFont}" font-weight="bold" fill="#ffd700" letter-spacing="2">${c.label}</text>
+  <text x="${cx}" y="${L.statsNumY}" text-anchor="middle" font-family="sans-serif" font-size="${L.statsNumFont}" font-weight="bold" fill="#ffffff" ${stroke}>${c.num}</text>`;
+    })
+    .join('\n  ');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}" height="${L.h}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -296,6 +368,8 @@ function cardOverlaySvg(
   <text x="${L.w - L.frameW - 8 - levelW / 2}" y="${L.pillY + L.pillH / 2 + Math.round(L.pillFont * 0.36)}" text-anchor="middle" font-family="sans-serif" font-size="${L.pillFont}" font-weight="bold" fill="#ffd700">${esc(levelText)}</text>
   <text x="${L.w / 2}" y="${L.nameY}" text-anchor="middle" font-family="sans-serif" font-size="${L.nameFont}" font-weight="bold" fill="#ffffff" ${stroke}>${esc(fit(ch.name, L.w >= 480 ? 20 : 18))}</text>
   <text x="${L.w / 2}" y="${L.seriesY}" text-anchor="middle" font-family="sans-serif" font-size="${L.seriesFont}" fill="#ffffff" fill-opacity="0.9" ${stroke}>${esc(fit(ch.series, L.w >= 480 ? 26 : 22))}</text>
+  <rect x="${statsX}" y="${L.statsY}" width="${statsW}" height="${L.statsH}" rx="12" fill="#000000" fill-opacity="0.55" stroke="${frame}" stroke-opacity="0.9" stroke-width="2"/>
+  ${cellsSvg}
   <text x="${L.w / 2}" y="${L.starsY}" text-anchor="middle" font-family="sans-serif" font-size="${L.starsFont}" font-weight="bold" fill="#ffd700" ${stroke}>${starRow}</text>
   <text x="${L.w / 2}" y="${L.valueY}" text-anchor="middle" font-family="sans-serif" font-size="${L.valueFont}" font-weight="bold" fill="#ffffff" ${stroke}>${value.toLocaleString('es-ES')} créditos</text>
   ${opts.owner ? `<text x="${L.w / 2}" y="${L.ownerY}" text-anchor="middle" font-family="sans-serif" font-size="${L.ownerFont}" fill="#ffffff" fill-opacity="0.75">${esc(fit(opts.owner, 30))}</text>` : ''}

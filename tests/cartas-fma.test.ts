@@ -152,6 +152,14 @@ test('cartas-fma: leyenda del /rw estilo FMA (❀ Nombre, ✰ Valor, ♡ Estado,
   assert.match(caption, /♡ Estado » Libre/);
   assert.match(caption, /❖ Fuente » \*Dragon Ball\*/);
   assert.match(caption, /✦ ID: \*ch\d+\*/);
+  // Orden exacto del FMA: Nombre, Valor, Estado, Fuente, ID — la Rareza
+  // (nuestro sistema) va al final para no romper el orden del FMA.
+  const idx = (s: string): number => caption.indexOf(s);
+  assert.ok(idx('❀ Nombre') < idx('✰ Valor'), 'Nombre antes que Valor');
+  assert.ok(idx('✰ Valor') < idx('♡ Estado'), 'Valor antes que Estado');
+  assert.ok(idx('♡ Estado') < idx('❖ Fuente'), 'Estado antes que Fuente');
+  assert.ok(idx('❖ Fuente') < idx('✦ ID:'), 'Fuente antes que ID');
+  assert.ok(idx('✦ ID:') < idx('Rareza'), 'Rareza al final, después del ID');
   // Español neutro: sin "wey", "órale" ni "chido".
   assert.ok(!/wey|órale|chido/i.test(caption), 'la leyenda debe ser español neutro');
   // Una común lleva 1 estrella y su valor base.

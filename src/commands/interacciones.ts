@@ -17,7 +17,7 @@ const KIND_LABEL: Record<InteractionKind, string> = {
 };
 
 const NOT_ENABLED_MSG =
-  'no, las interacciones están desligadas en ese grupo. un admin activa con /activar interacciones on.';
+  'no, las interacciones están desactivadas en este grupo. Un admin las activa con /activar interacciones on.';
 
 /** Alvo del gesto: mención, respuesta la una mensaje, o @número en el texto. Null = para si mismo. */
 function resolveTarget(ctx: CommandContext): string | null {
@@ -45,7 +45,7 @@ async function handleInteraction(ctx: CommandContext, action: InteractionAction)
   const target = resolveTarget(ctx);
   const gif = await downloadGif(action);
   if (!gif) {
-    await ctx.reply('uy, no conseguí buscar el GIF ahora. intenta en un rato.');
+    await ctx.reply('uy, no pude buscar el GIF ahora. Intenta en un rato.');
     return;
   }
 
@@ -82,7 +82,7 @@ function interactionCommand(action: InteractionAction): CommandDef {
   const description =
     action.name === 'despertar'
       ? '⏰ Despertar alguien (con GIF) — o /despertar <carta> para subir una estrella en una carta en el top (Nv 50).'
-      : `${action.emoji} ${action.name} ${targetHint} en alguien (con GIF). Menciona o responde la mensaje de él.`;
+      : `${action.emoji} ${action.name} ${targetHint} en alguien (con GIF). Menciona o responde al mensaje de esa persona.`;
   const usage = action.name === 'despertar' ? '/despertar [@persona] | /despertar <carta>' : `/${action.name} [@persona]`;
   return {
     name: action.name,
@@ -117,9 +117,9 @@ export const interaccionesCommands: CommandDef[] = [
     handler: async (ctx) => {
       const enabled = ctx.groupId ? isInteractionsEnabled(ctx.db, ctx.groupId) : false;
       const lines: string[] = [
-        `💞 *INTERACCIONES (96)* — ${enabled ? 'ligadas ✅' : 'desligadas ❌'}`,
-        '/beso @persona (o responde la mensaje de él) · sin mención, es para ti mismo.',
-        'Se devolverem el mismo gesto en 3 min: correspondido 💞 (+vínculo).',
+        `💞 *INTERACCIONES (96)* — ${enabled ? 'activadas ✅' : 'desactivadas ❌'}`,
+        '/beso @persona (o responde al mensaje de esa persona) · sin mención, es para ti mismo.',
+        'Si te devuelven el mismo gesto en 3 min: correspondido 💞 (+vínculo).',
         '',
       ];
       for (const kind of ['carino', 'pique', 'neutro'] as InteractionKind[]) {
@@ -178,9 +178,9 @@ export const interaccionesCommands: CommandDef[] = [
         }
       }
       lines.push('', row.level >= 85
-        ? 'Ustedes ya son quase algo, hein 😏'
+        ? 'Ustedes ya son casi algo, ¿eh? 😏'
         : row.level <= 9
-          ? 'Caramba, ustedes se odeiam con gosto 😂'
+          ? 'Vaya, ustedes se odian con ganas 😂'
           : 'Continúa así que el vínculo sube solo.');
       await ctx.sock.sendMessage(ctx.chatId, { text: lines.join('\n'), mentions: [ctx.senderJid, target] }, { quoted: ctx.msg });
     },

@@ -2,10 +2,7 @@ import fs from 'fs';
 import sharp from 'sharp';
 import type { CommandDef, CommandContext } from '../types';
 import { requireGroupAdmin } from '../middleware/permissions';
-import { applyWarning } from '../admin/warnings';
-import { muteUser } from '../admin/mute';
 import {
-  setGroupRules,
   listWarnings,
   logAdminAction,
   getGroupSettings,
@@ -24,7 +21,6 @@ import {
   setGroupText,
   deleteGroupSetting,
   getGroupLang,
-  setGroupLang,
   setAfk,
   getAfk,
   clearAfk,
@@ -47,7 +43,6 @@ import {
   getGroupSchedule,
   allowBot,
   disallowBot,
-  isBotAllowed,
   listAllowedBots,
   setRiesgo,
   isRiesgo,
@@ -84,8 +79,6 @@ import {
 } from '../database/lote6';
 import { sanitize, shortJid, mentionOf } from '../utils/text';
 import { downloadQuotedOrOwnMedia } from './helpers';
-import { askAi } from './ia';
-import { AI_MISSING_KEY_MESSAGE } from '../ai/gemini';
 
 /** Texto en el idioma del grupo (es por defecto; en = inglés parcial, ver /idioma). */
 function L(ctx: CommandContext, es: string, en: string): string {
@@ -121,42 +114,6 @@ async function requireOwner(ctx: CommandContext): Promise<boolean> {
     ),
   );
   return false;
-}
-
-/** Expulsar a alguien (lógica compartida por /expulsar; /ban sigue igual en admin.ts). */
-async function kickUser(ctx: CommandContext, target: string): Promise<void> {
-  if (!ctx.groupId) return;
-  if (target === ctx.botJid) {
-    await ctx.reply('Jajaja, ni ferrando que yo me tiro.');
-    return;
-  }
-  try {
-    await ctx.sock.groupParticipantsUpdate(ctx.groupId, [target], 'remove');
-    logAdminAction(ctx.db, ctx.groupId, 'expulsar', target, ctx.senderJid);
-    await ctx.reply(`👢 @${short(target)} fue tirado del grupo. Hacer el qué.`);
-  } catch {
-    await ctx.reply('No conseguí sacar. Ve se yo soy admin y se tengo permissão para sacar miembros.');
-  }
-}
-
-/** Advertir a alguien (lógica compartida por /advertir; /warn sigue igual en admin.ts). */
-async function warnUser(ctx: CommandContext, target: string, reason: string): Promise<void> {
-  if (!ctx.groupId) return;
-  const result = applyWarning(ctx.db, ctx.groupId, target, reason, ctx.senderJid);
-  logAdminAction(ctx.db, ctx.groupId, 'warn', target, ctx.senderJid, reason);
-  let msg = `⚠️ @${short(target)} está ahora con ${result.total}/${result.maxWarns} avisos.\nMotivo: ${reason}`;
-  if (result.actionTaken === 'kick') {
-    try {
-      await ctx.sock.groupParticipantsUpdate(ctx.groupId, [target], 'remove');
-      msg += `\nLlegaste al máximo y fuiste tirado del grupo.`;
-    } catch {
-      msg += `\nLlegaste al máximo, pero no conseguí sacarte (¿soy admin?).`;
-    }
-  } else if (result.actionTaken === 'mute') {
-    muteUser(ctx.db, ctx.groupId, target, 30);
-    msg += `\nLlegaste al máximo y te quedaste silenciado por 30 minutos.`;
-  }
-  await ctx.reply(msg);
 }
 
 /** Menciones en trozos (WhatsApp se atraganta con listas gigantes en un solo mensaje). */
@@ -199,7 +156,7 @@ export const lote6Commands: CommandDef[] = [
   },
   {
     name: 'wallpaper',
-    description: 'Gera un fundo de chat con el nombre del grupo, o usa una imagen respondida como fundo.',
+    description: 'Genera un fondo de chat con el nombre del grupo, o usa una imagen respondida como fondo.',
     usage: '/wallpaper [texto] | /wallpaper (respondiendo a una imagen)',
     category: 'general',
     groupOnly: true,
@@ -214,7 +171,7 @@ export const lote6Commands: CommandDef[] = [
           {
             image: media.buffer,
             caption:
-              '🖼️ Aquí va tu fundo. El WhatsApp no deja un bot colocar el fundo del grupo por API, entonces salva y coloca en la mão: abre la imagen → ⋮ → "Definir como fundo".',
+              '🖼️ Aquí va tu fondo. WhatsApp no deja que un bot ponga el fondo del grupo por API, así que guárdalo y ponlo a mano: abre la imagen → ⋮ → "Definir como fondo".',
           },
           { quoted: ctx.msg },
         );
@@ -236,7 +193,7 @@ export const lote6Commands: CommandDef[] = [
         `<circle cx="540" cy="700" r="330" fill="none" stroke="#F9A825" stroke-width="2" opacity="0.35"/>` +
         `<text x="540" y="720" font-family="Arial, sans-serif" font-size="110" font-weight="900" fill="#FFFFFF" text-anchor="middle">${escapeXml(label.slice(0, 24))}</text>` +
         `<text x="540" y="820" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#F9A825" text-anchor="middle">CHAKA BOT</text>` +
-        `<text x="540" y="1800" font-family="Arial, sans-serif" font-size="36" fill="#FFFFFF" opacity="0.7" text-anchor="middle">Fundo do grupo • salva e coloca na mão</text>` +
+        `<text x="540" y="1800" font-family="Arial, sans-serif" font-size="36" fill="#FFFFFF" opacity="0.7" text-anchor="middle">Fondo del grupo • guarda y pon a mano</text>` +
         `</svg>`;
       try {
         const img = await sharp(Buffer.from(svg)).png().toBuffer();
@@ -245,18 +202,18 @@ export const lote6Commands: CommandDef[] = [
           {
             image: img,
             caption:
-              `🖼️ *Fundo de ${groupName}*\n\nEl WhatsApp no deja un bot colocar el fundo del grupo por API, entonces yo gerei para ti: salva y coloca en la mão (imagen → ⋮ → "Definir como fundo"). Si tú responde una foto con /wallpaper, uso esa foto como fundo.`,
+              `🖼️ *Fondo de ${groupName}*\n\nWhatsApp no deja que un bot ponga el fondo del grupo por API, así que lo generé para ti: guárdalo y ponlo a mano (imagen → ⋮ → "Definir como fondo"). Si respondes una foto con /wallpaper, uso esa foto como fondo.`,
           },
           { quoted: ctx.msg },
         );
       } catch {
-        await ctx.reply('No conseguí gerar el fundo ahora. Inténtalo de nuevo.');
+        await ctx.reply('No pude generar el fondo ahora. Inténtalo de nuevo.');
       }
     },
   },
   {
     name: 'afk',
-    description: 'Avisa que estás fuera. Se te marcarem, el bot dice que estás AFK con tu motivo.',
+    description: 'Avisa que estás fuera. Si te mencionan, el bot dice que estás AFK con tu motivo.',
     usage: '/afk [motivo]',
     category: 'general',
     groupOnly: true,
@@ -264,49 +221,9 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.groupId) return;
       const reason = sanitize(ctx.text, 200) || 'sin motivo';
       setAfk(ctx.db, ctx.groupId, ctx.senderJid, reason);
-      await ctx.reply(`🌙 Vamos, @${short(ctx.senderJid)} quedó AFK: ${reason}\nSe alguien te marcar, aviso que estás fuera. Cuando tu volver la escribir, tiro el AFK solo.`);
+      await ctx.reply(`🌙 @${short(ctx.senderJid)} quedó AFK: ${reason}\nSi alguien te menciona, aviso que estás fuera. Cuando vuelvas a escribir, quito el AFK solo.`);
     },
   },
-  {
-    name: 'esbot',
-    description: 'Verifica si una cuenta parece bot o persona (heurística honesta, no es detección perfecta).',
-    usage: '/esbot [@usuario]',
-    category: 'general',
-    groupOnly: true,
-    handler: async (ctx) => {
-      if (!ctx.groupId) return;
-      const target = ctx.mentionedJids[0] ?? ctx.senderJid;
-      const signals: string[] = [];
-      let botScore = 0;
-      if (target === ctx.botJid) {
-        await ctx.reply('🤖 Esa cuenta soy yo, el CHAKA BOT. Sí, soy un bot. Y con mucho orgulho.');
-        return;
-      }
-      if (isBotAllowed(ctx.db, ctx.groupId, target)) {
-        signals.push('está en la lista de bots de confianza del grupo (/antibots)');
-        botScore += 3;
-      }
-      let hasPic = false;
-      try {
-        const url = await ctx.sock.profilePictureUrl(target, 'preview');
-        hasPic = Boolean(url);
-      } catch { hasPic = false; }
-      signals.push(hasPic ? 'tiene foto de perfil' : 'no tiene foto de perfil (o no se puede ver)');
-      if (!hasPic) botScore += 1;
-      const member = getMember(ctx.db, ctx.groupId, target);
-      signals.push(member ? `está registrado en el grupo desde ${new Date(member.joined_at).toLocaleDateString('es-ES')}` : 'no está registrado con /registrar');
-      const verdict =
-        botScore >= 3
-          ? '🤖 *Parece un bot* (o por el menos un bot de confianza del grupo).'
-          : botScore >= 1
-            ? '😐 *No se puede afirmar.* Tiene algún sinal estranho, pero también puede ser una persona.'
-            : '🧑 *Parece una persona.* Nada que yo veo cheira la bot.';
-      await ctx.reply(
-        `${verdict}\n\n@${short(target)}:\n• ${signals.join('\n• ')}\n\n_Isso es una heurística: el WhatsApp no deja ver se una cuenta es bot de verdad. No usa eso como prova para expulsar nadie._`,
-      );
-    },
-  },
-
   /* ================= ORGANIZACIÓN ================= */
   {
     name: 'notificar',
@@ -320,7 +237,7 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.groupId) return;
       const text = sanitize(ctx.text, 1000);
       if (!text) {
-        await ctx.reply('Lo que yo notifico? Uso: /notificar Mañana tiene reunião a las 8');
+        await ctx.reply('¿Qué notifico? Uso: /notificar Mañana hay reunión a las 8');
         return;
       }
       const meta = await ctx.sock.groupMetadata(ctx.groupId);
@@ -341,7 +258,7 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.groupId) return;
       const text = sanitize(ctx.text, 1000);
       if (!text) {
-        await ctx.reply('Lo que yo falo para todos? Uso: /todos Vamos, todo el mundo para reunião');
+        await ctx.reply('¿Qué digo para todos? Uso: /todos Vamos, todo el mundo a la reunión');
         return;
       }
       const meta = await ctx.sock.groupMetadata(ctx.groupId);
@@ -364,7 +281,7 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.groupId) return;
       const name = sanitize(ctx.text, 100);
       if (!name) {
-        await ctx.reply('¿Cómo se va a llamar el grupo? Uso: /setnombre Los Manos');
+        await ctx.reply('¿Cómo se va a llamar el grupo? Uso: /setnombre Los Amigos');
         return;
       }
       try {
@@ -374,26 +291,6 @@ export const lote6Commands: CommandDef[] = [
       } catch {
         await ctx.reply('No conseguí cambiar el nombre. Ve se yo soy admin del grupo.');
       }
-    },
-  },
-  {
-    name: 'setreglas',
-    description: 'Publica las regras del grupo (lee con /reglas). Igual /setrules, sin duplicar lógica.',
-    usage: '/setreglas <texto>',
-    category: 'admin',
-    groupOnly: true,
-    adminOnly: true,
-    handler: async (ctx) => {
-      if (!(await requireGroupAdmin(ctx))) return;
-      if (!ctx.groupId) return;
-      const rules = sanitize(ctx.text, 2000);
-      if (!rules) {
-        await ctx.reply('Escribe las regras. Uso: /setreglas 1. Respeito encima de todo. 2. Nada de spam...');
-        return;
-      }
-      setGroupRules(ctx.db, ctx.groupId, rules);
-      logAdminAction(ctx.db, ctx.groupId, 'setreglas', null, ctx.senderJid);
-      await ctx.reply('Regras del grupo salvas ✅ Los miembros ven con /reglas.');
     },
   },
   {
@@ -408,7 +305,7 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.groupId) return;
       const text = sanitize(ctx.text, 1000);
       if (!text) {
-        await ctx.reply('Cuál aviso? Uso: /aviso Mañana no tiene reunião');
+        await ctx.reply('¿Cuál aviso? Uso: /aviso Mañana no hay reunión');
         return;
       }
       const id = createAnnouncement(ctx.db, ctx.groupId, text, ctx.senderJid);
@@ -429,7 +326,7 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.text.trim()) {
         const upcoming = listUpcomingEvents(ctx.db, ctx.groupId);
         if (upcoming.length === 0) {
-          await ctx.reply('No tiene eventos próximos. Crea un: /evento Reunião | 2026-12-24T20:00 | Nosotros se ve en el grupo');
+          await ctx.reply('No hay eventos próximos. Crea uno: /evento Reunión | 2026-12-24T20:00 | Nos vemos en el grupo');
           return;
         }
         const lines = upcoming.map((e) => {
@@ -441,7 +338,7 @@ export const lote6Commands: CommandDef[] = [
       }
       const parts = ctx.text.split('|').map((p) => p.trim());
       if (parts.length < 2) {
-        await ctx.reply('Faltou un cosa. Uso: /evento Reunião | 2026-12-24T20:00 | Nosotros se ve en el grupo\nLa data va en formato ISO (AAAA-MM-DDTHH:MM).');
+        await ctx.reply('Falta algo. Uso: /evento Reunión | 2026-12-24T20:00 | Nos vemos en el grupo\nLa fecha va en formato ISO (AAAA-MM-DDTHH:MM).');
         return;
       }
       const [title, dateRaw, description = ''] = parts;
@@ -476,7 +373,7 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.groupId) return;
       const desc = sanitize(ctx.text, 500);
       if (!desc) {
-        await ctx.reply('¿Qué descripción pongo? Uso: /setdesc Grupo de los manos, solo charla');
+        await ctx.reply('¿Qué descripción pongo? Uso: /setdesc Grupo de amigos, solo charla');
         return;
       }
       try {
@@ -509,46 +406,12 @@ export const lote6Commands: CommandDef[] = [
         logAdminAction(ctx.db, ctx.groupId, 'setfoto', null, ctx.senderJid);
         await ctx.reply('✅ Foto del grupo actualizada.');
       } catch {
-        await ctx.reply('No conseguí cambiar la foto. Ve se yo soy admin y se la imagen no está mucho pesada.');
+        await ctx.reply('No pude cambiar la foto. Revisa si soy admin y si la imagen no pesa demasiado.');
       }
     },
   },
 
   /* ================= MODERACIÓN ================= */
-  {
-    name: 'expulsar',
-    description: 'Expulsa a alguien del grupo (con confirmación en dos pasos). /ban hace lo mismo.',
-    usage: '/expulsar @usuario | /expulsar @usuario confirmar',
-    category: 'admin',
-    groupOnly: true,
-    adminOnly: true,
-    requiresBotAdmin: true,
-    handler: async (ctx) => {
-      if (!(await requireGroupAdmin(ctx, true))) return;
-      if (!ctx.groupId) return;
-      const target = ctx.mentionedJids[0];
-      if (!target) {
-        await ctx.reply('Quién yo tiro? Uso: /expulsar @usuario');
-        return;
-      }
-      const key = `expulsar:${ctx.groupId}:${ctx.senderJid}:${target}`;
-      if (ctx.args.some((a) => a.toLowerCase() === 'confirmar')) {
-        const conf = consumeConfirmation(ctx.db, key);
-        if (!conf) {
-          await ctx.reply('Esa confirmación ya venció o tú no lo pediste. Escribe /expulsar @usuario de nuevo y después confirma.');
-          return;
-        }
-        await kickUser(ctx, target);
-        return;
-      }
-      if (hasPendingConfirmation(ctx.db, key)) {
-        await ctx.reply(`Ya te pregunté: ¿expulso a @${short(target)}? Escribe /expulsar @${short(target)} confirmar para hacerlo. (La confirmación vence en 2 minutos.)`);
-        return;
-      }
-      requestConfirmation(ctx.db, key, 'expulsar', target, ctx.senderJid, ctx.groupId);
-      await ctx.reply(`⚠️ Certeza que tiro @${short(target)} del grupo? Eso no se desfaz solo.\nEscribe /expulsar @${short(target)} confirmar para hacer (tienes 2 minutos).`);
-    },
-  },
   {
     name: 'cerrar',
     description: 'Cierra el grupo: solo los admins pueden escribir.',
@@ -593,7 +456,7 @@ export const lote6Commands: CommandDef[] = [
         logAdminAction(ctx.db, ctx.groupId, 'abrir', null, ctx.senderJid);
         await ctx.reply('🔓 Grupo abierto. Ya todo el mundo puede escribir.');
       } catch {
-        await ctx.reply('No conseguí abrir el grupo. Ve se yo soy admin.');
+        await ctx.reply('No pude abrir el grupo. Revisa si soy admin.');
       }
     },
   },
@@ -617,7 +480,7 @@ export const lote6Commands: CommandDef[] = [
       }
       const jids = pending.map((p) => p.jid).filter((j): j is string => Boolean(j));
       if (jids.length === 0) {
-        await ctx.reply('No tiene pedidos pendentes. Nadie está esperando entrar.');
+        await ctx.reply('No hay solicitudes pendientes. Nadie está esperando entrar.');
         return;
       }
       const n = ctx.args[0] ? Number.parseInt(ctx.args[0], 10) : 0;
@@ -629,35 +492,16 @@ export const lote6Commands: CommandDef[] = [
       try {
         await ctx.sock.groupRequestParticipantsUpdate(ctx.groupId, toApprove, 'approve');
         logAdminAction(ctx.db, ctx.groupId, 'aprobar', null, ctx.senderJid, `${toApprove.length} solicitudes`);
-        await ctx.reply(`✅ Aprovei ${toApprove.length} de ${jids.length} pedidos. Faltam ${jids.length - toApprove.length} pendentes.`);
+        await ctx.reply(`✅ Aprobé ${toApprove.length} de ${jids.length} solicitudes. Faltan ${jids.length - toApprove.length} pendientes.`);
       } catch {
         await ctx.reply('No conseguí aprovar. Ve se yo soy admin del grupo.');
       }
     },
   },
   {
-    name: 'advertir',
-    description: 'Da un aviso para alguien (igual /warn, sin duplicar lógica).',
-    usage: '/advertir @usuario <motivo>',
-    category: 'admin',
-    groupOnly: true,
-    adminOnly: true,
-    handler: async (ctx) => {
-      if (!(await requireGroupAdmin(ctx))) return;
-      if (!ctx.groupId) return;
-      const target = ctx.mentionedJids[0];
-      if (!target) {
-        await ctx.reply('Para quién es el aviso? Uso: /advertir @usuario pasaste del punto');
-        return;
-      }
-      const reason = sanitize(ctx.text.replace(/@\d+/g, '').trim(), 200) || 'sin motivo';
-      await warnUser(ctx, target, reason);
-    },
-  },
-  {
     name: 'horario',
     description: 'Horario del grupo: cierra y abre solo todos los días en la hora marcada.',
-    usage: '/horario <fechamento HH:MM> <abertura HH:MM> | /horario off | /horario',
+    usage: '/horario <cierre HH:MM> <apertura HH:MM> | /horario off | /horario',
     category: 'admin',
     groupOnly: true,
     adminOnly: true,
@@ -668,17 +512,17 @@ export const lote6Commands: CommandDef[] = [
       if (!ctx.args[0]) {
         const sched = getGroupSchedule(ctx.db, ctx.groupId);
         if (!sched) {
-          await ctx.reply('sin horario. /horario 23:00 08:00 (hora de Brasilia) · /horario off saca.');
+          await ctx.reply('sin horario. /horario 23:00 08:00 (hora de Brasilia) · /horario off para quitarlo.');
           return;
         }
         await ctx.reply(
-          `🕐 *Horario* 🔒 cierra ${sched.close_at} · 🔓 abre ${sched.open_at} · ahora: ${sched.last_state === 'cerrado' ? 'cerrado 🔒' : 'abierto 🔓'} (hora de Brasilia)\n/horario off saca.`,
+          `🕐 *Horario* 🔒 cierra ${sched.close_at} · 🔓 abre ${sched.open_at} · ahora: ${sched.last_state === 'cerrado' ? 'cerrado 🔒' : 'abierto 🔓'} (hora de Brasilia)\n/horario off para quitarlo.`,
         );
         return;
       }
       if (ctx.args[0].toLowerCase() === 'off') {
         const ok = clearGroupSchedule(ctx.db, ctx.groupId);
-        await ctx.reply(ok ? 'Horario tirado. El grupo no cierra más solo.' : 'Ese grupo no tenía horario.');
+        await ctx.reply(ok ? 'Horario quitado. El grupo ya no cierra solo.' : 'Ese grupo no tenía horario.');
         return;
       }
       const closeAt = parseHHMM(ctx.args[0]);
@@ -688,7 +532,7 @@ export const lote6Commands: CommandDef[] = [
         return;
       }
       if (closeAt === openAt) {
-        await ctx.reply('No, la hora de cerrar y de abrir no pueden ser iguais.');
+        await ctx.reply('No, la hora de cerrar y de abrir no pueden ser iguales.');
         return;
       }
       setGroupSchedule(ctx.db, ctx.groupId, closeAt, openAt);
@@ -719,7 +563,7 @@ export const lote6Commands: CommandDef[] = [
       await ctx.reply(
         `📡 *RADAR DEL GRUPO*\n\n` +
           `👥 Entradas (24 h): ${stats24.joins} | Salidas (24 h): ${stats24.leaves}\n` +
-          `🚨 Entradas recentes registradas: ${recent.length}\n` +
+          `🚨 Entradas recientes registradas: ${recent.length}\n` +
           `⚠️ Avisos activos: ${warns}\n` +
           `📝 Reportes abiertos: ${open}\n` +
           `🛡️ Antiraid: ${settings.antiraid ? 'activado ✅' : 'apagado ❌'} | Antispam: ${settings.antispam ? 'sí' : 'no'} | Antilink: ${settings.antilink ? 'sí' : 'no'}\n` +
@@ -752,7 +596,7 @@ export const lote6Commands: CommandDef[] = [
   },
   {
     name: 'gestion',
-    description: 'Panel avançado del grupo: resumo de los ajustes y atalhos.',
+    description: 'Panel avanzado del grupo: resumen de los ajustes y atajos.',
     usage: '/gestion',
     category: 'admin',
     groupOnly: true,
@@ -768,12 +612,12 @@ export const lote6Commands: CommandDef[] = [
       await ctx.reply(
         `⚙️ *GESTÃO DE ${meta.subject}*\n\n` +
           `👥 ${meta.participants.length} miembros (${admins} admins) | ${countMembers(ctx.db, ctx.groupId)} registrados\n` +
-          `✅ Bot activado: ${settings.enabled ? 'sí' : 'no'} | Buenas-vindas: ${settings.welcome ? 'sí' : 'no'} | Despedida: ${settings.goodbye ? 'sí' : 'no'}\n` +
+          `✅ Bot activado: ${settings.enabled ? 'sí' : 'no'} | Bienvenida: ${settings.welcome ? 'sí' : 'no'} | Despedida: ${settings.goodbye ? 'sí' : 'no'}\n` +
           `🛡️ Antispam: ${settings.antispam ? 'sí' : 'no'} | Antilink: ${settings.antilink ? 'sí' : 'no'} | Antiraid: ${settings.antiraid ? 'sí' : 'no'} | Antiporno: ${getGroupFlag(ctx.db, ctx.groupId, 'antiporno') ? 'sí' : 'no'}\n` +
           `🤖 IA: ${settings.aiChat ? 'sí' : 'no'} | XP: ${settings.xpEnabled ? 'sí' : 'no'} | Interacciones: ${settings.interactions ? 'sí' : 'no'}\n` +
           `📝 Regras: ${settings.rules ? 'colocadas' : 'sin regras'} | Filtro: ${filters.length} palabra(s) proibida(s)\n` +
           `🕐 Horario: ${sched ? `${sched.close_at}→${sched.open_at}` : 'sin horario'} | Reportes abiertos: ${countOpenReports(ctx.db, ctx.groupId)}\n\n` +
-          `Atalhos: /configurar · /radar · /analiticas · /advertencias · /reportes · /filtro · /horario · /antibots`,
+          `Atajos: /configurar · /radar · /analiticas · /advertencias · /reportes · /filtro · /horario · /antibots`,
       );
     },
   },
@@ -818,7 +662,7 @@ export const lote6Commands: CommandDef[] = [
           await ctx.reply('No tiene bots de confianza en ese grupo. Adiciona con /antibots @bot.');
           return;
         }
-        await ctx.reply(`🤖 *Bots de confianza:*\n\n${list.map((j) => `• @${short(j)}`).join('\n')}\n\nPara sacar un: /antibots quitar @bot`);
+        await ctx.reply(`🤖 *Bots de confianza:*\n\n${list.map((j) => `• @${short(j)}`).join('\n')}\n\nPara quitar uno: /antibots quitar @bot`);
         return;
       }
       if (sub === 'quitar') {
@@ -847,7 +691,7 @@ export const lote6Commands: CommandDef[] = [
   },
   {
     name: 'reportar',
-    description: 'Reporta una mensaje o usuario para los admins del grupo.',
+    description: 'Reporta un mensaje o usuario para los admins del grupo.',
     usage: '/reportar @usuario <motivo> | /reportar <motivo> (respondiendo al mensaje)',
     category: 'general',
     groupOnly: true,
@@ -856,13 +700,13 @@ export const lote6Commands: CommandDef[] = [
       const target = ctx.mentionedJids[0] ?? (ctx.quoted?.key.participant ?? null);
       const reason = sanitize(ctx.text.replace(/@\d+/g, '').trim(), 300);
       if (!reason) {
-        await ctx.reply('Lo que tu reporta? Uso: /reportar @usuario está spammando, o responde la mensaje con /reportar <motivo>.');
+        await ctx.reply('¿Qué reportas? Uso: /reportar @usuario está spameando, o responde al mensaje con /reportar <motivo>.');
         return;
       }
       const messageId = ctx.quoted?.key.id ?? null;
       const code = createReport(ctx.db, ctx.groupId, ctx.senderJid, target, reason, messageId);
       await ctx.reply(
-        `📝 Reporte *${code}* enviado para los admins. Gracias por avisar.\nLos admins ven con /reportes y fecham con /resolver ${code}.`,
+        `📝 Reporte *${code}* enviado para los admins. Gracias por avisar.\nLos admins lo ven con /reportes y lo cierran con /resolver ${code}.`,
       );
       try {
         const meta = await ctx.sock.groupMetadata(ctx.groupId);
@@ -898,7 +742,7 @@ lote6Commands.push(
       await ctx.reply(
         `⚙️ *Configuración de ese grupo*\n\n` +
           `✅ Activado: ${s.enabled ? 'sí' : 'no'} — /activar | /desactivar\n` +
-          `👋 Buenas-vindas: ${s.welcome ? 'sí' : 'no'} — /bienvenida <texto|off>\n` +
+          `👋 Bienvenida: ${s.welcome ? 'sí' : 'no'} — /bienvenida <texto|off>\n` +
           `👋 Despedida: ${s.goodbye ? 'sí' : 'no'} — /despedida <texto|off>\n` +
           `🛡️ Antispam: ${s.antispam ? 'sí' : 'no'} — /antispam on|off\n` +
           `🔗 Antilink: ${s.antilink ? 'sí' : 'no'} — /antilink on|off\n` +
@@ -906,8 +750,8 @@ lote6Commands.push(
           `🤖 Antiporno: ${getGroupFlag(ctx.db, ctx.groupId, 'antiporno') ? 'sí' : 'no'} — /activar antiporno on|off\n` +
           `💬 IA en el chat: ${s.aiChat ? 'sí' : 'no'} — (activa en el panel)\n` +
           `⭐ XP: ${s.xpEnabled ? 'sí' : 'no'} | 💞 Interacciones: ${s.interactions ? 'sí' : 'no'} — /activar interacciones on|off\n` +
-          `⚠️ Máx. avisos: ${s.maxWarns} (ação: ${s.warnAction})\n` +
-          `📝 Regras: ${s.rules ? 'colocadas (/reglas)' : 'sin regras — /setreglas <texto>'}\n` +
+          `⚠️ Máx. avisos: ${s.maxWarns} (acción: ${s.warnAction})\n` +
+          `📝 Reglas: ${s.rules ? 'puestas (/reglas)' : 'sin reglas — /setreglas <texto>'}\n` +
           `🚫 Filtro: ${filters.length} palabra(s) — /filtro\n` +
           `🕐 Horario: ${sched ? `${sched.close_at}→${sched.open_at}` : 'sin horario — /horario 23:00 08:00'}\n` +
           `🌐 Idioma: ${lang === 'es' ? 'español' : 'inglés (parcial)'} — /idioma es|en\n` +
@@ -928,7 +772,7 @@ lote6Commands.push(
       if (!ctx.groupId) return;
       const messageId = ctx.quoted?.key.id;
       if (!messageId) {
-        await ctx.reply('Responde la mensaje con /noporn. Así marco como falso positivo y no marco más.');
+        await ctx.reply('Responde al mensaje con /noporn. Así lo marco como falso positivo y no lo marco más.');
         return;
       }
       markMessageOk(ctx.db, ctx.groupId, messageId, ctx.senderJid);
@@ -938,7 +782,7 @@ lote6Commands.push(
   },
   {
     name: 'borrar',
-    description: 'Apaga una mensaje para todos, respondiendo ella.',
+    description: 'Borra un mensaje para todos, respondiendo a él.',
     usage: '/borrar (respondiendo al mensaje)',
     category: 'admin',
     groupOnly: true,
@@ -948,14 +792,14 @@ lote6Commands.push(
       if (!(await requireGroupAdmin(ctx, true))) return;
       if (!ctx.groupId) return;
       if (!ctx.quoted) {
-        await ctx.reply('Responde la mensaje que quieres apagar con /borrar.');
+        await ctx.reply('Responde al mensaje que quieres borrar con /borrar.');
         return;
       }
       try {
         await ctx.sock.sendMessage(ctx.chatId, { delete: ctx.quoted.key });
         logAdminAction(ctx.db, ctx.groupId, 'borrar', ctx.quoted.key.participant ?? null, ctx.senderJid);
       } catch {
-        await ctx.reply('No conseguí apagar. A las veces el WhatsApp no deja apagar mensaje vieja o que no es mi.');
+        await ctx.reply('No pude borrarlo. A veces WhatsApp no deja borrar un mensaje viejo o que no es mío.');
       }
     },
   },
@@ -1002,12 +846,12 @@ lote6Commands.push(
       const since = Date.now() - days * 24 * 60 * 60_000;
       const rows = inactiveSince(ctx.db, ctx.groupId, since);
       if (rows.length === 0) {
-        await ctx.reply(`Nadie está há ${days} días sin escribir (de los que yo tengo registrados). El grupo está vivo.`);
+        await ctx.reply(`Nadie lleva ${days} días sin escribir (de los que tengo registrados). El grupo está vivo.`);
         return;
       }
       const lines = rows.slice(0, 20).map((r) => {
         const last = new Date(r.last_seen).toLocaleDateString('es-ES');
-        return `• @${short(r.user_jid)} — última mensaje: ${last} (${r.messages} mensajes en total)`;
+        return `• @${short(r.user_jid)} — último mensaje: ${last} (${r.messages} mensajes en total)`;
       });
       await ctx.reply(
         `😴 *Inactivos (${days}+ días sin escribir, ${rows.length}):*\n\n${lines.join('\n')}${rows.length > 20 ? `\n...y más ${rows.length - 20}.` : ''}\n\n_(Solo cuento desde que el bot está en el grupo y con el registro activado.)_`,
@@ -1032,7 +876,7 @@ lote6Commands.push(
       const top = topActive(ctx.db, ctx.groupId, 5);
       const topLines = top.length
         ? top.map((t, i) => `${i + 1}. @${short(t.user_jid)} — ${t.messages} mensajes`).join('\n')
-        : 'Aún no tiene dados (el registro empieza cuando el bot está activo).';
+        : 'Aún no hay datos (el registro empieza cuando el bot está activo).';
       await ctx.reply(
         `📊 *Analíticas del grupo*\n\n` +
           `👥 Miembros ahora: ${meta.participants.length} | Registrados: ${countMembers(ctx.db, ctx.groupId)}\n` +
@@ -1055,7 +899,7 @@ lote6Commands.push(
       if (target) {
         const rows = listWarnings(ctx.db, ctx.groupId, target);
         if (rows.length === 0) {
-          await ctx.reply(`@${short(target)} no tiene avisos. Está se comportando... por mientras.`);
+          await ctx.reply(`@${short(target)} no tiene avisos. Se está portando bien... por ahora.`);
           return;
         }
         const lines = rows.map((w, i) => `${i + 1}. ${w.reason ?? 'sin motivo'} (${new Date(w.created_at).toLocaleDateString('es-ES')})`);
@@ -1068,12 +912,12 @@ lote6Commands.push(
         return;
       }
       const lines = all.map((w) => `• @${short(w.user_jid)} — ${w.count} aviso(s). Último: ${w.last_reason ?? 'sin motivo'}`);
-      await ctx.reply(`⚠️ *Avisos del grupo:*\n\n${lines.join('\n')}\n\nPara ver un por un: /warnings @usuario. Para sacar: /unwarn @usuario.`);
+      await ctx.reply(`⚠️ *Avisos del grupo:*\n\n${lines.join('\n')}\n\nPara ver uno por uno: /warnings @usuario. Para quitar: /unwarn @usuario.`);
     },
   },
   {
     name: 'filtro',
-    description: 'Proíbe una palabra (el bot apaga mensajes con ella). Sin argumento lista las proibidas.',
+    description: 'Prohíbe una palabra (el bot borra mensajes con ella). Sin argumento lista las prohibidas.',
     usage: '/filtro [añadir <palabra> | quitar <palabra>]',
     category: 'admin',
     groupOnly: true,
@@ -1088,7 +932,7 @@ lote6Commands.push(
           await ctx.reply('No hay palabras prohibidas. Añade con /filtro añadir <palabra>. El bot borra los mensajes que las tienen (menos los de admins).');
           return;
         }
-        await ctx.reply(`🚫 *Palabras proibidas (${list.length}):*\n\n${list.map((w) => `• ${w}`).join('\n')}\n\nPara sacar una: /filtro quitar <palabra>`);
+        await ctx.reply(`🚫 *Palabras prohibidas (${list.length}):*\n\n${list.map((w) => `• ${w}`).join('\n')}\n\nPara quitar una: /filtro quitar <palabra>`);
         return;
       }
       if (sub === 'quitar') {
@@ -1098,12 +942,12 @@ lote6Commands.push(
           return;
         }
         const ok = removeFilter(ctx.db, ctx.groupId, word);
-        await ctx.reply(ok ? `✅ "${word.toLowerCase()}" no está más proibida.` : 'Esa palabra no estaba en la lista.');
+        await ctx.reply(ok ? `✅ "${word.toLowerCase()}" ya no está prohibida.` : 'Esa palabra no estaba en la lista.');
         return;
       }
       const word = (sub === 'añadir' ? ctx.args.slice(1).join(' ') : ctx.args.join(' ')).trim();
       if (!word || word.length > 40) {
-        await ctx.reply('Faltou la palabra. Uso: /filtro añadir <palabra> (máx. 40 caracteres).');
+        await ctx.reply('Falta la palabra. Uso: /filtro añadir <palabra> (máx. 40 caracteres).');
         return;
       }
       const ok = addFilter(ctx.db, ctx.groupId, word, ctx.senderJid);
@@ -1162,34 +1006,6 @@ lote6Commands.push(
     },
   },
   {
-    name: 'encender',
-    description: 'Status del bot: si tú está leyendo eso, el bot entiendes.',
-    usage: '/encender',
-    category: 'general',
-    handler: async (ctx) => {
-      await ctx.reply(
-        '✅ CHAKA BOT entiendes — se no, no estaba te respondiendo.\n/encender solo serve después de un /apagar (el watchdog activa solo en ~1 min).',
-      );
-    },
-  },
-  {
-    name: 'mibot',
-    description: 'Como vincular otro número como tu propio bot (informativo).',
-    usage: '/mibot',
-    category: 'general',
-    handler: async (ctx) => {
-      await ctx.reply(
-        '🤖 *Quiere tu propio bot igual el CHAKA BOT?*\n\n' +
-          'El CHAKA BOT no usa la plataforma FMA, entonces no consigo crear un subbot de aquí. Pero puedes ter el tú:\n\n' +
-          '1. Agarra un número secundário de WhatsApp (otro chip o eSIM).\n' +
-          '2. Clona el proyecto del CHAKA BOT en tu servidor o computadora.\n' +
-          '3. Rueda y vincula tu número escaneando el QR o con el código de 8 dígitos.\n' +
-          '4. Adiciona el bot en el tu grupo y usa /activar.\n\n' +
-          'Cada número es un bot separado, con tu propia sesión. Si quieres, el dueño te pasa el código del proyecto.',
-      );
-    },
-  },
-  {
     name: 'botpublico',
     description: 'Coloca ese grupo como público en la lista local del CHAKA BOT.',
     usage: '/botpublico [on|off]',
@@ -1204,8 +1020,8 @@ lote6Commands.push(
         const on = getGroupFlag(ctx.db, ctx.groupId, 'public');
         await ctx.reply(
           on
-            ? '🌍 Ese grupo SÍ está listado como público en el CHAKA BOT. Para sacar: /botpublico off'
-            : '🌍 Ese grupo No está listado como público. Para colocar: /botpublico on\n(El CHAKA BOT no usa la plaza pública del FMA: la lista es local, y aparece con /subbots.)',
+            ? '🌍 Ese grupo SÍ está listado como público en el CHAKA BOT. Para quitar: /botpublico off'
+            : '🌍 Ese grupo No está listado como público. Para poner: /botpublico on\n(El CHAKA BOT no usa la plaza pública del FMA: la lista es local, y aparece con /subbots.)',
         );
         return;
       }
@@ -1237,12 +1053,12 @@ lote6Commands.push(
       }
       setGroupText(ctx.db, ctx.groupId, 'publicLink', link);
       setGroupFlag(ctx.db, ctx.groupId, 'public', true);
-      await ctx.reply('📌 Listo, el link quedó salvo y el grupo aparece en la capa local. Aparece con /subbots.');
+      await ctx.reply('📌 Listo, el enlace quedó guardado y el grupo aparece en la lista local. Aparece con /subbots.');
     },
   },
   {
     name: 'subbots',
-    description: 'Grupos donde está el CHAKA BOT, con link cuando el admin publicou.',
+    description: 'Grupos donde está el CHAKA BOT, con enlace cuando el admin lo publicó.',
     usage: '/subbots',
     category: 'general',
     handler: async (ctx) => {
@@ -1255,7 +1071,7 @@ lote6Commands.push(
       }
       const entries = Object.entries(groups);
       if (entries.length === 0) {
-        await ctx.reply('El CHAKA BOT no está en ningún grupo aún. Me adiciona en un y usa /activar.');
+        await ctx.reply('El CHAKA BOT no está en ningún grupo aún. Añádeme a uno y usa /activar.');
         return;
       }
       const lines = entries.slice(0, 20).map(([id, g]) => {
@@ -1270,19 +1086,19 @@ lote6Commands.push(
   },
   {
     name: 'premium',
-    description: 'Tu plano del CHAKA BOT y lo que inclui.',
+    description: 'Tu plan del CHAKA BOT y lo que incluye.',
     usage: '/premium',
     category: 'general',
     handler: async (ctx) => {
       await ctx.reply(
-        '👑 *Tu plano: CHAKA BOT GRATIS — sin limites* 👑\n\n' +
+        '👑 *Tu plan: CHAKA BOT GRATIS — sin límites* 👑\n\n' +
           '• Comandos ilimitados, sin techo diário\n' +
           '• Stickers, stickers con sonido y audio30 sin límite\n' +
           '• Juegos, cartas anime, economía, casino y La Torre\n' +
           '• IA con Gemini (segundo la llave configurada)\n' +
-          '• Moderação completa: antiraid, antilink, antispam, antiporno, filtros\n' +
-          '• Roubos e polícia com créditos fictícios\n\n' +
-          'No tiene plano pago ni versão premium: el CHAKA BOT es gratis y sin limites para todo el mundo. (El FMA cobra premium; aquí no.)',
+          '• Moderación completa: antiraid, antilink, antispam, antiporno, filtros\n' +
+          '• Robos y policía con créditos ficticios\n\n' +
+          'No hay plan de pago ni versión premium: el CHAKA BOT es gratis y sin límites para todo el mundo. (El FMA cobra premium; aquí no.)',
       );
     },
   },
@@ -1305,32 +1121,6 @@ lote6Commands.push(
         first
           ? `✅ Recibido, @${short(ctx.senderJid)}. Quedó marcado que tu leyó el aviso #${ann.id}. Ya son ${count} que confirmaram.`
           : `Ya tenías confirmado el aviso #${ann.id}. Son ${count} confirmados.`,
-      );
-    },
-  },
-  {
-    name: 'idioma',
-    description: 'Idioma del bot en ese grupo (español completo; inglés parcial).',
-    usage: '/idioma <es|en>',
-    category: 'admin',
-    groupOnly: true,
-    adminOnly: true,
-    handler: async (ctx) => {
-      if (!(await requireGroupAdmin(ctx))) return;
-      if (!ctx.groupId) return;
-      const lang = ctx.args[0]?.toLowerCase();
-      if (lang !== 'es' && lang !== 'en') {
-        const current = getGroupLang(ctx.db, ctx.groupId);
-        await ctx.reply(
-          `idioma actual: ${current === 'es' ? 'español' : 'inglés (parcial)'} · /idioma es|en\nEl CHAKA BOT habla español; en inglés solo van los mensajes principales del Lote 6.`,
-        );
-        return;
-      }
-      setGroupLang(ctx.db, ctx.groupId, lang);
-      await ctx.reply(
-        lang === 'en'
-          ? '🌐 Language set to English (partial). Main messages of the Lote 6 commands will now be in English; the rest stays in Spanish.'
-          : '🌐 Idioma en español. Todo vuelve a salir en español.',
       );
     },
   },
@@ -1376,7 +1166,7 @@ lote6Commands.push(
   },
   {
     name: 'reportarfallo',
-    description: 'Avisa los criadores de un erro interno del bot.',
+    description: 'Avisa a los creadores de un error interno del bot.',
     usage: '/reportarfallo <qué pasó>',
     category: 'general',
     handler: async (ctx) => {
@@ -1385,13 +1175,13 @@ lote6Commands.push(
       const { recordError } = await import('../utils/logger');
       recordError(`Reporte de fallo #${id} de @${short(ctx.senderJid)}: ${context}`);
       await ctx.reply(
-        `🐛 Listo. Tu reporte quedó salvo como *falha #${id}* y los criadores van revisar.\n"${context}"\nSe el bot caiu, el watchdog levanta solo.`,
+        `🐛 Listo. Tu reporte quedó guardado como *fallo #${id}* y los creadores lo van a revisar.\n"${context}"\nSi el bot se cayó, el watchdog lo levanta solo.`,
       );
     },
   },
   {
     name: 'antiporno',
-    description: 'Modera una imagen con visión de IA (Gemini). Sin llave, avisa que no está configurado. Nunca inventa.',
+    description: 'Modera una imagen con visión de IA (Gemini). Sin clave, avisa que no está configurado. Nunca inventa.',
     usage: '/antiporno (respondiendo a una imagen)',
     category: 'admin',
     groupOnly: true,
@@ -1400,19 +1190,19 @@ lote6Commands.push(
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media || media.kind !== 'image') {
         await ctx.reply(
-          'Responde una imagen con /antiporno.\n\nSe quiera que revise las imágenes solo: /activar antiporno on (solo admins). Para corrigir un falso positivo: /noporn.',
+          'Responde a una imagen con /antiporno.\n\nSi quieres que revise las imágenes solo: /activar antiporno on (solo admins). Para corregir un falso positivo: /noporn.',
         );
         return;
       }
       if (!ctx.ai || !ctx.ai.available) {
         await ctx.reply(
-          '🔞 El antiporno no está configurado: falta la GEMINI_API_KEY en el .env. Sin la llave no consigo revisar imágenes y no voy inventar una detección. Agarra una gratis en https://aistudio.google.com/app/apikey y reinicia el bot.',
+          '🔞 El antiporno no está configurado: falta la GEMINI_API_KEY en el .env. Sin la clave no puedo revisar imágenes y no voy a inventar una detección. Consigue una gratis en https://aistudio.google.com/app/apikey y reinicia el bot.',
         );
         return;
       }
       const verdict = await ctx.ai.checkExplicit(media.buffer, media.mime);
       if (verdict === 'unknown') {
-        await ctx.reply('No conseguí decidir se esa imagen es porno o no. La IA no me dio una respuesta clara. Que un admin revise en el ojo.');
+        await ctx.reply('No pude decidir si esa imagen es porno o no. La IA no me dio una respuesta clara. Que un admin la revise a ojo.');
         return;
       }
       if (verdict === 'explicit') {
@@ -1425,7 +1215,7 @@ lote6Commands.push(
         await ctx.reply('🔞 No, esa imagen es contenido explícito de verdad. La borré (si se pudo) y quedaste registrada. Nada de porno en el grupo.');
         return;
       }
-      await ctx.reply('✅ Esa imagen está de buena. No es porno: la IA revisó y no encontró nada explícito.');
+      await ctx.reply('✅ Esa imagen está bien. No es porno: la IA revisó y no encontró nada explícito.');
     },
   },
 );
@@ -1435,7 +1225,7 @@ lote6Commands.push(
 lote6Commands.push(
   {
     name: 'riesgo',
-    description: 'Entra o sale de los roubos y de la polícia (solo quién activa /riesgo on participa).',
+    description: 'Entra o sale de los robos y de la policía (solo quien activa /riesgo on participa).',
     usage: '/riesgo on|off',
     category: 'policia',
     groupOnly: true,
@@ -1445,28 +1235,28 @@ lote6Commands.push(
       if (arg !== 'on' && arg !== 'off') {
         const on = isRiesgo(ctx.db, ctx.groupId, ctx.senderJid);
         await ctx.reply(
-          `🚔 risco: ${on ? 'activado ✅' : 'apagado ❌'} · /riesgo on|off\nactivado: /patrullar, /botin, /investigar. créditos fictícios.`,
+          `🚔 riesgo: ${on ? 'activado ✅' : 'apagado ❌'} · /riesgo on|off\nactivado: /patrullar, /botin, /investigar. créditos ficticios.`,
         );
         return;
       }
       setRiesgo(ctx.db, ctx.groupId, ctx.senderJid, arg === 'on');
       await ctx.reply(
         arg === 'on'
-          ? '🚔 vamos! entraste en los roubos y en la polícia. /patrullar para cazar ladrón (créditos fictícios, eso sí).'
-          : '🚔 Saliste de los roubos y de la polícia. Nadie más puede te agarrar en una patrulha.',
+          ? '🚔 ¡Vamos! Entraste en los robos y en la policía. /patrullar para cazar ladrones (créditos ficticios, eso sí).'
+          : '🚔 Saliste de los robos y de la policía. Nadie más puede atraparte en una patrulla.',
       );
     },
   },
   {
     name: 'patrullar',
-    description: 'Patrulha 20 minutos: se agarrar un ladrón, gana recompensa y abre un caso.',
+    description: 'Patrulla 20 minutos: si atrapas un ladrón, ganas recompensa y se abre un caso.',
     usage: '/patrullar',
     category: 'policia',
     groupOnly: true,
     handler: async (ctx) => {
       if (!ctx.groupId) return;
       if (!isRiesgo(ctx.db, ctx.groupId, ctx.senderJid)) {
-        await ctx.reply('No. Primero activa el risco con /riesgo on. Solo quién está en los roubos puede patrulhar.');
+        await ctx.reply('No. Primero activa el riesgo con /riesgo on. Solo quien está en los robos puede patrullar.');
         return;
       }
       const res = startPatrol(ctx.db, ctx.groupId, ctx.senderJid);
@@ -1475,13 +1265,13 @@ lote6Commands.push(
         return;
       }
       await ctx.reply(
-        `🚓 *Vamos patrulhar!* ronda de 20 min (termina ${new Date(res.endsAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).\nse agarrar un ladrón abre un caso (POL-XXXX): /botin después de investigar. /policia para el resultado.`,
+        `🚓 *¡A patrullar!* Ronda de 20 min (termina ${new Date(res.endsAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).\nSi atrapas un ladrón se abre un caso (POL-XXXX): /botin después de investigar. /policia para el resultado.`,
       );
     },
   },
   {
     name: 'policia',
-    description: 'Patrulhas y vigilância: tu patrulha activa, las del grupo y casos abiertos.',
+    description: 'Patrullas y vigilancia: tu patrulla activa, las del grupo y casos abiertos.',
     usage: '/policia',
     category: 'policia',
     groupOnly: true,
@@ -1498,8 +1288,8 @@ lote6Commands.push(
       const shieldUntil = getBlindajeUntil(ctx.db, ctx.senderJid, now);
       const shield = hasActiveShield(ctx.db, ctx.senderJid, now);
       const lines: string[] = ['🚔 *Policía del grupo*', ''];
-      lines.push(mine ? `🚓 Tu patrulha: activa hasta las ${new Date(mine.ends_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : '🚓 Tu patrulha: no estás patrulhando (/patrullar)');
-      lines.push(`👮 Patrulhas ativas no grupo: ${active.length}`);
+      lines.push(mine ? `🚓 Tu patrulla: activa hasta las ${new Date(mine.ends_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : '🚓 Tu patrulla: no estás patrullando (/patrullar)');
+      lines.push(`👮 Patrullas activas en el grupo: ${active.length}`);
       if (active.length > 0) lines.push(active.map((p) => `• @${short(p.user_jid)} hasta las ${new Date(p.ends_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`).join('\n'));
       lines.push(`📂 Casos abiertos: ${openCases.length}`);
       if (openCases.length > 0) lines.push(openCases.map((c) => `• ${c.code} — ${c.title} (${c.loot} créditos)`).join('\n'));
@@ -1511,29 +1301,29 @@ lote6Commands.push(
   },
   {
     name: 'botin',
-    description: 'Agarra el butim recuperado de los tus casos resolvidos.',
+    description: 'Recoge el botín recuperado de tus casos resueltos.',
     usage: '/botin',
     category: 'policia',
     groupOnly: true,
     handler: async (ctx) => {
       if (!ctx.groupId) return;
       if (!isRiesgo(ctx.db, ctx.groupId, ctx.senderJid)) {
-        await ctx.reply('No. Primero activa el risco con /riesgo on.');
+        await ctx.reply('No. Primero activa el riesgo con /riesgo on.');
         return;
       }
       const { total, count } = claimLoot(ctx.db, ctx.groupId, ctx.senderJid);
       if (count === 0) {
-        await ctx.reply('No tienes butim para agarrar. Patrulha con /patrullar, agarra un ladrón, investiga el caso con /investigar <código> y después agarra aquí.');
+        await ctx.reply('No tienes botín para recoger. Patrulla con /patrullar, atrapa un ladrón, investiga el caso con /investigar <código> y después recógelo aquí.');
         return;
       }
       const balance = addCredits(ctx.db, ctx.senderJid, total);
-      logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'ganancia', total, 'Butim recuperado (polícia)');
-      await ctx.reply(`💰 *Butim atrapado!* Tu recuperou *${total} créditos* de ${count} caso(s) resolvido(s).\n\n💰 Tu saldo: ${balance} créditos.`);
+      logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'ganancia', total, 'Botín recuperado (policía)');
+      await ctx.reply(`💰 *¡Botín atrapado!* Recuperaste *${total} créditos* de ${count} caso(s) resuelto(s).\n\n💰 Tu saldo: ${balance} créditos.`);
     },
   },
   {
     name: 'casos',
-    description: 'Ve las investigações abiertas del grupo.',
+    description: 'Ve las investigaciones abiertas del grupo.',
     usage: '/casos',
     category: 'policia',
     groupOnly: true,
@@ -1541,19 +1331,19 @@ lote6Commands.push(
       if (!ctx.groupId) return;
       const rows = listCases(ctx.db, ctx.groupId, 'abierto');
       if (rows.length === 0) {
-        await ctx.reply('No tiene investigações abiertas. Todo tranquilo... o nadie patrulhou aún. (/patrullar)');
+        await ctx.reply('No hay investigaciones abiertas. Todo tranquilo... o nadie patrulló aún. (/patrullar)');
         return;
       }
       const lines = rows.map((c) => {
         const when = new Date(c.created_at).toLocaleDateString('es-ES');
-        return `• *${c.code}* — ${c.title}\n  De: @${short(c.owner_jid)} · Butim: ${c.loot} créditos · ${when}`;
+        return `• *${c.code}* — ${c.title}\n  De: @${short(c.owner_jid)} · Botín: ${c.loot} créditos · ${when}`;
       });
-      await ctx.reply(`📂 *Investigações abiertas (${rows.length}):*\n\n${lines.join('\n\n')}\n\nInvestiga una con /investigar <código>.`);
+      await ctx.reply(`📂 *Investigaciones abiertas (${rows.length}):*\n\n${lines.join('\n\n')}\n\nInvestiga una con /investigar <código>.`);
     },
   },
   {
     name: 'blindaje',
-    description: 'Te protege 12 h contra roubos (150 créditos, o usa tu armadura/escudo se tiene).',
+    description: 'Te protege 12 h contra robos (150 créditos, o usa tu armadura/escudo si tienes).',
     usage: '/blindaje',
     category: 'policia',
     handler: async (ctx) => {
@@ -1565,18 +1355,18 @@ lote6Commands.push(
       }
       const shield = hasActiveShield(ctx.db, ctx.senderJid, now);
       if (shield) {
-        await ctx.reply(`🛡️ Ya estás con ${shield.itemId === 'armadura' ? 'armadura' : 'escudo'}. Te protege hasta las ${new Date(shield.expiresAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}. O /blindaje es para cuando no estás con nada.`);
+        await ctx.reply(`🛡️ Ya estás con ${shield.itemId === 'armadura' ? 'armadura' : 'escudo'}. Te protege hasta las ${new Date(shield.expiresAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}. /blindaje es para cuando no tienes nada.`);
         return;
       }
       // Si tiene armadura o escudo en el inventario, lo usa (integra con la tienda del Lote 1).
       if (getInventoryQty(ctx.db, ctx.senderJid, 'armadura') > 0) {
         const until = activateShield(ctx.db, ctx.senderJid, 'armadura', BLINDAJE_HOURS, now);
-        await ctx.reply(`🛡️ Blindaje ligada con tu armadura. Nadie puede te robar por 12 h (hasta las ${new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).`);
+        await ctx.reply(`🛡️ Blindaje activado con tu armadura. Nadie puede robarte por 12 h (hasta las ${new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).`);
         return;
       }
       if (getInventoryQty(ctx.db, ctx.senderJid, 'escudo') > 0) {
         const until = activateShield(ctx.db, ctx.senderJid, 'escudo', 4, now);
-        await ctx.reply(`🛡️ Blindaje ligada con tu escudo. Nadie puede te robar por 4 h (hasta las ${new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).`);
+        await ctx.reply(`🛡️ Blindaje activado con tu escudo. Nadie puede robarte por 4 h (hasta las ${new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).`);
         return;
       }
       const balance = getCredits(ctx.db, ctx.senderJid);
@@ -1588,12 +1378,12 @@ lote6Commands.push(
       const until = now + BLINDAJE_HOURS * 60 * 60_000;
       setBlindaje(ctx.db, ctx.senderJid, until);
       logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -BLINDAJE_COST, 'Blindaje 12 h');
-      await ctx.reply(`🛡️ *Blindaje ligada.* Nadie puede te robar por 12 h (hasta las ${new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).\nCustou ${BLINDAJE_COST} créditos. Saldo: ${balance - BLINDAJE_COST}.`);
+      await ctx.reply(`🛡️ *Blindaje activado.* Nadie puede robarte por 12 h (hasta las ${new Date(until).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}).\nCostó ${BLINDAJE_COST} créditos. Saldo: ${balance - BLINDAJE_COST}.`);
     },
   },
   {
     name: 'defensa',
-    description: 'Ve tu blindaje y imunidade contra roubos.',
+    description: 'Ve tu blindaje e inmunidad contra robos.',
     usage: '/defensa',
     category: 'policia',
     handler: async (ctx) => {
@@ -1612,7 +1402,7 @@ lote6Commands.push(
         lines.push('• Armadura/escudo de la tienda: no tienes activo.');
       }
       lines.push('');
-      lines.push(blindaje || shield ? 'Nadie puede te robar mientras durar la protección. 😎' : 'Ahora cualquier un puede te robar con /robar. Se cuida.');
+      lines.push(blindaje || shield ? 'Nadie puede robarte mientras dure la protección. 😎' : 'Ahora cualquiera puede robarte con /robar. Ten cuidado.');
       await ctx.reply(lines.join('\n'));
     },
   },
@@ -1626,7 +1416,7 @@ lote6Commands.push(
       if (!ctx.groupId) return;
       const code = ctx.args[0]?.trim().toUpperCase();
       if (!code) {
-        await ctx.reply('Cuál caso yo investigo? Uso: /investigar POL-AB12 (ve los códigos con /casos).');
+        await ctx.reply('¿Qué caso investigo? Uso: /investigar POL-AB12 (ve los códigos con /casos).');
         return;
       }
       const c = getCase(ctx.db, ctx.groupId, code);
@@ -1640,36 +1430,16 @@ lote6Commands.push(
         return;
       }
       if (!res.resolved) {
-        await ctx.reply(`🔍 Tu investigou el caso *${code}* pero no encontró nada aún. Las pistas esfriaram... inténtalo de nuevo en un rato.`);
+        await ctx.reply(`🔍 Investigaste el caso *${code}* pero no encontraste nada aún. Las pistas se enfriaron... inténtalo de nuevo en un rato.`);
         return;
       }
       await ctx.reply(
-        `🔍 *Caso ${code} resolvido, detetive!* Encontraste las provas: el ladrón quedó fichado y el butim (${c.loot} créditos) está listo.\nAgarra con /botin.`,
+        `🔍 *¡Caso ${code} resuelto, detective!* Encontraste las pruebas: el ladrón quedó fichado y el botín (${c.loot} créditos) está listo.\nRecógelo con /botin.`,
       );
     },
   },
 );
 
-/* ================= CHAT CON EL BOT ================= */
-
-lote6Commands.push({
-  name: 'bot',
-  description: 'Intercambio idea con el CHAKA BOT (IA con la personalidad del CHAKA). Igual /ia.',
-  usage: '/bot <mensaje>',
-  category: 'ia',
-  handler: async (ctx) => {
-    const prompt = sanitize(ctx.text, 1000);
-    if (!prompt) {
-      await ctx.reply('Vamos, lo que quieres? Me escribe un cosa: /bot lo que encuentras de coxinha?');
-      return;
-    }
-    if (!ctx.ai || !ctx.ai.available) {
-      await ctx.reply(AI_MISSING_KEY_MESSAGE);
-      return;
-    }
-    await askAi(ctx, prompt);
-  },
-});
 
 // Re-export para que los tests y el router puedan usarlo.
 export { makeCode };

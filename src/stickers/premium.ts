@@ -1,18 +1,18 @@
 import fs from 'fs';
 import sharp from 'sharp';
 import { runFfmpeg, tempFile } from '../utils/files';
-import { STICKER_SIZE } from './image';
+import { STICKER_SIZE, STICKER_PACK_NAME, STICKER_PACK_PUBLISHER } from './image';
 import { buildWhatsAppStickerMeta, injectWhatsAppExif } from 'wa-sound-sticker';
 
 /**
  * LOTE 7 — /sp: sticker PREMIUM.
  * O FMA tem ".sp sticker premium": mesmo sticker, com acabamento melhor.
  * Aqui: borda branca de 8 px + sombra suave + metadados EXIF de pack
- * "CHAKA BOT PREMIUM" (o WhatsApp mostra o nome do pack ao ver o sticker).
+ * "@goatxav" (o WhatsApp mostra o nome do pack ao ver o sticker).
  * Estático via sharp; animado via ffmpeg (borda branca) + EXIF.
  */
 
-export const PREMIUM_PACK_NAME = 'CHAKA BOT PREMIUM';
+export const PREMIUM_PACK_NAME = STICKER_PACK_NAME;
 const BORDER = 8;
 
 /** Imagem → sticker premium WebP 512x512 (borda branca + sombra + EXIF). */
@@ -50,7 +50,7 @@ export async function imageToPremiumSticker(input: Buffer): Promise<Buffer> {
 
   const meta = buildWhatsAppStickerMeta({
     packName: PREMIUM_PACK_NAME,
-    publisher: 'CHAKA BOT',
+    publisher: STICKER_PACK_PUBLISHER,
     emojis: ['👑'],
   });
   return injectWhatsAppExif(withBorder, meta);
@@ -58,19 +58,21 @@ export async function imageToPremiumSticker(input: Buffer): Promise<Buffer> {
 
 /** Vídeo/GIF → sticker animado premium WebP 512x512 (borda branca + EXIF). */
 export async function videoToPremiumSticker(inputPath: string, tempDir: string): Promise<string> {
-  const inner = STICKER_SIZE - 2 * BORDER;
   const out = tempFile(tempDir, '.webp');
+  // Corte centrado al cuadrado (mismo bug que animated.ts/sound.ts:
+  // `scale…:decrease + pad` daba contenido 288x512 en videos 9:16).
+  // Preservación de color BT.709 (sticko): fps con start_time=0,
+  // scaler `accurate_rnd+full_chroma_int`, `format=bgra`.
   await runFfmpeg([
     '-i', inputPath,
     '-t', '6',
     '-vf',
-    `scale=${inner}:${inner}:force_original_aspect_ratio=decrease:flags=lanczos,fps=15,pad=${STICKER_SIZE}:${STICKER_SIZE}:(ow-iw)/2:(oh-ih)/2:color=white`,
+    `fps=15:start_time=0:round=near,scale=${STICKER_SIZE}:${STICKER_SIZE}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int,crop=${STICKER_SIZE}:${STICKER_SIZE},format=bgra`,
     '-c:v', 'libwebp',
     '-lossless', '0',
     '-quality', '75',
     '-compression_level', '6',
     '-loop', '0',
-    '-pix_fmt', 'yuva420p',
     '-an',
     out,
   ]);
@@ -80,7 +82,7 @@ export async function videoToPremiumSticker(inputPath: string, tempDir: string):
   }
   const meta = buildWhatsAppStickerMeta({
     packName: PREMIUM_PACK_NAME,
-    publisher: 'CHAKA BOT',
+    publisher: STICKER_PACK_PUBLISHER,
     emojis: ['👑'],
   });
   const withExif = injectWhatsAppExif(fs.readFileSync(out), meta);
