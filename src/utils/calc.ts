@@ -84,10 +84,10 @@ export function calculate(input: string): number {
       const right = parseFactor();
       if (op === '*') left = left * right;
       else if (op === '/') {
-        if (right === 0) throw new Error('No se puede dividir entre cero, wey');
+        if (right === 0) throw new Error('No se puede dividir entre cero');
         left = left / right;
       } else {
-        if (right === 0) throw new Error('No se puede dividir entre cero, wey');
+        if (right === 0) throw new Error('No se puede dividir entre cero');
         left = left % right;
       }
     }

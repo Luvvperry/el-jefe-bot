@@ -3,7 +3,7 @@ import type { AiClient } from '../ai/gemini';
 /**
  * Transcripción de audios con Gemini.
  * Si no hay clave de IA, devuelve null y el llamador debe decirlo claro:
- * la transcripción NO está disponible sin clave. Nunca se inventa una transcripción.
+ * la transcripción EN EL está disponible sin clave. Nunca se inventa una transcripción.
  */
 export async function transcribeVoice(
   ai: AiClient | null,

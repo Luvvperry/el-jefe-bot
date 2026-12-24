@@ -1,68 +1,68 @@
 import { pick } from '../utils/text';
 
 export const FRASES_JEFE = [
-  'El que madruga, Dios lo ayuda... pero el que se desvela cotorreando, ese sí vive, wey.',
-  'No le busques tres pies al gato si sabes que tiene cuatro, compa.',
-  'En esta vida hay que ser como el nopal: aguantador y con espinas, pero por dentro bien tierno.',
-  'El que no arriesga, no gana... y el que arriesga de más, termina pidiendo fiado, alv.',
-  'Más vale pájaro en mano que cien volando, pero si son cien, mejor véndelos, ¿no?',
-  'Al mal tiempo, buena cara... y si se puede, unos tacos.',
-  'El que con lobos anda, a aullar se enseña. Aquí todos aullamos, pero con estilo.',
-  'No hay mal que por bien no venga, ni grupo que sin EL JEFE funcione.',
-  'Camarón que se duerme, se lo lleva la corriente... y el que no duerme, se queda sin pila.',
-  'A darle que es mole de olla, que la vida no espera a nadie.',
-  'El que persevera, alcanza. El que no, pues que le eche más ganas, wey.',
-  'Dime con quién andas y te diré quién eres: aquí andamos con puro crack.',
+  'Al que madruga, Dios lo ayuda... pero el que se queda de noche en el chat, ese sí vive.',
+  'No busques pelos en el huevo si sabes que no hay.',
+  'En esta vida hay que ser como el cactus: aguanta todo y tiene espinas, pero por dentro es suave.',
+  'El que no arriesga, no gana... y el que arriesga demasiado, termina pidiendo fiado.',
+  'Más vale pájaro en mano que cien volando, pero si son cien, mejor venderlos.',
+  'A mal tiempo, buena cara... y si se puede, una parrillada.',
+  'Quien anda con lobos, aprende a aullar. Aquí todos aúllan, pero con estilo.',
+  'No hay mal que por bien no venga, ni grupo que funcione sin el CHAKA BOT.',
+  'Camarón que se duerme, se lo lleva la corriente... y el que no duerme, se queda sin batería.',
+  'Vamos, que la vida no espera a nadie.',
+  'El que persevera, alcanza. El que no, solo tiene que intentarlo con más garra.',
+  'Dime con quién andas y te diré quién eres: aquí solo andan los bravos.',
 ];
 
 export const ROASTS_AMISTOSOS = [
-  'jajaja wey, tu internet está tan lento que hasta el chisme te llega tarde',
-  'compa, con esa suerte ni en la lotería te sacas un chicle',
-  'nmms, tu teléfono tiene más lag que mi tía contando chismes',
-  'wey, eres tan despistado que hasta el GPS te pierde',
-  'jajaja, tu WiFi se cae más que yo los lunes en la mañana',
-  'compa, tienes más mala suerte que un paraguas en huracán',
-  'alv, tu batería dura menos que mis propósitos de año nuevo',
-  'wey, hasta el autocorrector te tiene miedo',
+  'jaja, tu internet es tan lenta que hasta el chisme llega tarde',
+  'con esa suerte ni en la lotería ganas un chicle',
+  'tu celular tiene más lag que mi tía contando chismes',
+  'eres tan despistado que hasta el GPS te pierde',
+  'jaja, tu WiFi se cae más que yo los lunes en la mañana',
+  'tienes más mala suerte que un paraguas en un huracán',
+  'tu batería dura menos que mis promesas de año nuevo',
+  'hasta el autocorrector te tiene miedo',
 ];
 
 export const RESPUESTAS_8BALL = [
-  'Sin duda, wey. Échale ganas.',
-  'Nel, ni lo intentes.',
-  'Tal vez... pregúntale a tu almohada.',
-  'Las señales dicen que sí, compa.',
-  'Jajaja, ni de chiste.',
-  'Obvio que sí, ¿a poco dudabas?',
-  'Mejor ni preguntes, alv.',
-  'Todo apunta a que sí, pero no te emociones.',
+  'Sin duda. Dale.',
+  'No, ni lo intentes.',
+  'Quizás... pregúntale a tu almohada.',
+  'Las señales dicen que sí.',
+  'Jaja, ni pensarlo.',
+  'Obvio que sí, ¿lo dudabas?',
+  'Mejor ni preguntar.',
+  'Todo indica que sí, pero no te emociones.',
   'La respuesta está en tu corazón... y en tu cartera.',
   'Pregunta de nuevo cuando estés despierto.',
 ];
 
 export const ADIVINANZAS: { pregunta: string; respuesta: string }[] = [
-  { pregunta: 'Blanca por dentro, verde por fuera. Si quieres que te lo diga, espera... ¿qué soy?', respuesta: 'la pera' },
-  { pregunta: 'Tengo llaves pero no abro puertas, ¿qué soy?', respuesta: 'el teclado' },
+  { pregunta: 'Blanca por dentro, verde por fuera. Si quieres que te diga, espera... ¿qué soy?', respuesta: 'la pera' },
+  { pregunta: 'Tengo teclas pero no abro puertas, ¿qué soy?', respuesta: 'el teclado' },
   { pregunta: 'Vuelo sin alas, lloro sin ojos. ¿Qué soy?', respuesta: 'la nube' },
   { pregunta: 'Cuanto más me quitas, más grande soy. ¿Qué soy?', respuesta: 'el agujero' },
   { pregunta: 'Tengo ciudades sin casas, ríos sin agua y bosques sin árboles. ¿Qué soy?', respuesta: 'el mapa' },
-  { pregunta: 'Si me nombras, me rompes. ¿Qué soy?', respuesta: 'el silencio' },
+  { pregunta: 'Si me dices, me rompes. ¿Qué soy?', respuesta: 'el silencio' },
   { pregunta: 'Subo y bajo sin moverme. ¿Qué soy?', respuesta: 'la temperatura' },
   { pregunta: 'Entro por la boca y salgo por la nariz, ¿qué soy?', respuesta: 'el aire' },
 ];
 
 export const APODOS = [
-  'El Cracks', 'El Tieso', 'La Leyenda', 'El Mero Mero', 'El Tranquilo',
+  'El Bravo', 'El Duro', 'La Leyenda', 'El Crack', 'El Tranquilo',
   'El Chismoso', 'El Dormilón', 'El Cafetero', 'El Puntual (nunca llega)',
-  'El Filósofo del Grupo', 'El Técnico', 'El Meme Viviente',
+  'El Filósofo del Grupo', 'El Técnico', 'El Meme Vivo',
 ];
 
 export const RETOS_DIARIOS = [
   'Manda tu mejor meme del día, sin repetir.',
   'Cuenta un chiste malo, pero malo de verdad.',
   'Describe tu día con solo 3 emojis... bueno, con palabras, que aquí somos serios.',
-  'Manda una foto de lo que estás comiendo ahorita.',
-  'Escribe una frase motivadora estilo EL JEFE.',
-  'Reto: no escribir en el grupo por 10 minutos. El que falle, paga los tacos (mentira, pero qué risa).',
+  'Manda una foto de lo que estás comiendo ahora.',
+  'Escribe una frase motivadora estilo CHAKA BOT.',
+  'Reto: no escribir en el grupo por 10 minutos. Quien falle, paga la parrillada (mentira, pero qué risa).',
   'Inventa un apodo para el admin.',
   'Manda tu canción favorita del momento y por qué.',
 ];
@@ -115,13 +115,13 @@ export function jugarPpt(jugada: string): { bot: string; resultado: 'gana' | 'pi
   if (!opciones.includes(normalizada as (typeof opciones)[number])) {
     throw new Error('Jugada inválida. Usa: piedra, papel o tijera.');
   }
-  if (normalizada === bot) return { bot, resultado: 'empate', mensaje: `Empate, wey. Los dos sacamos ${bot}. Otra vez.` };
+  if (normalizada === bot) return { bot, resultado: 'empate', mensaje: `Empate. Los dos sacamos ${bot}. Otra vez.` };
   const gana =
     (normalizada === 'piedra' && bot === 'tijera') ||
     (normalizada === 'papel' && bot === 'piedra') ||
     (normalizada === 'tijera' && bot === 'papel');
-  if (gana) return { bot, resultado: 'gana', mensaje: `Yo saqué ${bot} y tú ${normalizada}. ¡Ganaste, crack! ¿La revancha o qué?` };
-  return { bot, resultado: 'pierde', mensaje: `Yo saqué ${bot} y tú ${normalizada}. Te gané, wey 😎 ¿Otra o te rindes?` };
+  if (gana) return { bot, resultado: 'gana', mensaje: `Yo saqué ${bot} y tú ${normalizada}. ¡Ganaste! ¿Revancha o qué?` };
+  return { bot, resultado: 'pierde', mensaje: `Yo saqué ${bot} y tú ${normalizada}. Te gané 😎 ¿Otra o te rindes?` };
 }
 
 /* ---------------- ruleta ---------------- */
@@ -237,14 +237,14 @@ export function resolveBlackjack(player: number[], dealer: number[]): BlackjackO
 /* ---------------- ahorcado ---------------- */
 
 export const HANGMAN_WORDS = [
-  'tacos', 'mexico', 'fiesta', 'guitarra', 'sombrero', 'playa', 'cerveza', 'futbol',
-  'maracas', 'tequila', 'avion', 'montana', 'rio', 'bosque', 'gato', 'perro',
+  'tacos', 'brasil', 'fiesta', 'guitarra', 'sombrero', 'playa', 'cerveza', 'futbol',
+  'tambor', 'cachaca', 'avion', 'montana', 'rio', 'selva', 'gato', 'perro',
   'casa', 'libro', 'musica', 'baile', 'comida', 'amigo', 'familia', 'escuela',
-  'trabajo', 'dinero', 'coche', 'avioneta', 'pelota', 'camisa', 'zapato',
+  'trabajo', 'dinero', 'carro', 'autobus', 'pelota', 'camisa', 'zapato',
   'ventana', 'puerta', 'cocina', 'jardin', 'estrella', 'luna', 'sol', 'nube',
   'lluvia', 'viento', 'fuego', 'tierra', 'mar', 'arena', 'palmera', 'cactus',
-  'sombrilla', 'helado', 'chocolate', 'dulce', 'pan', 'queso', 'salsa', 'limon',
-  'naranja', 'platano', 'manzana', 'uva', 'fresa', 'sandia', 'melon', 'pina',
+  'sombra', 'helado', 'chocolate', 'dulce', 'pan', 'queso', 'salsa', 'limon',
+  'naranja', 'banana', 'manzana', 'uva', 'fresa', 'sandia', 'melon', 'pina', 'barco',
 ];
 
 export const HANGMAN_MAX_WRONG = 6;
@@ -300,22 +300,21 @@ export function hangmanStage(wrong: number): string {
 /* ---------------- wordle ---------------- */
 
 export const WORDLE_WORDS = [
-  'tacos', 'gatos', 'perro', 'playa', 'fiesta', 'mango', 'salsa', 'queso',
-  'panes', 'libro', 'mesas', 'silla', 'coche', 'avion', 'tren', 'barco',
-  'lunes', 'martes', 'noche', 'dia', 'sol', 'luna', 'cielo', 'mar',
-  'rio', 'monte', 'selva', 'campo', 'pueblo', 'ciudad', 'calle', 'plaza',
-  'verde', 'rojo', 'azul', 'negro', 'blanco', 'rosa', 'gris', 'oro',
-  'canta', 'baila', 'corre', 'salta', 'come', 'bebe', 'duerme', 'rie',
-  'amor', 'odio', 'paz', 'guerra', 'vida', 'muerte', 'suerte', 'miedo',
-  'fuego', 'hielo', 'viento', 'lluvia', 'nieve', 'nube', 'trueno', 'rayo',
-  'dinero', 'oro', 'plata', 'joya', 'anillo', 'reloj', 'llave', 'puerta',
+  'tacos', 'gatos', 'playa', 'rumba', 'mango', 'salsa', 'libro', 'mesas',
+  'carro', 'avion', 'barco', 'noche', 'selva', 'campo', 'plaza', 'verde',
+  'negro', 'pardo', 'canta', 'baila', 'corre', 'salta', 'comer', 'beber',
+  'ronca', 'miedo', 'dicha', 'brisa', 'nieve', 'nubes', 'plata', 'llave',
+  'papel', 'lapiz', 'ducha', 'falda', 'tenis', 'serie', 'amigo', 'solar',
+  'lunar', 'astro', 'arena', 'palma', 'cacto', 'arroz', 'carne', 'limon',
+  'melon', 'samba', 'bicho', 'capaz', 'bueno', 'garra', 'poder', 'plano',
+  'perro', 'queso', 'torta', 'fuego', 'leche', 'huevo',
 ];
 
 export const WORDLE_MAX_TRIES = 6;
 
-/** Palabra del día (determinista por fecha, zona de México). */
+/** Palavra do dia (determinística por data, zona de Brasília). */
 export function wordleWordForDay(date = new Date()): string {
-  const key = date.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
+  const key = date.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
   return WORDLE_WORDS[h % WORDLE_WORDS.length];

@@ -238,7 +238,7 @@ export function issueArcadeCode(
   score: number,
   credits: number,
 ): ArcadeCode {
-  const code = randomCode('JEFE', 6);
+  const code = randomCode('CHAKA', 6);
   db.prepare('INSERT INTO arcade_codes (code, user_jid, group_id, game, score, credits, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
     code, userJid, groupId, game, score, credits, nowIso(),
   );

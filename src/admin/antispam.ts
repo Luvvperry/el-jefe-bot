@@ -72,5 +72,5 @@ export function logModeration(
   targetJid: string,
   detail: string,
 ): void {
-  logAdminAction(db, groupId, action, targetJid, 'EL JEFE (auto)', detail);
+  logAdminAction(db, groupId, action, targetJid, 'CHAKA BOT (auto)', detail);
 }

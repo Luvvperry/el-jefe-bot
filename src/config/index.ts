@@ -20,7 +20,7 @@ export interface BotConfig {
   maxImageBytes: number;
   maxVideoBytes: number;
   maxAudioSeconds: number;
-  /** Número secundario del bot (solo dígitos, con código de país, ej. 5215544443333).
+  /** Número secundário do bot (só dígitos, com código do país, ex. 5511999999999).
    *  Si está configurado y no hay sesión guardada, el bot pide un código de
    *  vinculación de 8 caracteres en vez de (además de) mostrar el QR. */
   pairingPhone: string | null;
@@ -47,7 +47,7 @@ export function loadConfig(): BotConfig {
     panelEnabled: envBool('PANEL_ENABLED', true),
     panelPort: envInt('PORT', envInt('PANEL_PORT', 3000)),
     panelPassword: process.env.PANEL_PASSWORD?.trim() || 'cambia-esta-clave',
-    botName: (process.env.BOT_NAME || 'EL JEFE').trim(),
+    botName: (process.env.BOT_NAME || 'CHAKA BOT').trim(),
     commandPrefix: (process.env.COMMAND_PREFIX || '/').trim() || '/',
     aiChatEnabled: envBool('AI_CHAT_ENABLED', false),
     aiRateLimitPerHour: envInt('AI_RATE_LIMIT_PER_HOUR', 20),

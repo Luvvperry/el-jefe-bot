@@ -1,7 +1,7 @@
 /**
  * Páginas web del Lote 4 (públicas, como /arena): La Torre, Bazar Neón
  * (arcade) y Ciudad Neón. Los juegos son canvas 2D jugables con teclado o
- * toque. El FMA los tiene en 3D; EL JEFE los entrega en 2D y lo dice
+ * toque. El FMA los tiene en 3D; CHAKA BOT los entrega en 2D y lo dice
  * claro en el README — no se finge que sean 3D.
  */
 import type Database from 'better-sqlite3';
@@ -14,23 +14,24 @@ function esc(s: string): string {
 }
 
 const SHELL_STYLE = `
-body{font-family:sans-serif;background:#0b0b14;color:#eee;max-width:760px;margin:0 auto;padding:20px}
-h1{color:#0ff}h2{color:#ffd700}a{color:#0ff}
-.card{background:#171724;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0}
-button{background:#0ff;color:#000;border:0;border-radius:8px;padding:12px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px}
+body{font-family:sans-serif;background:#0d0916;color:#f2eefc;max-width:760px;margin:0 auto;padding:20px}
+h1{color:#b4ff39}h2{color:#ffd700}a{color:#b4ff39}
+.brand{font-weight:800;letter-spacing:2px;font-size:13px;background:linear-gradient(90deg,#b4ff39,#ffd700,#ff2e88);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:#1a1226;border:1px solid #3a2a5e;border-radius:12px;padding:16px;margin:12px 0}
+button{background:#b4ff39;color:#12081f;border:0;border-radius:8px;padding:12px 20px;font-size:16px;font-weight:bold;cursor:pointer;margin:4px}
 button:disabled{opacity:.4}
-canvas{background:#05050f;border:2px solid #0ff;border-radius:8px;display:block;margin:12px auto;touch-action:none}
+canvas{background:#07040d;border:2px solid #b4ff39;border-radius:8px;display:block;margin:12px auto;touch-action:none}
 .code{font-size:28px;letter-spacing:2px;color:#ffd700;font-weight:bold}
-.small{color:#999;font-size:13px}
+.small{color:#a293c4;font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.loc{background:#171724;border:1px solid #333;border-radius:12px;padding:14px;text-decoration:none;color:#eee;display:block}
+.loc{background:#1a1226;border:1px solid #3a2a5e;border-radius:12px;padding:14px;text-decoration:none;color:#f2eefc;display:block}
 .loc b{color:#ffd700}
 `;
 
 function shell(title: string, body: string): string {
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} — EL JEFE</title><style>${SHELL_STYLE}</style></head>
-<body>${body}<p class="small">EL JEFE — juegos web del panel. Ábrelos desde el link que te manda el bot en el grupo.</p></body></html>`;
+<title>${esc(title)} — CHAKA BOT</title><style>${SHELL_STYLE}</style></head>
+<body><p class="brand">⚡ CHAKA BOT</p>${body}<p class="small">⚡ CHAKA BOT — juegos web del panel. Ábrelos con el enlace que el bot manda en el grupo.</p></body></html>`;
 }
 
 /* ============================== LA TORRE ============================== */
@@ -46,9 +47,9 @@ export function torreHtml(db: Database.Database, groupId: string, userJid: strin
       return `<span title="Piso ${f}${b ? ' — jefe: ' + b : ''}">${cls}${f}${b ? '👹' : ''}</span>`;
     })
     .join(' ');
-  return shell('La Torre — EL JEFE', `
+  return shell('La Torre', `
 <h1>🗼 La Torre</h1>
-<p>Sube los 100 pisos, wey. Jefes en el 3 (Leviatán), 4 (Coloso), 5 (Cérvido) y 6 (Gavial), y un Guardián cada 10 pisos.</p>
+<p>Sube los 100 pisos. Jefes en el 3 (Leviatán), 4 (Coloso), 5 (Cérvido) y 6 (Gavial), y un Guardián cada 10 pisos.</p>
 <div class="card">
 <b>Tu progreso</b><br>
 Piso actual: <b>${p.piso}</b> / 100 &nbsp;·&nbsp; Mejor piso: ${p.best_piso}<br>
@@ -56,8 +57,8 @@ Piso actual: <b>${p.piso}</b> / 100 &nbsp;·&nbsp; Mejor piso: ${p.best_piso}<br
 </div>
 ${nextFloor > TORRE_MAX_PISO ? '<div class="card">👑 <b>¡Ya coronaste la torre, leyenda!</b> Eres de los pocos que llegaron al piso 100.</div>' : `
 <div class="card">
-<b>Próximo piso: ${nextFloor}${boss ? ` — 👹 JEFE: ${boss}` : ''}</b><br>
-<span class="small">Esquiva las rocas que caen y llega arriba. Mueve con ← → o arrastrando el dedo. 3 vidas.</span><br>
+<b>Próximo piso: ${nextFloor}${boss ? ` — 👹 CHEFE: ${boss}` : ''}</b><br>
+<span class="small">Esquiva las piedras que caen y llega arriba. Muévete con ← → o arrastrando el dedo. 3 vidas.</span><br>
 <button onclick="startGame('subir')">🧗 Subir al piso ${nextFloor}</button>
 ${p.piso > 0 ? `<button onclick="startGame('repetir')">🔁 Repetir piso ${p.piso} (farmea brasas)</button>` : ''}
 </div>`}
@@ -140,12 +141,12 @@ function draw() {
 async function endGame(won) {
   running = false;
   const msg = document.getElementById('gameMsg');
-  msg.textContent = won ? '🎉 ¡Piso superado! Cobrando recompensa…' : '💥 Te tumbaron las rocas… cobrando tu brasa de consolación…';
+  msg.textContent = won ? '🎉 ¡Piso superado! Recibiendo recompensa…' : '💥 Las piedras te tumbaron… recibiendo tu brasa de consolación…';
   try {
     const res = await fetch('/api/torre/result', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ group: GROUP, user: USER, mode, won }) });
     const data = await res.json();
-    if (!res.ok) { msg.textContent = 'Nel: ' + (data.error || 'algo falló'); return; }
+    if (!res.ok) { msg.textContent = 'Error: ' + (data.error || 'algo salió mal'); return; }
     if (data.win) {
       msg.innerHTML = '🎉 <b>¡Piso ' + data.floor + ' superado!</b>' + (data.boss ? ' 👹 Jefe vencido: <b>' + data.boss + '</b>' : '') +
         '<br>💰 +' + data.credits + ' créditos · 💠 +' + data.esencia + ' esencia' + (data.mana ? ' · ✨ +' + data.mana + ' maná' : '') +
@@ -153,10 +154,10 @@ async function endGame(won) {
     } else if (data.repeat) {
       msg.innerHTML = '🔁 Repetición del piso ' + data.floor + ': +' + data.brasas + ' brasas' + (data.esencia ? ' · 💠 +' + data.esencia + ' esencia' : '') + ' · 💰 +' + data.credits + ' créditos.';
     } else {
-      msg.innerHTML = '💥 Perdiste el piso ' + data.floor + '. +1 🔥 brasa de consolación. ¡Échale otra vez, wey!';
+      msg.innerHTML = '💥 Perdiste el piso ' + data.floor + '. +1 🔥 brasa de consolación. ¡Intenta de nuevo!';
     }
   } catch (e) {
-    msg.textContent = 'No se pudo cobrar la recompensa, wey. Inténtalo de nuevo.';
+    msg.textContent = 'No se pudo recibir la recompensa. Intenta de nuevo.';
   }
   document.getElementById('againBtn').style.display = 'inline-block';
 }
@@ -177,9 +178,9 @@ export function arcadeHubHtml(groupId: string, userJid: string): string {
 <a class="loc" href="/arcade/${g.id}?group=${encodeURIComponent(groupId)}&user=${encodeURIComponent(userJid)}">
 <b>${esc(g.name)}</b><br>${esc(g.title)}<br><span class="small">${esc(g.description)}</span>
 </a>`).join('\n');
-  return shell('Bazar Neón — EL JEFE', `
+  return shell('Bazar Neón', `
 <h1>🎮 Bazar Neón</h1>
-<p>El arcade de Ciudad Neón, wey. Juega, saca puntaje y al final te doy un código: lo cobras en el grupo con <b>/premio JEFE-XXXXXX</b>.</p>
+<p>El arcade de Ciudad Neón. Juega, haz puntos y al final te doy un código: lo cobras en el grupo con <b>/premio CHAKA-XXXXXX</b>.</p>
 <div class="grid">${cards}</div>
 <p class="small">Cada partida vale créditos ficticios (máx. 250–300 por juego). El código solo lo puede cobrar quien jugó, una sola vez.</p>
 <p><a href="/torre?group=${encodeURIComponent(groupId)}&user=${encodeURIComponent(userJid)}">🗼 La Torre</a> · <a href="/ciudad?group=${encodeURIComponent(groupId)}">🌆 Ciudad Neón</a></p>`);
@@ -191,23 +192,27 @@ const GROUP = new URLSearchParams(location.search).get('group') || '';
 const USER = new URLSearchParams(location.search).get('user') || '';
 async function finish(score) {
   const box = document.getElementById('result');
-  box.innerHTML = '⏳ Cobrando tu partida…';
+  if (!USER) {
+    box.innerHTML = '🎉 <b>¡Partida terminada!</b><br>Puntuación: <b>' + score + '</b><br><span class="small">Para cobrar tu código con /premio, juega con el enlace que el bot manda en el grupo.</span>';
+    return;
+  }
+  box.innerHTML = '⏳ Recibiendo tu partida…';
   try {
     const res = await fetch('/api/arcade/finish', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ game: ${JSON.stringify(gameId)}, group: GROUP, user: USER, score }) });
     const data = await res.json();
-    if (!res.ok) { box.innerHTML = 'Nel: ' + (data.error || 'no se pudo generar tu código'); return; }
-    box.innerHTML = '🎉 <b>¡Partida terminada!</b><br>Puntaje: <b>' + data.score + '</b> · Premio: <b>' + data.credits + ' créditos</b><br>Tu código:<br><span class="code">' + data.code + '</span><br>Cobra en el grupo con <b>/premio ' + data.code + '</b>';
-  } catch (e) { box.innerHTML = 'No se pudo generar el código, wey. Inténtalo de nuevo.'; }
+    if (!res.ok) { box.innerHTML = 'Error: ' + (data.error || 'no se pudo generar tu código'); return; }
+    box.innerHTML = '🎉 <b>¡Partida terminada!</b><br>Puntuación: <b>' + data.score + '</b> · Premio: <b>' + data.credits + ' créditos</b><br>Tu código:<br><span class="code">' + data.code + '</span><br>Cóbralo en el grupo con <b>/premio ' + data.code + '</b>';
+  } catch (e) { box.innerHTML = 'No se pudo generar el código. Intenta de nuevo.'; }
 }
 </script>`;
 }
 
 export function arcadeGameHtml(gameId: string): string {
   const game = arcadeGame(gameId);
-  if (!game) return shell('Juego no encontrado', '<h1>Nel, wey</h1><p>Ese juego no existe. <a href="/arcade">Volver al Bazar Neón</a>.</p>');
+  if (!game) return shell('Juego no encontrado', '<h1>No</h1><p>Este juego no existe. <a href="/arcade">Volver al Bazar Neón</a>.</p>');
   const body = ARCADE_GAME_BODIES[game.id];
-  return shell(`${game.title} — EL JEFE`, `
+  return shell(game.title, `
 <h1>🎮 ${esc(game.title)}</h1>
 <p>${esc(game.description)}</p>
 <div class="card">
@@ -224,7 +229,7 @@ const ARCADE_GAME_BODIES: Record<string, string> = {
   carrera: `
 <canvas id="cv" width="360" height="520"></canvas>
 <p style="text-align:center">⏱️ <span id="time">30</span>s &nbsp;·&nbsp; 📏 <span id="dist">0</span> m &nbsp;·&nbsp; ❤️ <span id="lives">3</span></p>
-<button id="startBtn" onclick="startCarrera()">🏁 ¡Arrancar!</button>
+<button id="startBtn" onclick="startCarrera()">🏁 ¡Vamos!</button>
 <script>
 let cRunning=false, cX=180, cDist=0, cLives=3, cTime=30, cCars=[], cKeys={}, cRaf=null, cLast=0, cSpawn=0;
 const ccv=document.getElementById('cv'), cctx=ccv.getContext('2d');
@@ -348,7 +353,7 @@ function startPrisma(){
 </script>`,
   ritmo: `
 <canvas id="cv" width="360" height="360"></canvas>
-<p style="text-align:center">Puntaje: <b id="score">0</b> &nbsp;·&nbsp; Notas: <span id="notes">0</span>/20</p>
+<p style="text-align:center">Puntuación: <b id="score">0</b> &nbsp;·&nbsp; Notas: <span id="notes">0</span>/20</p>
 <p style="text-align:center">Toca la pantalla o pulsa ESPACIO cuando el círculo toque el aro.</p>
 <button id="startBtn" onclick="startRitmo()">🥁 ¡Empezar!</button>
 <script>
@@ -449,6 +454,171 @@ addEventListener('keydown',e=>{ bKeys[e.key]=true; if(['ArrowLeft','ArrowRight']
 addEventListener('keyup',e=>{ bKeys[e.key]=false; });
 bcv.addEventListener('pointermove',e=>{ const r=bcv.getBoundingClientRect(); bPx=((e.clientX-r.left)/r.width)*360; });
 </script>`,
+  memoria: `
+<p style="text-align:center">🃏 Pares: <b id="pairs">0</b>/6 &nbsp;·&nbsp; 👆 Intentos: <span id="tries">0</span></p>
+<div id="memgrid" style="display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:8px"></div>
+<button id="startBtn" onclick="startMemoria()">🃏 ¡A jugar!</button>
+<script>
+const MEMOJI=['🌮','🔥','💰','🎮','⚽','👑'];
+let mDeck=[], mOpen=[], mPairs=0, mTries=0, mLock=false, mDone=false;
+function renderMemoria(){
+  const g=document.getElementById('memgrid'); g.innerHTML='';
+  mDeck.forEach((c,i)=>{
+    const d=document.createElement('div');
+    const shown=c.matched||mOpen.includes(i);
+    d.textContent=shown?c.e:'❓';
+    d.style.cssText='width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:32px;background:'+(shown?'#2a1f45':'#b4ff39')+';border-radius:10px;cursor:pointer';
+    d.onclick=()=>{ if(mLock||mDone||c.matched||mOpen.includes(i)) return;
+      mOpen.push(i); renderMemoria();
+      if(mOpen.length===2){ mTries++; document.getElementById('tries').textContent=mTries;
+        const a=mOpen[0], b=mOpen[1];
+        if(mDeck[a].e===mDeck[b].e){ mDeck[a].matched=mDeck[b].matched=true; mPairs++; document.getElementById('pairs').textContent=mPairs; mOpen=[];
+          if(mPairs===6){ mDone=true; document.getElementById('againBtn').style.display='inline-block'; finish(60); }
+          else renderMemoria();
+        } else { mLock=true; setTimeout(()=>{ mOpen=[]; mLock=false; renderMemoria(); },750); }
+      }
+    };
+    g.appendChild(d);
+  });
+}
+function startMemoria(){
+  mDeck=[...MEMOJI,...MEMOJI].map(e=>({e:e,matched:false})).sort(()=>Math.random()-0.5);
+  mOpen=[]; mPairs=0; mTries=0; mLock=false; mDone=false;
+  document.getElementById('pairs').textContent='0';
+  document.getElementById('tries').textContent='0';
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('againBtn').style.display='none';
+  document.getElementById('result').textContent='';
+  renderMemoria();
+}
+</script>`,
+  culebrita: `
+<canvas id="cv" width="360" height="360"></canvas>
+<p style="text-align:center">🌮 Tacos: <b id="tacos">0</b> &nbsp;·&nbsp; Puntuación: <b id="score">0</b></p>
+<p style="text-align:center"><button onclick="setDir(0,-1)">▲</button><br><button onclick="setDir(-1,0)">◀</button> <button onclick="setDir(0,1)">▼</button> <button onclick="setDir(1,0)">▶</button></p>
+<button id="startBtn" onclick="startSnake()">🐍 ¡A comer tacos!</button>
+<script>
+const CELL=20, COLS=18, ROWS=18;
+let sRunning=false, sSnake=[], sDir={x:1,y:0}, sNext={x:1,y:0}, sFood=null, sScore=0, sTimer=null;
+const scv=document.getElementById('cv'), sctx=scv.getContext('2d');
+function setDir(x,y){ if(sRunning){ if(x===-sDir.x&&y===-sDir.y) return; sNext={x:x,y:y}; } }
+function placeFood(){ let p; do{ p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}; }while(sSnake.some(s=>s.x===p.x&&s.y===p.y)); sFood=p; }
+function drawSnake(){
+  sctx.fillStyle='#07040d'; sctx.fillRect(0,0,360,360);
+  sctx.font='16px sans-serif'; sctx.fillText('🌮', sFood.x*CELL+1, sFood.y*CELL+16);
+  sSnake.forEach((s,i)=>{ sctx.fillStyle=i===0?'#b4ff39':'#5da700'; sctx.fillRect(s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2); });
+}
+function stepSnake(){
+  if(!sRunning) return;
+  sDir=sNext;
+  const head={x:sSnake[0].x+sDir.x, y:sSnake[0].y+sDir.y};
+  if(head.x<0||head.y<0||head.x>=COLS||head.y>=ROWS||sSnake.some(s=>s.x===head.x&&s.y===head.y)){ endSnake(); return; }
+  sSnake.unshift(head);
+  if(head.x===sFood.x&&head.y===sFood.y){ sScore+=10; document.getElementById('tacos').textContent=sScore/10; document.getElementById('score').textContent=sScore; if(sScore>=300){ endSnake(); return; } placeFood(); }
+  else sSnake.pop();
+  drawSnake();
+}
+function startSnake(){
+  sSnake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}]; sDir={x:1,y:0}; sNext={x:1,y:0}; sScore=0; sRunning=true;
+  document.getElementById('tacos').textContent='0'; document.getElementById('score').textContent='0';
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('againBtn').style.display='none';
+  document.getElementById('result').textContent='';
+  placeFood(); drawSnake();
+  clearInterval(sTimer); sTimer=setInterval(stepSnake, 140);
+}
+function endSnake(){ sRunning=false; clearInterval(sTimer); document.getElementById('againBtn').style.display='inline-block'; finish(sScore); }
+addEventListener('keydown',e=>{ if(e.key==='ArrowUp') setDir(0,-1); if(e.key==='ArrowDown') setDir(0,1); if(e.key==='ArrowLeft') setDir(-1,0); if(e.key==='ArrowRight') setDir(1,0); if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault(); });
+let sTouch=null;
+scv.addEventListener('touchstart',e=>{ sTouch={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
+scv.addEventListener('touchend',e=>{ if(!sTouch) return; const dx=e.changedTouches[0].clientX-sTouch.x, dy=e.changedTouches[0].clientY-sTouch.y; if(Math.abs(dx)>Math.abs(dy)) setDir(dx>0?1:-1,0); else setDir(0,dy>0?1:-1); sTouch=null; },{passive:true});
+</script>`,
+  quiz: `
+<div id="quizBox" style="text-align:left"></div>
+<p style="text-align:center">✅ Aciertos: <b id="hits">0</b>/10 &nbsp;·&nbsp; ❓ Pregunta: <span id="qnum">0</span>/10</p>
+<button id="startBtn" onclick="startQuiz()">🧠 ¡Empezar el quiz!</button>
+<script>
+const QUIZ=[
+ {q:'¿Cuántos pisos tiene La Torre?', o:['50','100','10'], a:1},
+ {q:'¿Con qué comando se cobra el código de una partida del arcade?', o:['/premio','/pagar','/cobrar'], a:0},
+ {q:'¿A qué nivel tiene que llegar una carta para despertar?', o:['Nivel 30','Nivel 40','Nivel 50'], a:2},
+ {q:'¿En qué juego esquivas el tráfico por 30 segundos?', o:['Turbina GT','Gravimuela','Rebote Zero'], a:0},
+ {q:'¿Con qué moneda se compra en la tienda?', o:['Pesos','Créditos','Diamantes'], a:1},
+ {q:'¿Cada cuántos boletos se sortea el bote?', o:['5','10','20'], a:1},
+ {q:'¿Desde qué piso de La Torre ganas maná?', o:['Piso 1','Piso 2','Piso 10'], a:1},
+ {q:'¿Con qué comando desafías a alguien en la Arena?', o:['/arena @persona','/pelea','/reto'], a:0},
+ {q:'¿Qué hace repetir un piso en La Torre?', o:['Farmea brasas','Borra tu progreso','Te da un jefe'], a:0},
+ {q:'¿Cómo se llama el arcade de Ciudad Neón?', o:['Bazar Neón','Mercado Chaka','Feria del Chaka'], a:0},
+];
+let qIdx=0, qHits=0, qDone=false;
+function showQuiz(){
+  const box=document.getElementById('quizBox');
+  if(qIdx>=QUIZ.length){ qDone=true; document.getElementById('againBtn').style.display='inline-block'; finish(qHits*10); return; }
+  const item=QUIZ[qIdx];
+  document.getElementById('qnum').textContent=qIdx+1;
+  box.innerHTML='<p><b>'+(qIdx+1)+'. '+item.q+'</b></p>'+item.o.map((o,i)=>'<button style="display:block;width:100%;text-align:left;margin:6px 0" onclick="answerQuiz('+i+')">'+o+'</button>').join('');
+}
+function answerQuiz(i){
+  if(qDone) return;
+  if(i===QUIZ[qIdx].a){ qHits++; document.getElementById('hits').textContent=qHits; }
+  qIdx++; showQuiz();
+}
+function startQuiz(){
+  qIdx=0; qHits=0; qDone=false;
+  document.getElementById('hits').textContent='0';
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('againBtn').style.display='none';
+  document.getElementById('result').textContent='';
+  showQuiz();
+}
+</script>`,
+  atrapa: `
+<canvas id="cv" width="360" height="480"></canvas>
+<p style="text-align:center">🌮 Tacos: <b id="tacos">0</b> &nbsp;·&nbsp; ⏱️ <span id="time">45</span>s &nbsp;·&nbsp; ❤️ <span id="lives">3</span></p>
+<button id="startBtn" onclick="startAtrapa()">🧺 ¡A atrapar!</button>
+<script>
+let tRunning=false, tX=180, tItems=[], tScore=0, tLives=3, tTime=45, tRaf=null, tLast=0, tSpawn=0, tKeys={};
+const tcv=document.getElementById('cv'), tctx=tcv.getContext('2d');
+function startAtrapa(){
+  tRunning=true; tX=180; tItems=[]; tScore=0; tLives=3; tTime=45; tSpawn=0;
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('againBtn').style.display='none';
+  document.getElementById('result').textContent='';
+  tLast=performance.now();
+  const loop=(t)=>{
+    if(!tRunning) return;
+    const dt=Math.min(50,t-tLast); tLast=t;
+    tTime-=dt/1000;
+    if(tKeys['ArrowLeft']||tKeys['a']) tX-=5.5*(dt/16);
+    if(tKeys['ArrowRight']||tKeys['d']) tX+=5.5*(dt/16);
+    tX=Math.max(40,Math.min(320,tX));
+    if(t-tSpawn>620){ tSpawn=t; tItems.push({x:20+Math.random()*320,y:-20,kind:Math.random()<0.18?'💣':'🌮',vy:2.4+Math.random()*1.4}); }
+    for(const it of tItems) it.y+=it.vy*(dt/16);
+    for(const it of tItems){
+      if(it.y>430&&it.y<470&&Math.abs(it.x-tX)<44){
+        if(it.kind==='🌮'){ tScore+=10; }
+        else { tLives--; if(tLives<=0){ endAtrapa(); return; } }
+        tItems.splice(tItems.indexOf(it),1);
+      }
+    }
+    tItems=tItems.filter(it=>it.y<500);
+    document.getElementById('tacos').textContent=tScore/10;
+    document.getElementById('time').textContent=Math.max(0,Math.ceil(tTime));
+    document.getElementById('lives').textContent=tLives;
+    tctx.fillStyle='#07040d'; tctx.fillRect(0,0,360,480);
+    tctx.font='22px sans-serif';
+    for(const it of tItems) tctx.fillText(it.kind,it.x-11,it.y);
+    tctx.font='34px sans-serif'; tctx.fillText('🧺',tX-17,462);
+    if(tTime<=0){ endAtrapa(); return; }
+    tRaf=requestAnimationFrame(loop);
+  };
+  tRaf=requestAnimationFrame(loop);
+}
+function endAtrapa(){ tRunning=false; document.getElementById('againBtn').style.display='inline-block'; finish(tScore); }
+addEventListener('keydown',e=>{ tKeys[e.key]=true; if(['ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault(); });
+addEventListener('keyup',e=>{ tKeys[e.key]=false; });
+tcv.addEventListener('pointermove',e=>{ const r=tcv.getBoundingClientRect(); tX=((e.clientX-r.left)/r.width)*360; });
+</script>`,
 };
 
 /* ============================== CIUDAD NEÓN ============================== */
@@ -463,32 +633,32 @@ export function ciudadHtml(db: Database.Database, groupId: string, groupName: st
     `<a class="loc" href="${href}"><b>${emoji} ${name}</b><br><span class="small">${desc}</span></a>`;
   const contractBlock = contract
     ? `<div class="card"><b>📜 Contrato activo: ${esc(contract.title)}</b><br>
-      Meta: ${contract.progress.toLocaleString('es-MX')} / ${contract.target.toLocaleString('es-MX')} créditos aportados<br>
-      Recompensa: ${contract.reward.toLocaleString('es-MX')} créditos (se reparte entre los que aportan)<br>
-      Participantes: ${contribs.filter((c) => c.amount > 0).length} · Vence: ${new Date(contract.expires_at).toLocaleString('es-MX')}<br>
-      <span class="small">Aporta en el grupo con /contrato aportar &lt;cantidad&gt; · únete con /contrato unirse</span></div>`
-    : `<div class="card">📜 <b>Sin contrato activo.</b> Crea uno en el grupo con <b>/contrato crear &lt;meta&gt; &lt;recompensa&gt; &lt;título&gt;</b> — la recompensa se reparte entre los que aporten.</div>`;
+      Meta: ${contract.progress.toLocaleString('es')} / ${contract.target.toLocaleString('es')} créditos aportados<br>
+      Recompensa: ${contract.reward.toLocaleString('es')} créditos (se reparte entre quienes aportan)<br>
+      Participantes: ${contribs.filter((c) => c.amount > 0).length} · Vence: ${new Date(contract.expires_at).toLocaleString('es')}<br>
+      <span class="small">Aporta en el grupo con /contrato aportar &lt;cantidad&gt; · entra con /contrato unirse</span></div>`
+    : `<div class="card">📜 <b>Sin contrato activo.</b> Crea uno en el grupo con <b>/contrato crear &lt;meta&gt; &lt;recompensa&gt; &lt;título&gt;</b> — la recompensa se reparte entre quienes aporten.</div>`;
   const recentRows = recent
     .map((c) => `<li>${esc(c.title)} — ${c.status === 'activo' ? 'en curso' : c.status === 'completado' ? '✅ completado' : '⌛ vencido'} (${c.progress}/${c.target})</li>`)
     .join('\n');
-  return shell('Ciudad Neón — EL JEFE', `
+  return shell('Ciudad Neón', `
 <h1>🌆 Ciudad Neón</h1>
-<p>Grupo: <b>${esc(groupName ?? groupId)}</b> — la ciudad del grupo, wey. Toca un lugar para entrar.</p>
+<p>Grupo: <b>${esc(groupName ?? groupId)}</b> — la ciudad del grupo. Toca un lugar para entrar.</p>
 <div class="card">
 <b>💰 Economía del grupo</b><br>
-Créditos en circulación: <b>${eco.totalCredits.toLocaleString('es-MX')}</b> entre ${eco.members} miembros<br>
-🏦 Tesoro de la ciudad: <b>${eco.treasury.toLocaleString('es-MX')}</b> créditos<br>
-🎰 Bote actual: <b>${eco.botePot.toLocaleString('es-MX')}</b> créditos ${bote ? `(código ${esc(bote.code)})` : '(sin bote)'}
+Créditos en circulación: <b>${eco.totalCredits.toLocaleString('es')}</b> entre ${eco.members} miembros<br>
+🏦 Tesoro de la ciudad: <b>${eco.treasury.toLocaleString('es')}</b> créditos<br>
+🎰 Bote actual: <b>${eco.botePot.toLocaleString('es')}</b> créditos ${bote ? `(código ${esc(bote.code)})` : '(sin bote)'}
 </div>
 <div class="grid">
-${loc('🏦', 'Banco', 'Guarda tus créditos con /depositar y sácalos con /retirar. La bóveda te protege de /robar.', '#')}
+${loc('🏦', 'Banco', 'Guarda tus créditos con /depositar y sácalos con /retirar. La caja fuerte te protege de /robar.', '#')}
 ${loc('🛒', 'Mercado', 'Compra pociones, escudos y más con /tienda y /comprar. Vende tu pez con /usar pez.', '#')}
 ${loc('🎰', 'Casino', `Bote: ${eco.botePot} créditos. Entra con /entrarbote ${bote ? esc(bote.code) : 'CÓDIGO'} · Blackjack con /blackjack · Ruleta con /ruleta.`, '#')}
 ${loc('🗼', 'La Torre', 'Sube 100 pisos, vence jefes y gana esencia y maná.', `/torre?group=${encodeURIComponent(groupId)}`)}
-${loc('🎮', 'Bazar Neón', 'Arcade: Turbina GT, Gravimuela, Prisma Lab, Órbita Beat y Rebote Zero. Cada partida da un código de premio.', `/arcade?group=${encodeURIComponent(groupId)}`)}
-${loc('⚔️', 'Arena', 'Pelea con tus cartas anime y sube en el ranking de poder.', `/arena?group=${encodeURIComponent(groupId)}`)}
+${loc('🎮', 'Bazar Neón', 'Arcade: Turbina GT, Gravimuela, Prisma Lab, Órbita Beat, Rebote Zero, Memoria Chaka, Culebrita, Quiz Chaka y Atrapa Tacos. Cada partida da un código de premio.', `/arcade?group=${encodeURIComponent(groupId)}`)}
+${loc('⚔️', 'Arena', 'Lucha con tus cartas anime y sube en el ranking de poder.', `/arena?group=${encodeURIComponent(groupId)}`)}
 </div>
 ${contractBlock}
-<div class="card"><b>📜 Contratos recientes</b><ul>${recentRows || '<li>Sin contratos todavía.</li>'}</ul></div>
-<p class="small">Los lugares con # se juegan en el chat con sus comandos; la Torre y el Arcade se juegan en esta web.</p>`);
+<div class="card"><b>📜 Contratos recientes</b><ul>${recentRows || '<li>Sin contratos aún.</li>'}</ul></div>
+<p class="small">Los lugares con # se juegan en el chat con sus comandos; La Torre y el Arcade se juegan en esta web.</p>`);
 }

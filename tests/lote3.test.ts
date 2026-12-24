@@ -70,15 +70,55 @@ test('lote3: trivia — banco válido y respuestas por número y por texto', () 
     assert.ok(q.answer >= 0 && q.answer <= 3);
     assert.ok(q.options[q.answer].length > 0);
   }
-  const { question } = randomTrivia();
-  assert.equal(checkTriviaAnswer(question, String(question.answer + 1)), 'correct');
-  assert.equal(checkTriviaAnswer(question, question.options[question.answer]), 'correct');
-  assert.equal(checkTriviaAnswer(question, question.options[question.answer].toUpperCase()), 'correct');
-  const wrong = question.options[(question.answer + 1) % 4];
-  assert.equal(checkTriviaAnswer(question, wrong), 'wrong');
-  assert.equal(checkTriviaAnswer(question, '5'), 'invalid');
-  assert.equal(checkTriviaAnswer(question, 'cualquier cosa'), 'invalid');
-  assert.equal(checkTriviaAnswer(question, ''), 'invalid');
+  const q0 = TRIVIA_QUESTIONS[0]; // capital do Brasil — opções sem número, resposta por texto e por índice
+  assert.equal(checkTriviaAnswer(q0, '3'), 'correct');
+  assert.equal(checkTriviaAnswer(q0, 'Brasília'), 'correct');
+  assert.equal(checkTriviaAnswer(q0, 'BRASILIA'), 'correct');
+  assert.equal(checkTriviaAnswer(q0, 'São Paulo'), 'wrong');
+  assert.equal(checkTriviaAnswer(q0, '1'), 'wrong');
+  assert.equal(checkTriviaAnswer(q0, '99'), 'invalid');
+  assert.equal(checkTriviaAnswer(q0, 'qualquer coisa'), 'invalid');
+  assert.equal(checkTriviaAnswer(q0, ''), 'invalid');
+  // Opção numérica vale por texto: ano e contagem.
+  const qYear = TRIVIA_QUESTIONS.find((x) => x.q.includes('Luna'))!;
+  assert.equal(checkTriviaAnswer(qYear, '1969'), 'correct');
+  assert.equal(checkTriviaAnswer(qYear, '1959'), 'wrong');
+  const qPlanets = TRIVIA_QUESTIONS.find((x) => x.q.includes('planetas'))!;
+  assert.equal(checkTriviaAnswer(qPlanets, '8'), 'correct');
+  assert.equal(checkTriviaAnswer(qPlanets, '7'), 'wrong');
+});
+
+test('lote3: trivia — varredura exaustiva: toda resposta correta vale por índice e por texto, inclusive numérica', () => {
+  // Regressão do flaky (~10% das rodadas): quando a resposta correta era
+  // numérica ("5", "1969", "8"), responder com o texto caía no caminho de
+  // índice e falhava. A regra fixada é: dígitos 1–4 são SEMPRE o índice da
+  // opção; qualquer outro texto é comparado normalizado com o texto da opção.
+  for (const q of TRIVIA_QUESTIONS) {
+    // Por índice 1–4.
+    for (let i = 0; i < 4; i++) {
+      assert.equal(checkTriviaAnswer(q, String(i + 1)), i === q.answer ? 'correct' : 'wrong', `${q.q} — índice ${i + 1}`);
+    }
+    // Por texto da opção: dígito 1–4 segue a regra de índice; o resto vale por texto.
+    for (let i = 0; i < 4; i++) {
+      const text = q.options[i];
+      const expected = /^\d+$/.test(text) && Number(text) >= 1 && Number(text) <= 4
+        ? (Number(text) - 1 === q.answer ? 'correct' : 'wrong')
+        : (i === q.answer ? 'correct' : 'wrong');
+      assert.equal(checkTriviaAnswer(q, text), expected, `${q.q} — texto "${text}"`);
+    }
+    // O texto da resposta correta (mesmo numérico) sempre vale, salvo o caso
+    // ambíguo dígito 1–4, onde a regra de índice manda.
+    const correctText = q.options[q.answer];
+    if (!(/^\d+$/.test(correctText) && Number(correctText) >= 1 && Number(correctText) <= 4)) {
+      assert.equal(checkTriviaAnswer(q, correctText), 'correct', `${q.q} — texto correto "${correctText}"`);
+    }
+  }
+  // Resposta numérica fora de 1–4 que é o texto correto (ex.: "5", "1969", "8").
+  const numericCorrect = TRIVIA_QUESTIONS.filter((x) => /^\d+$/.test(x.options[x.answer]) && Number(x.options[x.answer]) > 4);
+  assert.ok(numericCorrect.length > 0, 'o banco precisa ter respostas numéricas > 4 para o teste valer');
+  for (const nq of numericCorrect) {
+    assert.equal(checkTriviaAnswer(nq, nq.options[nq.answer]), 'correct', `${nq.q} — numérico "${nq.options[nq.answer]}"`);
+  }
 });
 
 test('lote3: jugada — acepta pedra/tesoura del FMA y rechaza lo demás', () => {

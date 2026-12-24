@@ -75,9 +75,9 @@ export interface GroupSettings {
 export const DEFAULT_GROUP_SETTINGS: GroupSettings = {
   enabled: false,
   welcome: true,
-  welcomeText: '¡Órale, {nombre}! Bienvenido al grupo {grupo} 🎉 Pásale, aquí se cotorrea chido. Escribe /menu para ver lo que puedo hacer.',
+  welcomeText: '¡Hola, {nombre}! Te damos la bienvenida al grupo {grupo} 🎉 Pasa, aquí la charla es buena. Escribe /menu para ver lo que hago.',
   goodbye: true,
-  goodbyeText: 'Se nos fue {nombre}... ni modo, compa. Que te vaya bien 👋',
+  goodbyeText: '{nombre} se fue... ni modo. Cuídate 👋',
   antispam: true,
   antilink: false,
   antiraid: false,

@@ -3,7 +3,7 @@
  *
  * El FMA tiene la torre en 3D en el navegador, 100 pisos, con equipo, maná
  * desde el piso 2 y jefes: Leviatán (3), Coloso (4), Cérvido (5), Gavial (6).
- * EL JEFE la entrega jugable en canvas 2D en el panel, con los mismos pisos,
+ * CHAKA BOT entrega jogável em canvas 2D no painel, com os mesmos andares,
  * jefes, maná y recompensas (ver README: no es 3D, no se finge que lo sea).
  */
 import type { TorreProgress } from '../database/lote4';
@@ -19,7 +19,7 @@ export function bossOfFloor(floor: number): string | null {
     6: 'Gavial',
   };
   if (named[floor]) return named[floor];
-  if (floor > 6 && floor % 10 === 0) return 'Guardián de la Torre';
+  if (floor > 6 && floor % 10 === 0) return 'Guardião da Torre';
   return null;
 }
 

@@ -10,7 +10,7 @@ export const MAX_EDIT_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 function checkSize(file: string): void {
   const size = fs.statSync(file).size;
-  if (size === 0) throw new Error('El archivo editado salió vacío, wey.');
+  if (size === 0) throw new Error('El archivo editado salió vacío.');
   if (size > MAX_EDIT_OUTPUT_BYTES) throw new Error('El resultado quedó muy pesado para WhatsApp (más de 64 MB).');
 }
 

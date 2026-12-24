@@ -59,10 +59,10 @@ async function handleSapro(ctx: CommandContext): Promise<void> {
   if (link && isUrl(link)) {
     const platform = detectPlatform(link);
     if (!platform) {
-      await ctx.reply('Ese enlace no es de TikTok, Instagram, X ni YouTube, wey. Manda uno de esas redes.');
+      await ctx.reply('Ese link no es de TikTok, Instagram, X ni YouTube. Manda un dessas redes.');
       return;
     }
-    await ctx.reply('🎵 Bajando tu video para el sticker con audio, wey... dame unos segundos.');
+    await ctx.reply('🎵 Baixando tu video para el sticker con audio... me da unos segundos.');
     try {
       const video = await downloadVideo(link, ctx.config.tempDir, 720, 50 * 1024 * 1024);
       inputPath = video.file;
@@ -70,21 +70,21 @@ async function handleSapro(ctx: CommandContext): Promise<void> {
     } catch (err) {
       const e = err as Error;
       if (e.message === 'BUSY') {
-        await ctx.reply('nel, wey, ya estoy bajando otras 2 cosas. espera tantito.');
+        await ctx.reply('no, ya estoy baixando otras 2 cosas. espera un poco.');
         return;
       }
       if (e.message === 'TOO_BIG') {
-        await ctx.reply('Ese video está muy pesado para WhatsApp (más de 50 MB), wey.');
+        await ctx.reply('Ese video está mucho pesado para el WhatsApp (más de 50 MB).');
         return;
       }
-      await ctx.reply('no pude bajar ese video, compa. revisa que el enlace sea público.');
+      await ctx.reply('no conseguí bajar ese video. verifica si el link es público.');
       return;
     }
   } else if (!link) {
     // Respondiendo a un video del grupo.
     const media = await downloadQuotedOrOwnMedia(ctx);
     if (!media || media.kind !== 'video') {
-await ctx.reply('para el /sapro manda un enlace (TikTok, Instagram, X o YouTube) o responde a un video. uso: /sapro <enlace> [segundos, máx. 30]');
+await ctx.reply('para el /sapro manda un link (TikTok, Instagram, X o YouTube) o responde un video. uso: /sapro <link> [segundos, máx. 30]');
       return;
     }
     inputPath = tempFile(ctx.config.tempDir, extFromMime(media.mime));
@@ -92,7 +92,7 @@ await ctx.reply('para el /sapro manda un enlace (TikTok, Instagram, X o YouTube)
     ownTemp = true;
   } else {
     await ctx.reply(
-      'eso no es un enlace, wey. /sapro <enlace> [segundos, máx. 30]',
+      'eso no es un link. /sapro <link> [segundos, máx. 30]',
     );
     return;
   }
@@ -110,11 +110,11 @@ await ctx.reply('para el /sapro manda un enlace (TikTok, Instagram, X o YouTube)
     log.error({ err }, 'Error en /sapro');
     const msg = (err as Error)?.message ?? '';
     if (msg === 'NO_AUDIO') {
-      await ctx.reply('ese video no tiene sonido, wey. manda otro con audio.');
+      await ctx.reply('ese video no tiene sonido. manda otro con audio.');
     } else if (msg === 'TOO_BIG') {
-      await ctx.reply('ese video pesa demasiado hasta comprimido, wey. prueba uno más corto.');
+      await ctx.reply('ese video pesa demasiado hasta comprimido. intenta uno más corto.');
     } else {
-      await ctx.reply('No pude armar tu sticker con sonido, wey. Prueba con otro video.');
+      await ctx.reply('No conseguí armar tu sticker con sonido. Intenta con otro video.');
     }
   } finally {
     if (ownTemp) safeUnlink(inputPath);
@@ -139,40 +139,40 @@ function downloadCommand(
             : ['youtube', 'ytmp4'],
     description:
       platform === 'tiktok'
-        ? 'Descargar TikTok SIN marca de agua (vía tikwm, verificado en vivo). Sin límites.'
-        : `Descargar ${label} (sin marca de agua cuando se puede). Sin límites.`,
+        ? 'Bajar TikTok SIN marca d\'agua (veía tikwm, verificado en vivo). Sin limites.'
+        : `Bajar ${label} (sin marca d'agua cuando da). Sin limites.`,
     usage,
     category: 'descargas',
     handler: async (ctx) => {
       const link = sanitize(ctx.text, 500);
       if (!link || !isUrl(link)) {
-        await ctx.reply(`Manda el enlace, wey. Uso: ${usage}`);
+        await ctx.reply(`Manda el link. Uso: ${usage}`);
         return;
       }
       const detected = detectPlatform(link);
       if (detected !== platform) {
-        await ctx.reply(`Ese enlace no es de ${label}, compa. Uso: ${usage}`);
+        await ctx.reply(`Ese link no es de ${label}. Uso: ${usage}`);
         return;
       }
-      await ctx.reply(`⬇️ Bajando eso de ${label}, wey... dame unos segundos.`);
+      await ctx.reply(`⬇️ Baixando eso de ${label}... me da unos segundos.`);
       let downloaded: { files: string[]; title: string } | null = null;
       try {
         downloaded = await downloadMedia(link, ctx.config.tempDir);
       } catch (err) {
         const e = err as Error;
         if (e.message === 'BUSY') {
-          await ctx.reply('nel, wey, ya estoy bajando otras 2 cosas. espera tantito.');
+          await ctx.reply('no, ya estoy baixando otras 2 cosas. espera un poco.');
           return;
         }
         if (e.message === 'TOO_BIG') {
-          await ctx.reply('ese video pesa más de 64 MB, wey. prueba uno más corto.');
+          await ctx.reply('ese video pesa más de 64 MB. intenta uno más corto.');
           return;
         }
         if (platform === 'instagram') {
-await ctx.reply('no pude bajar eso de Instagram, wey. solo cuentas públicas.');
+await ctx.reply('no conseguí bajar eso del Instagram. solo contas públicas.');
           return;
         }
-        await ctx.reply('no pude bajar ese enlace, compa. revisa que sea público.');
+        await ctx.reply('no conseguí bajar ese link. verifica si es público.');
         return;
       }
       const files = downloaded.files.slice(0, 10);
@@ -184,10 +184,10 @@ await ctx.reply('no pude bajar eso de Instagram, wey. solo cuentas públicas.');
           await sendDownloaded(ctx, f, caption);
         }
         if (downloaded.files.length > 10) {
-          await ctx.reply(`...y ${downloaded.files.length - 10} archivos más. El post es grande, wey.`);
+          await ctx.reply(`...y más ${downloaded.files.length - 10} archivos. El post es grande.`);
         }
       } catch {
-        await ctx.reply('Lo bajé pero no pude mandarlo, wey. Inténtalo de nuevo.');
+        await ctx.reply('Baixei pero no conseguí mandar. Inténtalo de nuevo.');
       } finally {
         for (const f of downloaded.files) safeUnlink(f);
       }
@@ -199,8 +199,8 @@ export const descargasCommands: CommandDef[] = [
   {
     name: 'sapro',
     aliases: ['stickerpro', 'sa'],
-    description: 'Sticker con sonido de verdad (30 s) desde un enlace (TikTok, IG, X, YouTube) o un video.',
-    usage: '/sapro <enlace> [segundos, máx. 30] o /sapro (respondiendo a un video)',
+    description: 'Sticker con sonido de verdad (30 s) de un link (TikTok, IG, X, YouTube) o un video.',
+    usage: '/sapro <link> [segundos, máx. 30] o /sapro (respondiendo un video)',
     category: 'descargas',
     handler: handleSapro,
   },

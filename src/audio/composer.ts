@@ -12,7 +12,7 @@ export interface AudioVideoResult {
  * Genera una portada para el video cuando el usuario no manda imagen:
  * fondo oscuro con el nombre del bot y "AUDIO 30".
  */
-export async function makeAudioCover(tempDir: string, label = 'EL JEFE • AUDIO'): Promise<string> {
+export async function makeAudioCover(tempDir: string, label = 'CHAKA BOT • AUDIO'): Promise<string> {
   const svg = `<svg width="720" height="720" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -22,7 +22,7 @@ export async function makeAudioCover(tempDir: string, label = 'EL JEFE • AUDIO
     <rect width="720" height="720" fill="url(#g)"/>
     <circle cx="360" cy="300" r="110" fill="none" stroke="#25D366" stroke-width="10"/>
     <text x="360" y="330" font-family="Arial, sans-serif" font-size="90" font-weight="900" fill="#FFFFFF" text-anchor="middle">♪</text>
-    <text x="360" y="500" font-family="Arial, sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" text-anchor="middle">EL JEFE</text>
+    <text x="360" y="500" font-family="Arial, sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" text-anchor="middle">CHAKA BOT</text>
     <text x="360" y="560" font-family="Arial, sans-serif" font-size="30" fill="#25D366" text-anchor="middle">${label}</text>
   </svg>`;
   const out = tempFile(tempDir, '.png');
@@ -44,7 +44,7 @@ export async function composeAudioVideo(
   maxSeconds = 30,
 ): Promise<AudioVideoResult> {
   const duration = await probeDuration(audioPath);
-  if (duration === null) throw new Error('No pude leer ese audio, wey. Manda otro.');
+  if (duration === null) throw new Error('No pude leer ese audio. Manda otro.');
   const trimmed = duration > maxSeconds;
   const useDuration = Math.min(duration, maxSeconds);
 

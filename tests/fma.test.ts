@@ -318,7 +318,7 @@ test('comandos FMA registrados con categoría y uso', () => {
   assert.ok(commandCount() >= 90, `Se esperaban 90+ comandos, hay ${commandCount()}`);
 });
 
-test('NINGÚN comando ni alias usa el prefijo punto: EL JEFE solo responde a /', () => {
+test('NINGÚN comando ni alias usa el prefijo punto: CHAKA BOT solo responde a /', () => {
   registerAllCommands();
   for (const cmd of listCommands()) {
     assert.ok(!cmd.name.startsWith('.'), `/${cmd.name} no debe empezar con punto`);

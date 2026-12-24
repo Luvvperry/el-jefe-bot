@@ -504,10 +504,10 @@ export const PATROL_COOLDOWN_MS = 60 * 60_000;
 
 export function startPatrol(db: Database.Database, groupId: string, userJid: string, nowMs = Date.now()): { ok: true; endsAt: number } | { ok: false; reason: string } {
   const active = db.prepare('SELECT * FROM patrols WHERE group_id = ? AND user_jid = ? AND resolved = 0 AND ends_at > ?').get(groupId, userJid, nowMs) as PatrolRow | undefined;
-  if (active) return { ok: false, reason: `Ya estás patrullando, wey. Tu ronda termina a las ${new Date(active.ends_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}.` };
+  if (active) return { ok: false, reason: `Ya estás patrullando. Tu ronda termina a las ${new Date(active.ends_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.` };
   const last = db.prepare('SELECT ends_at FROM patrols WHERE group_id = ? AND user_jid = ? ORDER BY ends_at DESC LIMIT 1').get(groupId, userJid) as { ends_at: number } | undefined;
   if (last && nowMs - last.ends_at < PATROL_COOLDOWN_MS - PATROL_MINUTES * 60_000) {
-    return { ok: false, reason: 'Acabas de patrullar, wey. Descansa una hora antes de la siguiente ronda.' };
+    return { ok: false, reason: 'Acabas de patrullar. Descansa una hora antes de la próxima ronda.' };
   }
   const endsAt = nowMs + PATROL_MINUTES * 60_000;
   db.prepare('INSERT INTO patrols (group_id, user_jid, started_at, ends_at, resolved, caught, loot) VALUES (?, ?, ?, ?, 0, 0, 0)').run(groupId, userJid, nowMs, endsAt);
@@ -592,7 +592,7 @@ export function investigateCase(
   nowMs = Date.now(),
 ): { ok: boolean; resolved?: boolean; reason?: string } {
   const c = getCase(db, groupId, code);
-  if (!c) return { ok: false, reason: 'Ese código no existe, wey. Revisa /casos.' };
+  if (!c) return { ok: false, reason: 'Ese código no existe. Revisa /casos.' };
   if (c.status !== 'abierto') return { ok: false, reason: 'Ese caso ya está cerrado.' };
   const won = success ?? Math.random() < 0.6;
   if (!won) return { ok: true, resolved: false };

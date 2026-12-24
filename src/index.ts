@@ -32,11 +32,11 @@ async function main(): Promise<void> {
       panelEnabled: config.panelEnabled,
       dryRun,
     },
-    'EL JEFE arrancando...',
+    'CHAKA BOT arrancando...',
   );
 
   if (dryRun) {
-    console.log('EL JEFE — DRY RUN OK');
+    console.log('CHAKA BOT — DRY RUN OK');
     console.log(`Comandos cargados: ${commandCount()}`);
     console.log(`IA (Gemini): ${ai.available ? 'configurada' : 'sin clave (GEMINI_API_KEY no definida)'}`);
     console.log(`Base de datos: ${config.dataDir}/el-jefe.db`);
@@ -67,7 +67,7 @@ async function main(): Promise<void> {
   lote6Timer.unref();
 
   const shutdown = async (signal: string): Promise<void> => {
-    log.info(`Señal ${signal} recibida. Apagando EL JEFE...`);
+    log.info(`Señal ${signal} recibida. Apagando CHAKA BOT...`);
     clearInterval(cleanupTimer);
     clearInterval(lote6Timer);
     await bot.stop();
@@ -86,10 +86,10 @@ async function main(): Promise<void> {
     log.error({ err }, 'Excepción no capturada (el bot sigue corriendo)');
   });
 
-  log.info('EL JEFE está corriendo. Escanea el QR si es la primera vez.');
+  log.info('CHAKA BOT está corriendo. Escanea el QR si es la primera vez.');
 }
 
 main().catch((err) => {
-  console.error('Error fatal al arrancar EL JEFE:', err);
+  console.error('Error fatal al arrancar CHAKA BOT:', err);
   process.exit(1);
 });

@@ -146,11 +146,12 @@ function giveCard(db: ReturnType<typeof openDatabase>, user: string, name: strin
 
 /* ---------------- catálogo ---------------- */
 
-test('lote2: catálogo local con 200 personajes, 5 rarezas y valores por rareza', () => {
+test('lote2: catálogo local con 500+ personajes, 5 rarezas y valores por rareza', () => {
   const db = tempDb();
-  assert.equal(CHARACTERS.length, 200);
-  assert.equal(countCharacters(db), 200);
-  assert.equal(new Set(CHARACTERS.map((c) => c.id)).size, 200);
+  const total = CHARACTERS.length;
+  assert.ok(total >= 500, `catálogo debe tener 500+ personajes, hay ${total}`);
+  assert.equal(countCharacters(db), total);
+  assert.equal(new Set(CHARACTERS.map((c) => c.id)).size, total);
   for (const c of CHARACTERS) {
     assert.ok(RARITY_META[c.rarity], `${c.name} sin rareza válida`);
     assert.ok(c.baseValue > 0, `${c.name} sin valor`);
@@ -159,13 +160,23 @@ test('lote2: catálogo local con 200 personajes, 5 rarezas y valores por rareza'
   const mythicMin = Math.min(...CHARACTERS.filter((c) => c.rarity === 'mitica').map((c) => c.baseValue));
   const commonMax = Math.max(...CHARACTERS.filter((c) => c.rarity === 'comun').map((c) => c.baseValue));
   assert.ok(mythicMin > commonMax);
+  // Cada rareza tiene representantes y la mítica es la más escasa.
+  const byRarity = new Map<string, number>();
+  for (const c of CHARACTERS) byRarity.set(c.rarity, (byRarity.get(c.rarity) ?? 0) + 1);
+  for (const r of ['comun', 'rara', 'epica', 'legendaria', 'mitica']) {
+    assert.ok((byRarity.get(r) ?? 0) > 0, `sin personajes de rareza ${r}`);
+  }
+  assert.ok((byRarity.get('mitica') ?? 0) < (byRarity.get('comun') ?? 0), 'las míticas deben ser menos que las comunes');
   assert.equal(findCharacter(db, 'goku')?.name, 'Goku');
   assert.equal(findCharacter(db, 'GOJO')?.name, 'Satoru Gojo');
   assert.equal(findCharacter(db, 'satoru gojo')?.id, findCharacter(db, 'gojo')?.id);
   assert.equal(findCharacter(db, 'personajeinventado'), null);
+  assert.equal(findCharacter(db, 'pikachu')?.name, 'Pikachu');
+  assert.equal(findCharacter(db, 'lelouch')?.name, 'Lelouch Lamperouge');
+  const lastPage = Math.ceil(total / 20);
   assert.equal(listCharacters(db, 1, 20).length, 20);
-  assert.equal(listCharacters(db, 10, 20).length, 20);
-  assert.equal(listCharacters(db, 11, 20).length, 0);
+  assert.equal(listCharacters(db, lastPage, 20).length, total % 20 || 20);
+  assert.equal(listCharacters(db, lastPage + 1, 20).length, 0);
   db.close();
 });
 
@@ -204,7 +215,7 @@ test('lote2: /rw deja un personaje suelto 2 min y /c lo reclama una sola vez', a
   const rw = await run('rw', ctx);
   assert.equal(rw.sent.length, 1);
   assert.equal(rw.sent[0].hasImage, true);
-  assert.match(rw.sent[0].caption ?? '', /¡Salió un personaje/);
+  assert.match(rw.sent[0].caption ?? '', /Salió un personaje/);
   const spawn = getSpawn(db, G1);
   assert.ok(spawn);
   assert.equal(spawn?.expires_at - spawn!.spawned_at, SPAWN_DURATION_MS);
@@ -216,7 +227,7 @@ test('lote2: /rw deja un personaje suelto 2 min y /c lo reclama una sola vez', a
   // Reclamo: una sola vez.
   const { ctx: ctx2 } = makeCtx(db, { senderJid: U2 });
   const claimed = await run('c', ctx2);
-  assert.match(claimed.sent[0]?.caption ?? claimed.replies.join('\n'), /reclamó la carta/);
+  assert.match(claimed.sent[0]?.caption ?? claimed.replies.join('\n'), /agarró la carta/);
   assert.equal(countUserCards(db, U2, G1), 1);
   const again = await run('c', ctx);
   assert.match(again.replies.join('\n'), /ya tiene dueño/);
@@ -261,11 +272,11 @@ test('lote2: mejorar cuesta créditos y fragmentos y sube nivel y valor', async 
   const { ctx } = makeCtx(db);
   // Sin feria ni fragmentos no mejora.
   const broke = await run('mejorar', ctx, [], 'naruto');
-  assert.match(broke.replies.join('\n'), /No te alcanza/);
+  assert.match(broke.replies.join('\n'), /No se puede/);
   addCredits(db, U1, 1000);
   addFragments(db, U1, 20);
   const up = await run('mejorar', ctx, [], 'naruto');
-  assert.match(up.sent[0]?.caption ?? up.replies.join('\n'), /subió de nivel/);
+  assert.match(up.sent[0]?.caption ?? up.replies.join('\n'), /subiu de nivel/);
   assert.equal(getCredits(db, U1), 900);
   assert.equal(getFragments(db, U1), 15);
   const after = getUserCard(db, cardId)!;
@@ -287,15 +298,15 @@ test('lote2: mercado — vender, ver oferta, comprar y cancelar', async () => {
   const { ctx: seller } = makeCtx(db, { senderJid: U1 });
   const sold = await run('vender', seller, ['luffy', '3000'], 'luffy 3000');
   const soldText = sold.sent[0]?.caption ?? sold.replies.join('\n');
-  assert.match(soldText, /Código de oferta: `([A-Z0-9]{4})`/);
-  const code = (soldText.match(/Código de oferta: `([A-Z0-9]{4})`/) as RegExpMatchArray)[1];
+  assert.match(soldText, /Código de la oferta: `([A-Z0-9]{4})`/);
+  const code = (soldText.match(/Código de la oferta: `([A-Z0-9]{4})`/) as RegExpMatchArray)[1];
   assert.equal(listMarketOffers(db, G1).length, 1);
   assert.equal(getOffer(db, code)?.price, 3000);
   assert.equal(getUserCard(db, cardId)?.on_sale, 1);
 
   // El vendedor no puede comprar su propia oferta.
   const own = await run('compraroferta', seller, [code], code);
-  assert.match(own.replies.join('\n'), /es tuya/);
+  assert.match(own.replies.join('\n'), /es tu/);
 
   // Detalle de la oferta con imagen.
   const { ctx: buyer } = makeCtx(db, { senderJid: U2 });
@@ -314,7 +325,7 @@ test('lote2: mercado — vender, ver oferta, comprar y cancelar', async () => {
 
   // Cancelar una oferta inexistente o ajena falla.
   const cancel = await run('cancelaroferta', buyer, [code], code);
-  assert.match(cancel.replies.join('\n'), /no hay una oferta/);
+  assert.match(cancel.replies.join('\n'), /no tiene una oferta/);
   db.close();
 });
 
@@ -334,7 +345,7 @@ test('lote2: /vender rechaza favorita y carta ajena; /mercado lista ofertas', as
   assert.match(market.replies.join('\n'), /100 créditos/);
   const { ctx: ctx2 } = makeCtx(db, { senderJid: U2 });
   const notMine = await run('vender', ctx2, ['goku', '100'], 'goku 100');
-  assert.match(notMine.replies.join('\n'), /no tienes a/);
+  assert.match(notMine.replies.join('\n'), /no tienes/);
   db.close();
 });
 
@@ -353,7 +364,7 @@ test('lote2: /deseos agrega, lista y quita; /coleccion y /carta con imagen', asy
   const dup = await run('deseos', ctx, [], 'gojo');
   assert.match(dup.replies.join('\n'), /ya estaba/);
   const removed = await run('deseos', ctx, [], 'quitar gojo');
-  assert.match(removed.replies.join('\n'), /quité/);
+  assert.match(removed.replies.join('\n'), /Saqué/);
   assert.equal(listWishes(db, U1).length, 0);
 
   // Colección vacía y con cartas.
@@ -372,7 +383,7 @@ test('lote2: /deseos agrega, lista y quita; /coleccion y /carta con imagen', asy
   const unknown = await run('carta', ctx, [], 'personajeinventado');
   assert.match(unknown.replies.join('\n'), /no conozco/);
   const chars = await run('personajes', ctx);
-  assert.match(chars.replies.join('\n'), /200 en total/);
+  assert.match(chars.replies.join('\n'), new RegExp(`${CHARACTERS.length} en total`));
   db.close();
 });
 
@@ -401,7 +412,7 @@ test('lote2: /regalar transfiere la carta; /secuestrar respeta favorita y cooldo
   const cardId = giveCard(db, U1, 'Luffy');
   const { ctx } = makeCtx(db);
   const gift = await run('regalar', ctx, [], '@5210000000102 luffy', [U2]);
-  assert.match(gift.sent[0]?.caption ?? gift.replies.join('\n'), /Regalo entregado/);
+  assert.match(gift.sent[0]?.caption ?? gift.replies.join('\n'), /Presente entregue/);
   assert.equal(gift.sent.length, 1, 'el regalo muestra la carta con su arte');
   assert.equal(getUserCard(db, cardId)?.user_jid, U2);
 
@@ -413,7 +424,11 @@ test('lote2: /regalar transfiere la carta; /secuestrar respeta favorita y cooldo
   clearFavorite(db, U2, favId);
   // Robo: éxito o fallo, pero el intento gasta el cooldown de 1 h.
   const attempt = await run('secuestrar', ctx, [], '@5210000000102 goku', [U2]);
-  assert.match(attempt.replies.join('\n'), /Secuestro exitoso|Te cacharon/);
+  assert.match(attempt.replies.join('\n'), /Robo exitoso|Te atraparon/);
+  // Si el robo tuvo éxito, U2 ya no tiene a Goku: se lo devolvemos para que
+  // el segundo intento llegue al cooldown y no al "no tiene la carta".
+  // (El secuestro es 35% éxito: sin esto el test es flaky.)
+  if (!findUserCardByName(db, U2, G1, 'goku')) giveCard(db, U2, 'Goku');
   const again = await run('secuestrar', ctx, [], '@5210000000102 goku', [U2]);
   assert.match(again.replies.join('\n'), /Espera|espera/);
   db.close();
@@ -471,7 +486,7 @@ test('lote2: subasta — crear, pujar con número, cerrar y pagar al vendedor', 
   const { ctx: seller } = makeCtx(db, { senderJid: U1 });
   const created = await run('subasta', seller, ['goku', '1000'], 'goku 1000');
   assert.equal(created.sent.length, 1);
-  assert.match(created.sent[0].caption ?? '', /SUBASTA ABIERTA/);
+  assert.match(created.sent[0].caption ?? '', /SUBASTA ABIERT[OA]/);
   const auction = getActiveAuction(db, G1);
   assert.ok(auction);
   assert.equal(auction?.start_price, 1000);
@@ -522,7 +537,7 @@ test('lote2: /cambio y /aceptarcambio intercambian las cartas y los créditos', 
   addCredits(db, U1, 500);
   const { ctx } = makeCtx(db);
   const proposed = await run('cambio', ctx, [], '@5210000000102 goku por luffy 100', [U2]);
-  assert.match(proposed.replies.join('\n'), /Propuesta de cambio/);
+  assert.match(proposed.replies.join('\n'), /Propuesta de intercambio/);
   const code = (proposed.replies.join('\n').match(/Código: `([A-Z0-9]{4})`/) as RegExpMatchArray)[1];
   // Otro usuario no puede aceptar un cambio que no es para él.
   const { ctx: ctx1 } = makeCtx(db, { senderJid: U1 });
@@ -531,7 +546,7 @@ test('lote2: /cambio y /aceptarcambio intercambian las cartas y los créditos', 
   // El destinatario acepta.
   const { ctx: ctx2 } = makeCtx(db, { senderJid: U2 });
   const accepted = await run('aceptarcambio', ctx2, [code], code);
-  assert.match(accepted.replies.join('\n'), /Cambio hecho/);
+  assert.match(accepted.replies.join('\n'), /Intercambio hech[oa]/);
   assert.equal(getUserCard(db, myCard)?.user_jid, U2);
   assert.equal(getUserCard(db, theirCard)?.user_jid, U1);
   assert.equal(getCredits(db, U1), 400);

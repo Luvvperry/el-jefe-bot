@@ -21,21 +21,21 @@ function randInt(min: number, max: number): number {
 }
 
 function effectText(item: ShopItem): string {
-  if (item.effect_kind === 'xp') return `+${item.effect_min} XP al usar`;
+  if (item.effect_kind === 'xp') return `+${item.effect_min} XP ao usar`;
   if (item.effect_kind === 'credits') {
     return item.effect_min === item.effect_max
-      ? `+${item.effect_min} créditos al usar`
-      : `+${item.effect_min}–${item.effect_max} créditos al usar`;
+      ? `+${item.effect_min} créditos ao usar`
+      : `+${item.effect_min}–${item.effect_max} créditos ao usar`;
   }
   if (item.effect_kind === 'shield') return `Anti-robo por ${item.effect_hours} h al usar`;
-  if (item.effect_kind === 'fish') return `Se vende por ${item.effect_min} créditos al usar`;
+  if (item.effect_kind === 'fish') return `Vende por ${item.effect_min} créditos ao usar`;
   return '';
 }
 
 export const tiendaCommands: CommandDef[] = [
   {
     name: 'tienda',
-    description: 'Ver la tienda de EL JEFE: objetos con efectos, se compran con créditos.',
+    description: 'Ver la tienda del CHAKA BOT: objetos con efectos, comprados con créditos.',
     usage: '/tienda',
     category: 'economia',
     handler: async (ctx) => {
@@ -57,17 +57,17 @@ export const tiendaCommands: CommandDef[] = [
     handler: async (ctx) => {
       const query = sanitize(ctx.text, 100);
       if (!query) {
-        await ctx.reply('¿qué, wey? /comprar <objeto> · mira /tienda');
+        await ctx.reply('¿el qué? /comprar <objeto> · ve /tienda');
         return;
       }
       const item = getShopItem(ctx.db, query);
       if (!item || item.in_shop !== 1) {
-        await ctx.reply('nel, wey, eso no lo vendo. /tienda');
+        await ctx.reply('no, eso yo no viendo. /tienda');
         return;
       }
       const balance = getCredits(ctx.db, ctx.senderJid);
       if (balance < item.price) {
-        await ctx.reply(`nel, no te alcanza: *${item.name}* cuesta ${item.price} 🪙 y tienes ${balance}.`);
+        await ctx.reply(`no, no se puede: *${item.name}* cuesta ${item.price} 🪙 y tienes ${balance}.`);
         return;
       }
       addCredits(ctx.db, ctx.senderJid, -item.price);
@@ -85,18 +85,18 @@ export const tiendaCommands: CommandDef[] = [
     handler: async (ctx) => {
       const rows = getInventory(ctx.db, ctx.senderJid);
       if (rows.length === 0) {
-        await ctx.reply('inventario vacío, wey. /tienda o /pescar.');
+        await ctx.reply('inventário vacío. /tienda o /pescar.');
         return;
       }
       const fish = rows.filter((r) => r.effect_kind === 'fish');
       const items = rows.filter((r) => r.effect_kind !== 'fish');
-      const lines: string[] = ['🎒 *Tu inventario*', ''];
+      const lines: string[] = ['🎒 *Tu inventário*', ''];
       if (items.length > 0) {
         lines.push('*Tus objetos:*');
         for (const r of items) {
           const shield = r.effect_kind === 'shield' && r.expires_at && r.expires_at > Date.now();
           const shieldNote = shield
-            ? ` (activa hasta las ${new Date(r.expires_at as number).toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' })})`
+            ? ` (activa hasta las ${new Date(r.expires_at as number).toLocaleTimeString('es-ES', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })})`
             : '';
           const qtyText = r.qty > 0 ? ` x${r.qty}` : '';
           lines.push(`• ${r.emoji} *${r.name}*${qtyText} — ${effectText({ ...r, id: r.item_id, price: 0, in_shop: 0 } as ShopItem)}${shieldNote}`);
@@ -106,50 +106,50 @@ export const tiendaCommands: CommandDef[] = [
       if (fish.length > 0) {
         lines.push('*Tu pesca:*');
         for (const r of fish) {
-          lines.push(`• ${r.emoji} *${r.name}* x${r.qty} — véndelo con /usar pez (${r.effect_min} créditos cada uno)`);
+          lines.push(`• ${r.emoji} *${r.name}* x${r.qty} — vende con /usar pez (${r.effect_min} créditos cada un)`);
         }
         lines.push('');
       }
       const shield = hasActiveShield(ctx.db, ctx.senderJid);
       if (shield) {
         const mins = Math.max(1, Math.ceil((shield.expiresAt - Date.now()) / 60000));
-        lines.push(`🛡️ anti-robo activo ${mins} min más.`);
+        lines.push(`🛡️ anti-robo activo por más ${mins} min.`);
         lines.push('');
       }
-      lines.push('/usar <objeto> para usar uno.');
+      lines.push('/usar <objeto> para usar un.');
       await ctx.reply(lines.join('\n'));
     },
   },
   {
     name: 'usar',
-    description: 'Usar un objeto de tu inventario y aplicar su efecto.',
+    description: 'Usar un objeto del tu inventário y aplicar el efecto.',
     usage: '/usar <objeto>',
     category: 'economia',
     handler: async (ctx) => {
       const query = sanitize(ctx.text, 100);
       if (!query) {
-        await ctx.reply('¿qué, wey? /usar <objeto> · mira /inventario');
+        await ctx.reply('el qué? /usar <objeto> · ve /inventario');
         return;
       }
       const item = getShopItem(ctx.db, query);
       if (!item) {
-        await ctx.reply('nel, ese objeto no existe, wey. /inventario');
+        await ctx.reply('no, ese objeto no existe. /inventario');
         return;
       }
       const qty = getInventoryQty(ctx.db, ctx.senderJid, item.id);
       if (qty < 1) {
-        await ctx.reply(`no tienes *${item.name}*, wey. /tienda${item.id === 'pez' ? ' o /pescar' : ''}`);
+        await ctx.reply(`no tienes *${item.name}*. /tienda${item.id === 'pez' ? ' o /pescar' : ''}`);
         return;
       }
       if (item.effect_kind === 'shield') {
         const expiresAt = activateShield(ctx.db, ctx.senderJid, item.id, item.effect_hours);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'uso', 0, `Activó ${item.name} (${item.effect_hours} h)`);
-        const until = new Date(expiresAt).toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' });
-        await ctx.reply(`🛡️ *${item.name} activada* — anti-robo ${item.effect_hours} h (hasta las ${until}).`);
+        const until = new Date(expiresAt).toLocaleTimeString('es-ES', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+        await ctx.reply(`🛡️ *${item.name} ativada* — anti-robo ${item.effect_hours} h (hasta las ${until}).`);
         return;
       }
       if (item.effect_kind === 'fish') {
-        // Vender todo el pescado de una vez.
+        // Vender todo el pez de una vez.
         const total = qty * item.effect_min;
         removeInventoryItem(ctx.db, ctx.senderJid, item.id, qty);
         const balance = addCredits(ctx.db, ctx.senderJid, total);
@@ -161,21 +161,21 @@ export const tiendaCommands: CommandDef[] = [
       if (item.effect_kind === 'xp') {
         const amount = randInt(item.effect_min, item.effect_max);
         const { info, leveledUp } = addXp(ctx.db, ctx.senderJid, amount);
-        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'uso', 0, `Usó ${item.name} (+${amount} XP)`);
+        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'uso', 0, `Usou ${item.name} (+${amount} XP)`);
         await ctx.reply(
           `${item.emoji} *${item.name} usado* +${amount} XP · ${info.xp} XP (nivel ${info.level})` +
-            (leveledUp ? ` · 🎉 ¡nivel ${info.level}!` : ''),
+            (leveledUp ? ` · 🎉 nivel ${info.level}!` : ''),
         );
         return;
       }
       if (item.effect_kind === 'credits') {
         const amount = randInt(item.effect_min, item.effect_max);
         const balance = addCredits(ctx.db, ctx.senderJid, amount);
-        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'ganancia', amount, `Usó ${item.name}`);
+        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'ganancia', amount, `Usou ${item.name}`);
         await ctx.reply(`${item.emoji} *${item.name} usado* +${amount} 🪙 · saldo: ${balance}`);
         return;
       }
-      await ctx.reply('ese objeto no tiene efecto todavía, wey.');
+      await ctx.reply('ese objeto no tiene efecto aún.');
     },
   },
 ];

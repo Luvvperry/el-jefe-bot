@@ -4,13 +4,13 @@ import { runFfmpeg, tempFile } from '../utils/files';
 import { STICKER_SIZE } from '../stickers/image';
 
 /**
- * LOTE 7 — /rezise (o FMA escreve ".rezise"): recorta para 512x512.
- * Imagem/sticker → PNG 512x512 (corte central, sem distorcer).
- * Vídeo/GIF → MP4 512x512 (corte central quadrado, sem distorcer).
- * O nome do comando mantém o erro de digitação do FMA ("rezise").
+ * LOTE 7 — /rezise (el FMA escribe ".rezise"): recorta para 512x512.
+ * Imagen/sticker → PNG 512x512 (corte central, sin distorsionar).
+ * Video/GIF → MP4 512x512 (corte central quadrado, sin distorsionar).
+ * El nombre del comando mantiene el error de tipeo del FMA ("rezise").
  */
 
-/** Imagem ou WebP → PNG 512x512 com corte central. */
+/** Imagen o WebP → PNG 512x512 con corte central. */
 export async function resizeImageTo512(input: Buffer): Promise<Buffer> {
   return sharp(input, { failOnError: false })
     .resize(STICKER_SIZE, STICKER_SIZE, { fit: 'cover', position: 'centre' })
@@ -18,7 +18,7 @@ export async function resizeImageTo512(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** Sticker WebP (fixo ou animado) → WebP 512x512. Animado: só o 1º quadro. */
+/** Sticker WebP (fijo o animado) → WebP 512x512. Animado: solo el 1º cuadro. */
 export async function resizeStickerTo512(input: Buffer): Promise<Buffer> {
   return sharp(input, { failOnError: false, pages: 1 })
     .resize(STICKER_SIZE, STICKER_SIZE, { fit: 'cover', position: 'centre' })
@@ -26,7 +26,7 @@ export async function resizeStickerTo512(input: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** Vídeo → MP4 512x512 (corte central quadrado, até 30 s). */
+/** Video → MP4 512x512 (corte central quadrado, hasta 30 s). */
 export async function resizeVideoTo512(inputPath: string, tempDir: string): Promise<string> {
   const out = tempFile(tempDir, '.mp4');
   await runFfmpeg([

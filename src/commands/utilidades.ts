@@ -39,11 +39,11 @@ const ZONE_ALIASES: Record<string, string> = {
   utc: 'UTC',
 };
 
-const DEFAULT_ZONES = ['America/Mexico_City', 'America/Sao_Paulo', 'America/Argentina/Buenos_Aires', 'Europe/Madrid'];
+const DEFAULT_ZONES = ['America/Sao_Paulo', 'America/Mexico_City', 'America/Argentina/Buenos_Aires', 'Europe/Madrid'];
 
 function formatInZone(zone: string): string | null {
   try {
-    return new Intl.DateTimeFormat('es-MX', {
+    return new Intl.DateTimeFormat('es-ES', {
       timeZone: zone,
       weekday: 'long',
       day: 'numeric',
@@ -64,13 +64,13 @@ export const utilidadesCommands: CommandDef[] = [
   {
     name: 'calcular',
     aliases: ['calc'],
-    description: 'Calcular una expresión matemática (sin eval, segura).',
-    usage: '/calcular [expresión, ej: (2+3)*4]',
+    description: 'Calcular una expressão matemática (sin eval, segura).',
+    usage: '/calcular [expressão, ex: (2+3)*4]',
     category: 'utilidades',
     handler: async (ctx) => {
       const expr = sanitize(ctx.text, 200);
       if (!expr) {
-        await ctx.reply('¿Qué calculo, wey? Uso: /calcular (2+3)*4');
+        await ctx.reply('Lo que yo calculo? Uso: /calcular (2+3)*4');
         return;
       }
       try {
@@ -78,31 +78,31 @@ export const utilidadesCommands: CommandDef[] = [
         await ctx.reply(`🧮 *${expr}* = *${formatResult(result)}*`);
       } catch (err) {
         const e = err as Error;
-        await ctx.reply(`nel, no pude calcular eso, wey. (${e.message})`);
+        await ctx.reply(`no, no conseguí calcular eso. (${e.message})`);
       }
     },
   },
   {
     name: 'hora',
-    description: 'Ver la hora en cualquier zona (ej: America/Mexico_City o "mexico").',
+    description: 'Ver la hora en cualquier zona (ej.: America/Sao_Paulo o "brasil").',
     usage: '/hora [zona]',
     category: 'utilidades',
     handler: async (ctx) => {
       const raw = sanitize(ctx.args.join(' '), 100);
       if (!raw) {
         const lines = DEFAULT_ZONES.map((z) => `• ${zoneLabel(z)}: ${formatInZone(z)}`);
-        await ctx.reply(`🕐\n${lines.join('\n')}\n/hora <zona> · ej: mexico, tokio`);
+        await ctx.reply(`🕐\n${lines.join('\n')}\n/hora <zona> · ex: brasil, tokio`);
         return;
       }
       const key = raw.toLowerCase().replace(/[\s_]/g, '');
       const zone = ZONE_ALIASES[key] ?? (raw.includes('/') ? raw : null);
       if (!zone) {
-        await ctx.reply('nel, no reconocí esa zona, wey. prueba /hora mexico, tokio o America/Mexico_City.');
+        await ctx.reply('no, no reconocí esa zona. intenta /hora brasil, tokio o America/Sao_Paulo.');
         return;
       }
       const formatted = formatInZone(zone);
       if (!formatted) {
-        await ctx.reply('nel, esa zona no existe, wey. /hora mexico');
+        await ctx.reply('no, esa zona no existe. /hora brasil');
         return;
       }
       await ctx.reply(`🕐 ${zoneLabel(zone)}: ${formatted}`);
@@ -110,28 +110,28 @@ export const utilidadesCommands: CommandDef[] = [
   },
   {
     name: 'formato',
-    description: 'Darle formato a un texto para WhatsApp (negrita, cursiva, mono...).',
+    description: 'Formatar un texto para WhatsApp (negrito, itálico, mono...).',
     usage: '/formato [texto]',
     category: 'utilidades',
     handler: async (ctx) => {
       const text = sanitize(ctx.text, 500).replace(/[*_~`]/g, '');
       if (!text) {
-        await ctx.reply('Escribe el texto, wey. Uso: /formato Hola grupo');
+        await ctx.reply('Escribe el texto. Uso: /formato Hola grupo');
         return;
       }
       await ctx.reply(
         `✍️ *Formato:*\n` +
-          `Negrita: *${text}*\n` +
-          `Cursiva: _${text}_\n` +
-          `Tachado: ~${text}~\n` +
-          `Monoespaciado: \`\`\`${text}\`\`\`\n` +
+          `Negrito: *${text}*\n` +
+          `Itálico: _${text}_\n` +
+          `Riscado: ~${text}~\n` +
+          `Monoespaçado: \`\`\`${text}\`\`\`\n` +
           `Combinado: *${text}*`,
       );
     },
   },
   {
     name: 'contador',
-    description: 'Contador global del grupo: suma 1 cada vez que alguien lo llama.',
+    description: 'Contador global del grupo: soma 1 cada vez que alguien chama.',
     usage: '/contador',
     category: 'utilidades',
     handler: async (ctx) => {

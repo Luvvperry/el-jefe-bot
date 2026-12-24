@@ -4,17 +4,17 @@ import { tempFile } from '../utils/files';
 import { buildPdfFromJpegs, type PdfPageImage } from './pdf';
 
 /**
- * LOTE 7 — Mangá / manhwa / manhua via MangaDex (API pública gratuita,
- * sem chave: https://api.mangadex.org).
+ * LOTE 7 — Mangá / manhwa / manhua veía MangaDex (API pública gratuita,
+ * sin llave: https://api.mangadex.org).
  *
- * Fonte verificada ao vivo em 2026-12-23: a busca por "naruto" devolveu
- * resultados reais (HTTP 200). A Jikan (api.jikan.moe) NÃO respondeu
- * deste servidor (timeout, HTTP 000, duas tentativas) — por isso NÃO é
- * usada; se um dia voltar, pode virar respaldo.
+ * Fonte verificada en vivo en 2026-12-23: la busca por "naruto" devolveu
+ * resultados reais (HTTP 200). La Jikan (api.jikan.moe) NO respondeu
+ * de este servidor (timeout, HTTP 000, dos tentativas) — por eso No es
+ * usada; se un día volver, puede virar respaldo.
  *
- * /mangadl baixa as páginas do capítulo (servidor at-home do MangaDex),
- * converte para JPEG com sharp e monta um PDF com um escritor mínimo
- * próprio (src/media/pdf.ts) — sem depender de biblioteca de PDF.
+ * /mangadl baja las páginas del capítulo (servidor at-home del MangaDex),
+ * converte para JPEG con sharp y monta un PDF con un escritor mínimo
+ * propio (src/media/pdf.ts) — sin depender de biblioteca de PDF.
  * Limites honestos: máx. 80 páginas e 40 MB por capítulo.
  */
 
@@ -42,7 +42,7 @@ export interface ChapterResult {
   pages: number;
 }
 
-/** Título preferido: inglês, depois qualquer outro disponível. */
+/** Título preferido: inglés, después cualquier otro disponível. */
 function pickTitle(titleObj: unknown): string {
   if (!titleObj || typeof titleObj !== 'object') return 'Sin título';
   const t = titleObj as Record<string, unknown>;
@@ -53,7 +53,7 @@ function pickTitle(titleObj: unknown): string {
   return typeof first === 'string' ? first : 'Sin título';
 }
 
-/** Parse puro da busca de mangás (resposta /manga). */
+/** Parse puro de la busca de mangás (respuesta /manga). */
 export function parseMangaSearch(json: unknown): MangaResult[] {
   if (!json || typeof json !== 'object') return [];
   const data = (json as { data?: unknown }).data;
@@ -148,7 +148,7 @@ async function fetchJson(url: string): Promise<unknown | null> {
   }
 }
 
-/** Busca mangás por nome no MangaDex (máx. 5). Null se a API falhar. */
+/** Busca mangás por nombre en el MangaDex (máx. 5). Null se la API falhar. */
 export async function searchManga(term: string, limit = 5): Promise<MangaResult[] | null> {
   const url = `${MANGADEX_API}/manga?title=${encodeURIComponent(term)}&limit=${limit}&includes[]=cover_art&order[relevance]=desc`;
   const json = await fetchJson(url);
@@ -157,8 +157,8 @@ export async function searchManga(term: string, limit = 5): Promise<MangaResult[
 }
 
 /**
- * Procura um capítulo exato de um mangá. Idiomas tentados, nesta ordem:
- * espanhol, inglês, português. Null se não achar ou a API falhar.
+ * Busca un capítulo exato de un mangá. Idiomas tentados, en esta ordem:
+ * espanhol, inglés, español. Null se no encontrar o la API falhar.
  */
 export async function findChapter(
   mangaId: string,
@@ -179,7 +179,7 @@ export async function findChapter(
   return null;
 }
 
-/** URLs das páginas de um capítulo (servidor at-home). Null se falhar. */
+/** URLs de las páginas de un capítulo (servidor at-home). Null se falhar. */
 export async function getChapterPageUrls(chapterId: string): Promise<string[] | null> {
   const json = await fetchJson(`${MANGADEX_API}/at-home/server/${chapterId}`);
   if (!json) return null;
@@ -189,10 +189,10 @@ export async function getChapterPageUrls(chapterId: string): Promise<string[] | 
 }
 
 /**
- * Baixa um capítulo inteiro e monta o PDF.
- * Lança Error('NOT_FOUND') se não achar o mangá/capítulo, 'NO_PAGES' se o
- * capítulo vier vazio, 'TOO_BIG' se passar dos limites, 'MANGADEX_FAIL'
- * se a API cair no meio do caminho.
+ * Baja un capítulo inteiro y monta el PDF.
+ * Lança Error('NOT_FOUND') se no encontrar el mangá/capítulo, 'NO_PAGES' se o
+ * capítulo vier vacío, 'TOO_BIG' se pasar de los limites, 'MANGADEX_FAIL'
+ * se la API caer en el medio del caminho.
  */
 export async function downloadChapterPdf(
   mangaTitle: string,
@@ -222,13 +222,13 @@ export async function downloadChapterPdf(
       if (buf.length === 0) continue;
       totalBytes += buf.length;
       if (totalBytes > MAX_CHAPTER_BYTES) throw new Error('TOO_BIG');
-      // Normalizar para JPEG (as páginas podem vir em PNG/WebP).
+      // Normalizar para JPEG (las páginas pueden venir en PNG/WebP).
       const jpeg = await sharp(buf, { failOnError: false }).jpeg({ quality: 85 }).toBuffer();
       const meta = await sharp(jpeg).metadata();
       pages.push({ buffer: jpeg, width: meta.width ?? 800, height: meta.height ?? 1200 });
     } catch (err) {
       if (err instanceof Error && err.message === 'TOO_BIG') throw err;
-      continue; // página falhou: segue com as outras
+      continue; // página falhou: sigue con las otras
     }
   }
   if (pages.length === 0) throw new Error('NO_PAGES');

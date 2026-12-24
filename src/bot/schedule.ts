@@ -13,10 +13,10 @@ import { getLogger } from '../utils/logger';
 
 const log = getLogger();
 
-/** Hora actual "HH:MM" en México (los horarios de /horario usan hora de México). */
-function hhmmInMexico(now = new Date()): string {
+/** Hora atual "HH:MM" em Brasília (os horários do /horario usam hora de Brasília). */
+function hhmmInBrasilia(now = new Date()): string {
   return new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'America/Mexico_City',
+    timeZone: 'America/Sao_Paulo',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -33,7 +33,7 @@ function hhmmInMexico(now = new Date()): string {
  */
 export async function checkLote6Schedules(db: Database.Database, sock: WASocket): Promise<void> {
   const now = Date.now();
-  const hhmm = hhmmInMexico();
+  const hhmm = hhmmInBrasilia();
 
   for (const sched of listGroupSchedules(db)) {
     try {
@@ -46,8 +46,8 @@ export async function checkLote6Schedules(db: Database.Database, sock: WASocket)
         sched.group_id,
         {
           text: wantClosed
-            ? `🔒 Ya son las ${sched.close_at}, wey. El grupo se cierra solo hasta las ${sched.open_at} (horario de /horario). Solo los admins pueden escribir ahora.`
-            : `🔓 Ya son las ${sched.open_at}, wey. El grupo se abre solo (horario de /horario). ¡A cotorrear!`,
+            ? `🔒 Ya son las ${sched.close_at}. El grupo se cierra solo hasta las ${sched.open_at} (horario de /horario). Solo los admins pueden escribir ahora.`
+            : `🔓 Ya son las ${sched.open_at}. El grupo se abre solo (horario de /horario). ¡Vamos a hablar!`,
         },
       );
     } catch (err) {
@@ -57,13 +57,13 @@ export async function checkLote6Schedules(db: Database.Database, sock: WASocket)
 
   for (const ev of dueEventReminders(db, now)) {
     try {
-      const when = new Date(ev.starts_at).toLocaleTimeString('es-MX', {
-        timeZone: 'America/Mexico_City',
+      const when = new Date(ev.starts_at).toLocaleTimeString('es-ES', {
+        timeZone: 'America/Sao_Paulo',
         hour: '2-digit',
         minute: '2-digit',
       });
       await sock.sendMessage(ev.group_id, {
-        text: `⏰ *¡Recordatorio!* El evento *${ev.title}* empieza a las ${when} (hora de México).${ev.description ? `\n${ev.description}` : ''}`,
+        text: `⏰ *¡Recordatorio!* El evento *${ev.title}* empieza a las ${when} (hora de Brasilia).${ev.description ? `\n${ev.description}` : ''}`,
       });
       markEventReminded(db, ev.id);
     } catch (err) {
@@ -78,12 +78,12 @@ export async function checkLote6Schedules(db: Database.Database, sock: WASocket)
       const who = patrol.user_jid.split('@')[0];
       if (outcome.caught) {
         await sock.sendMessage(patrol.group_id, {
-          text: `🚓 *¡La patrulla de @${who} agarró a un ladrón!* 🥷\n\nSe abrió el caso *${outcome.caseCode}* con un botín de ${outcome.loot} créditos. Investígalo con /investigar ${outcome.caseCode} y luego cobra con /botin.`,
+          text: `🚓 *¡La patrulla de @${who} atrapó a un ladrón!* 🥷\n\nAbrió el caso *${outcome.caseCode}* con un botín de ${outcome.loot} créditos. Investiga con /investigar ${outcome.caseCode} y luego cobra con /botin.`,
           mentions: [patrol.user_jid],
         });
       } else {
         await sock.sendMessage(patrol.group_id, {
-          text: `🚓 La patrulla de @${who} terminó sin novedad, wey. Ni un ratero se asomó esta vez. Puedes volver a patrullar en una hora.`,
+          text: `🚓 La patrulla de @${who} terminó sin novedad. Ni un ladrón apareció esta vez. Puedes patrullar de nuevo en una hora.`,
           mentions: [patrol.user_jid],
         });
       }

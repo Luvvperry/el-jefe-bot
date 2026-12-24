@@ -71,12 +71,12 @@ export function groupMemberCount(db: Database.Database, groupId: string): number
 
 /**
  * Borra los registros de prueba que el Lote 4 dejó en el banco de producción:
- * el código de premio no resgatado JEFE-FS3U5N, el progreso de la torre y la
+ * el código de premio no resgatado CHAKA-FS3U5N, el progreso de la torre y la
  * fila de usuario del usuario ficticio "521@test" (grupo ficticio 120363@test).
  * Solo toca esos identificadores exactos: nunca borra datos de usuarios reales.
  */
 export function cleanTestData(db: Database.Database): { arcadeCodes: number; torreRows: number; users: number } {
-  const arcadeCodes = db.prepare("DELETE FROM arcade_codes WHERE code = 'JEFE-FS3U5N'").run().changes;
+  const arcadeCodes = db.prepare("DELETE FROM arcade_codes WHERE code = 'CHAKA-FS3U5N'").run().changes;
   const torreRows = db.prepare("DELETE FROM torre_progress WHERE user_jid = '521@test'").run().changes;
   const users = db.prepare("DELETE FROM users WHERE jid = '521@test'").run().changes;
   return { arcadeCodes, torreRows, users };

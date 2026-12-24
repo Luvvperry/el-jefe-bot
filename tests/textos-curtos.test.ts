@@ -123,7 +123,7 @@ test('textos-curtos: /trabajar responde em 1 linha com valor e saldo', async () 
 test('textos-curtos: /economia mantém o formato /trabajar — listo e fica curto', async () => {
   const db = tempDb();
   const [r] = await run('economia', db);
-  assert.match(r, /\/trabajar — listo/);
+  assert.match(r, /\/trabajar — pronto/);
   assert.ok(r.length <= 500, `/economia com ${r.length} caracteres`);
   assert.ok(!r.includes('Usa /registro para ver'), 'sem parágrafo de explicação no /economia');
   db.close();

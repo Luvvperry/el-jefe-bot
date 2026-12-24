@@ -31,12 +31,12 @@ function extFromMime(mime: string): string {
 async function handleSp(ctx: CommandContext): Promise<void> {
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media) {
-await ctx.reply('para un sticker premium necesito una imagen o video corto: respóndelo con /sp, wey.');
+await ctx.reply('Para un sticker premium necesito de una imagen o video corto: responde él con /sp.');
     return;
   }
   if (media.kind === 'video' || (media.kind === 'document' && media.mime.includes('gif'))) {
     if (media.buffer.length > ctx.config.maxVideoBytes) {
-      await ctx.reply('Ese video está muy pesado, wey (máx. 16 MB). Manda uno más corto.');
+      await ctx.reply('Ese video está demasiado pesado (máx. 16 MB). Manda uno más corto.');
       return;
     }
     const inputPath = tempFile(ctx.config.tempDir, extFromMime(media.mime));
@@ -49,22 +49,22 @@ await ctx.reply('para un sticker premium necesito una imagen o video corto: resp
       safeUnlink(out);
     } catch (err) {
       log.error({ err }, 'Error en /sp animado');
-      await ctx.reply('No pude hacer el sticker premium animado, wey. Prueba con otro video.');
+      await ctx.reply('No conseguí hacer el sticker premium animado. Intenta con otro video.');
     } finally {
       safeUnlink(inputPath);
     }
     return;
   }
   if (media.kind !== 'image') {
-    await ctx.reply('Eso no me sirve para sticker premium, compa. Manda una imagen (JPG, PNG o WEBP) o un video corto.');
+    await ctx.reply('Eso no serve para sticker premium. Manda una imagen (JPG, PNG o WEBP) o un video corto.');
     return;
   }
   if (media.buffer.length > ctx.config.maxImageBytes) {
-    await ctx.reply('Esa imagen está muy pesada, wey (máx. 10 MB). Manda una más ligera.');
+    await ctx.reply('Esa imagen está mucho pesada (máx. 10 MB). Manda una más leve.');
     return;
   }
   if (!(await isSupportedImage(media.buffer))) {
-    await ctx.reply('No reconocí ese formato de imagen. Prueba con JPG, PNG o WEBP.');
+    await ctx.reply('No reconocí ese formato de imagen. Intenta con JPG, PNG o WEBP.');
     return;
   }
   try {
@@ -74,11 +74,11 @@ await ctx.reply('para un sticker premium necesito una imagen o video corto: resp
     incrementCounter(ctx.db, 'stickers_created');
   } catch (err) {
     log.error({ err }, 'Error en /sp');
-    await ctx.reply('No pude hacer el sticker premium, wey. Prueba con otra imagen.');
+    await ctx.reply('No conseguí hacer el sticker premium. Intenta con otra imagen.');
   }
 }
 
-/* ---------------- /wm — tu firma en los stickers ---------------- */
+/* ---------------- /wm — tu assinatura en los stickers ---------------- */
 
 async function handleWm(ctx: CommandContext): Promise<void> {
   const raw = sanitize(ctx.text, 80);
@@ -86,29 +86,29 @@ async function handleWm(ctx: CommandContext): Promise<void> {
   if (!raw) {
     if (current) {
       await ctx.reply(
-        `tu firma:\n*${current.line1}*${current.line2 ? `\n*${current.line2}*` : ''}\nse aplica en /sticker y /stickeranimado · /wm texto1|texto2 · /wm off`,
+        `tu assinatura:\n*${current.line1}*${current.line2 ? `\n*${current.line2}*` : ''}\nvale en el /sticker e /stickeranimado · /wm texto1|texto2 · /wm off`,
       );
     } else {
-await ctx.reply('sin firma todavía, wey. /wm tu texto|segunda línea');
+await ctx.reply('sin assinatura aún. /wm tu texto|lunes linha');
     }
     return;
   }
   const lowered = raw.toLowerCase();
   if (lowered === 'off' || lowered === 'quitar' || lowered === 'borrar' || lowered === 'ninguna') {
     const had = clearStickerSignature(ctx.db, ctx.senderJid);
-    await ctx.reply(had ? 'Firma quitada, wey. Tus stickers ya salen limpios.' : 'No tenías firma, compa.');
+    await ctx.reply(had ? 'Assinatura tirada. Tus stickers ya saem limpos.' : 'Tu no tenía assinatura.');
     return;
   }
   const parts = raw.split('|').map((p) => p.trim()).filter(Boolean);
   const line1 = parts[0]?.slice(0, 30) ?? '';
   const line2 = parts[1]?.slice(0, 30) ?? null;
   if (!line1) {
-    await ctx.reply('Pon un texto, wey. Uso: /wm tu texto|segunda línea');
+    await ctx.reply('Pon un texto. Uso: /wm tu texto|lunes linha');
     return;
   }
   setStickerSignature(ctx.db, ctx.senderJid, line1, line2);
   await ctx.reply(
-    `Firma guardada ✍️\n*${line1}*${line2 ? `\n*${line2}*` : ''}\n\nAhora sale en tus stickers de /sticker y /stickeranimado. Para quitarla: /wm off`,
+    `Assinatura salva ✍️\n*${line1}*${line2 ? `\n*${line2}*` : ''}\n\nAhora sale en los tus stickers de /sticker e /stickeranimado. Para sacar: /wm off`,
   );
 }
 
@@ -117,23 +117,23 @@ await ctx.reply('sin firma todavía, wey. /wm tu texto|segunda línea');
 async function handleBuscapack(ctx: CommandContext): Promise<void> {
   const term = sanitize(ctx.text, 60);
   if (!term) {
-    await ctx.reply('Dime qué pack buscas, wey. Uso: /buscapack gatos chidos');
+    await ctx.reply('Dime qué pack buscas. Uso: /buscapack gatos bravos');
     return;
   }
-  await ctx.reply(`🔍 Buscando packs de *${term}* en Sticker.ly, wey...`);
+  await ctx.reply(`🔍 Buscando packs de *${term}* en el Sticker.ly...`);
   const results = await searchStickerPacks(term);
   if (results === null) {
-await ctx.reply('no pude buscar ahorita, compa. inténtalo luego o busca en la app Sticker.ly.');
+await ctx.reply('no conseguí buscar ahora. intenta después o busca en la app Sticker.ly.');
     return;
   }
   if (results.length === 0) {
-await ctx.reply(`nel, wey, no encontré packs de *${term}* en Sticker.ly. prueba otra palabra.`);
+await ctx.reply(`no, no encontré packs de *${term}* en el Sticker.ly. intenta otra palabra.`);
     return;
   }
   const lines = results
     .map((r, i) => `${i + 1}. *${r.title}*\n   ${r.url}`)
     .join('\n\n');
-await ctx.reply(`*Packs de "${term}" en Sticker.ly:*\n${lines}`);
+await ctx.reply(`*Packs de "${term}" no Sticker.ly:*\n${lines}`);
 }
 
 /* ---------------- /reaccionsticker ---------------- */
@@ -148,22 +148,22 @@ async function handleReaccion(ctx: CommandContext): Promise<void> {
     bump('stickersCreated');
     incrementCounter(ctx.db, 'stickers_created');
   } catch {
-    await ctx.reply('No pude hacer el sticker de reacción, wey.');
+    await ctx.reply('No conseguí hacer el sticker de reação.');
   }
 }
 
-/* ---------------- /rezise — recortar a 512x512 ---------------- */
+/* ---------------- /rezise — cortar para 512x512 ---------------- */
 
 async function handleRezise(ctx: CommandContext): Promise<void> {
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media) {
-    await ctx.reply('Responde a una imagen, sticker o video con /rezise y te lo devuelvo en 512x512, wey.');
+    await ctx.reply('Responde una imagen, sticker o video con /rezise que yo devolvo en 512x512.');
     return;
   }
   try {
     if (media.kind === 'image') {
       const out = await resizeImageTo512(media.buffer);
-      await ctx.sock.sendMessage(ctx.chatId, { image: out, caption: '✂️ Recortado a 512x512, wey.' }, { quoted: ctx.msg });
+      await ctx.sock.sendMessage(ctx.chatId, { image: out, caption: '✂️ Cortado para 512x512.' }, { quoted: ctx.msg });
       return;
     }
     if (media.kind === 'sticker') {
@@ -177,21 +177,21 @@ async function handleRezise(ctx: CommandContext): Promise<void> {
       try {
         const out = await resizeVideoTo512(inputPath, ctx.config.tempDir);
         if (!fileSizeOk(out, 64 * 1024 * 1024)) {
-          await ctx.reply('El video recortado quedó muy pesado para WhatsApp (más de 64 MB).');
+          await ctx.reply('El video cortado quedó demasiado pesado para el WhatsApp (más de 64 MB).');
           safeUnlink(out);
           return;
         }
-        await ctx.sock.sendMessage(ctx.chatId, { video: fs.readFileSync(out), caption: '✂️ Recortado a 512x512, wey.', mimetype: 'video/mp4' }, { quoted: ctx.msg });
+        await ctx.sock.sendMessage(ctx.chatId, { video: fs.readFileSync(out), caption: '✂️ Cortado para 512x512.', mimetype: 'video/mp4' }, { quoted: ctx.msg });
         safeUnlink(out);
       } finally {
         safeUnlink(inputPath);
       }
       return;
     }
-    await ctx.reply('Eso no se puede recortar, compa. Manda una imagen, sticker o video.');
+    await ctx.reply('Eso no se puede cortar. Manda una imagen, sticker o video.');
   } catch (err) {
     log.error({ err }, 'Error en /rezise');
-    await ctx.reply('No pude recortar eso a 512x512, wey. Prueba con otro archivo.');
+    await ctx.reply('No conseguí cortar eso para 512x512. Intenta con otro archivo.');
   }
 }
 
@@ -200,17 +200,17 @@ async function handleRezise(ctx: CommandContext): Promise<void> {
 async function handleManga(ctx: CommandContext): Promise<void> {
   const term = sanitize(ctx.text, 100);
   if (!term) {
-    await ctx.reply('Dime el nombre, wey. Uso: /manga naruto\nPara bajar un capítulo: /mangadl naruto 1');
+    await ctx.reply('Me dice el nombre. Uso: /manga naruto\nPara bajar un capítulo: /mangadl naruto 1');
     return;
   }
-  await ctx.reply(`📚 Buscando *${term}* en MangaDex, wey...`);
+  await ctx.reply(`📚 Buscando *${term}* en el MangaDex...`);
   const results = await searchManga(term, 5);
   if (results === null) {
-    await ctx.reply('MangaDex no respondió ahorita, compa. Inténtalo de nuevo en un rato.');
+    await ctx.reply('MangaDex no respondeu ahora. Inténtalo de nuevo en un rato.');
     return;
   }
   if (results.length === 0) {
-    await ctx.reply(`Nel, no encontré nada de *${term}*, wey. Revisa cómo se escribe el nombre.`);
+    await ctx.reply(`No, no encontré nada de *${term}*. Verifica como escribe el nombre.`);
     return;
   }
   const lines = results
@@ -222,8 +222,8 @@ async function handleManga(ctx: CommandContext): Promise<void> {
     })
     .join('\n\n');
   const text =
-    `*Mangás encontrados para "${term}":*\n\n${lines}\n\n` +
-    `Para bajar un capítulo en PDF: /mangadl <nombre> <capítulo>\nEj: /mangadl ${results[0].title} 1`;
+    `*Mangás achados para "${term}":*\n\n${lines}\n\n` +
+    `Para bajar un capítulo en PDF: /mangadl <nombre> <capítulo>\nEj.: /mangadl ${results[0].title} 1`;
   const cover = results[0].coverUrl;
   if (cover) {
     try {
@@ -236,28 +236,28 @@ async function handleManga(ctx: CommandContext): Promise<void> {
         }
       }
     } catch {
-      /* sin portada: manda solo el texto */
+      /* sin capa: manda solo el texto */
     }
   }
   await ctx.reply(text);
 }
 
-/* ---------------- /mangadl — bajar capítulo em PDF ---------------- */
+/* ---------------- /mangadl — bajar capítulo en PDF ---------------- */
 
 async function handleMangadl(ctx: CommandContext): Promise<void> {
   const args = [...ctx.args];
   const chapter = args.pop() ?? '';
   const name = args.join(' ').trim();
   if (!name || !/^\d+(\.\d+)?$/.test(chapter)) {
-    await ctx.reply('Uso: /mangadl <nombre> <capítulo>\nEj: /mangadl naruto 1');
+    await ctx.reply('Uso: /mangadl <nombre> <capítulo>\nEj.: /mangadl naruto 1');
     return;
   }
-  await ctx.reply(`📥 Bajando *${name}* cap. ${chapter} en PDF, wey... dame unos segundos, son varias páginas.`);
+  await ctx.reply(`📥 Baixando *${name}* cap. ${chapter} en PDF... me da unos segundos, son varias páginas.`);
   try {
     const pdf = await downloadChapterPdf(name, chapter, ctx.config.tempDir);
     if (!fileSizeOk(pdf.file, 64 * 1024 * 1024)) {
       safeUnlink(pdf.file);
-      await ctx.reply('El PDF salió muy pesado para WhatsApp (más de 64 MB), wey. Prueba con otro capítulo.');
+      await ctx.reply('El PDF salió demasiado pesado para el WhatsApp (más de 64 MB). Intenta con otro capítulo.');
       return;
     }
     const fileName = `${pdf.manga.replace(/[^\w\- ]/g, '').trim() || 'manga'}-cap-${pdf.chapter}.pdf`;
@@ -276,13 +276,13 @@ async function handleMangadl(ctx: CommandContext): Promise<void> {
     log.error({ err }, 'Error en /mangadl');
     const msg = (err as Error)?.message ?? '';
     if (msg === 'NOT_FOUND') {
-      await ctx.reply(`nel, wey, no encontré *${name}* cap. ${chapter} en MangaDex.`);
+      await ctx.reply(`no, no encontré *${name}* cap. ${chapter} en el MangaDex.`);
     } else if (msg === 'NO_PAGES') {
-      await ctx.reply('Ese capítulo no tiene páginas para bajar, compa. Prueba con otro.');
+      await ctx.reply('Ese capítulo no tiene páginas para bajar. Intenta con otro.');
     } else if (msg === 'TOO_BIG') {
-      await ctx.reply('Ese capítulo es muy grande (más de 40 MB), wey. Prueba con otro.');
+      await ctx.reply('Ese capítulo es demasiado grande (más de 40 MB). Intenta con otro.');
     } else {
-      await ctx.reply('MangaDex no respondió ahorita, compa. Inténtalo de nuevo en un rato.');
+      await ctx.reply('MangaDex no respondeu ahora. Inténtalo de nuevo en un rato.');
     }
   }
 }
@@ -290,49 +290,49 @@ async function handleMangadl(ctx: CommandContext): Promise<void> {
 export const lote7Commands: CommandDef[] = [
   {
     name: 'sp',
-    description: 'Sticker premium: borda blanca, sombra y pack "EL JEFE PREMIUM".',
-    usage: '/sp (respondiendo a una imagen o video corto)',
+    description: 'Sticker premium: borda branca, sombra e pack "CHAKA BOT PREMIUM".',
+    usage: '/sp (respondiendo una imagen o video corto)',
     category: 'stickers',
     handler: handleSp,
   },
   {
     name: 'wm',
-    description: 'Tu firma en los stickers: /wm texto1|texto2 (o /wm off para quitarla).',
+    description: 'Tu assinatura en los stickers: /wm texto1|texto2 (o /wm off para sacar).',
     usage: '/wm <texto1|texto2> | /wm | /wm off',
     category: 'stickers',
     handler: handleWm,
   },
   {
     name: 'buscapack',
-    description: 'Buscar packs de stickers en Sticker.ly (solo enlaces reales).',
-    usage: '/buscapack <término>',
+    description: 'Buscar packs de stickers en el Sticker.ly (solo links reais).',
+    usage: '/buscapack <termo>',
     category: 'stickers',
     handler: handleBuscapack,
   },
   {
     name: 'reaccionsticker',
-    description: 'Reacciona con un sticker al mensaje respondido.',
-    usage: '/reaccionsticker (respondiendo a un mensaje)',
+    description: 'Reage con un sticker en la mensaje respondida.',
+    usage: '/reaccionsticker (respondiendo una mensaje)',
     category: 'stickers',
     handler: handleReaccion,
   },
   {
     name: 'rezise',
-    description: 'Recortar una imagen, sticker o video a 512x512.',
-    usage: '/rezise (respondiendo a una imagen, sticker o video)',
+    description: 'Cortar una imagen, sticker o video para 512x512.',
+    usage: '/rezise (respondiendo una imagen, sticker o video)',
     category: 'utilidades',
     handler: handleRezise,
   },
   {
     name: 'manga',
-    description: 'Buscar un mangá, manhwa o manhua en MangaDex.',
+    description: 'Buscar un mangá, manhwa o manhua en el MangaDex.',
     usage: '/manga <nombre>',
     category: 'descargas',
     handler: handleManga,
   },
   {
     name: 'mangadl',
-    description: 'Bajar un capítulo de mangá en PDF (vía MangaDex).',
+    description: 'Bajar un capítulo de mangá en PDF (veía MangaDex).',
     usage: '/mangadl <nombre> <capítulo>',
     category: 'descargas',
     handler: handleMangadl,

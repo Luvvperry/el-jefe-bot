@@ -14,6 +14,8 @@ import { HttpsProxyAgent } from 'hpagent';
 import type { BotConfig } from '../config';
 import type { AiClient } from '../ai/gemini';
 import { handleIncomingMessage } from '../events/message';
+import type { RouterDeps } from '../events/message';
+import { createMessageDispatcher } from './dispatcher';
 import { handleGroupParticipants } from '../events/group';
 import { getLogger, recordError } from '../utils/logger';
 import { setConnected, setDisconnectReason, setQrAvailable, setBotJid, getBotState } from './state';
@@ -75,7 +77,7 @@ export async function startBot(config: BotConfig, db: Database.Database, ai: AiC
         creds: state.creds,
         keys: makeCacheableSignalKeyStore(state.keys, log.child({ module: 'baileys-keys' })),
       },
-      browser: ['EL JEFE', 'Chrome', '1.0.0'],
+      browser: ['CHAKA BOT', 'Chrome', '1.0.0'],
       syncFullHistory: false,
       markOnlineOnConnect: false,
       // Latido cada 20 s para que el proxy no cierre el WebSocket por
@@ -128,7 +130,7 @@ export async function startBot(config: BotConfig, db: Database.Database, ai: AiC
           return;
         }
         setQrAvailable(true);
-        log.info('Escanea el QR con el número secundario de WhatsApp (EL JEFE).');
+        log.info('Escanea el QR con el número secundario de WhatsApp (CHAKA BOT).');
         try {
           qrcodeTerminal.generate(qr, { small: true });
         } catch { /* no pasa nada */ }
@@ -149,7 +151,7 @@ export async function startBot(config: BotConfig, db: Database.Database, ai: AiC
         } catch { /* no existía */ }
         const me = normalizeJid(sock?.user?.id);
         setBotJid(me || null);
-        log.info(`EL JEFE conectado como ${me}. Grupos: esperando mensajes...`);
+        log.info(`CHAKA BOT conectado como ${me}. Grupos: esperando mensajes...`);
       }
 
       if (connection === 'close') {
@@ -178,11 +180,29 @@ export async function startBot(config: BotConfig, db: Database.Database, ai: AiC
       }
     });
 
-    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    // Dispatcher con paralelismo limitado + orden por chat (ver dispatcher.ts):
+    // un /play lento en un grupo ya no congela los demás; dentro de cada chat
+    // los mensajes siguen procesándose en orden. Se crea por conexión porque
+    // los callbacks de presencia cierran sobre el `sock` vigente.
+    const dispatcher = createMessageDispatcher({
+      handle: (deps, msg) => handleIncomingMessage(deps, msg),
+      composing: (chatId) => {
+        void sock?.sendPresenceUpdate('composing', chatId).catch(() => {});
+      },
+      composingDone: (chatId) => {
+        void sock?.sendPresenceUpdate('paused', chatId).catch(() => {});
+      },
+      onDrop: (chatId, reason) => {
+        recordError(`Dispatcher: mensaje descartado en ${chatId} (${reason})`);
+      },
+    });
+
+    sock.ev.on('messages.upsert', ({ messages, type }) => {
       if (type !== 'notify') return;
       const botJid = normalizeJid(sock?.user?.id);
+      const deps: RouterDeps = { sock: sock as WASocket, db, ai, config, botJid };
       for (const msg of messages) {
-        await handleIncomingMessage({ sock: sock as WASocket, db, ai, config, botJid }, msg);
+        dispatcher.dispatch(deps, msg);
       }
     });
 
@@ -226,7 +246,7 @@ export async function startBot(config: BotConfig, db: Database.Database, ai: AiC
       try {
         sock?.end(undefined);
       } catch { /* ya cerrado */ }
-      log.info('EL JEFE detenido.');
+      log.info('CHAKA BOT detenido.');
     },
   };
 }

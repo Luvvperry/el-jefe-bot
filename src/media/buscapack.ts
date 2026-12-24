@@ -1,18 +1,18 @@
 /**
  * LOTE 7 — /buscapack: buscar packs de stickers do Sticker.ly.
  *
- * HONESTIDADE VERIFICADA AO VIVO 2026-12-23: o Sticker.ly NÃO tem API
- * pública sem chave que funcione deste servidor:
+ * HONESTIDADE VERIFICADA EN VIVO 2026-12-23: el Sticker.ly No tiene API
+ * pública sin llave que funcione de este servidor:
  * - api.sticker.ly/v1/stickerpack/search, /v1/search, /v1/stickerpack/trending
  *   e /v1/stickerpacks/search → todos devolvem {"error":{"errorCode":"404"}}.
  * - sticker.ly/api/search, /api/stickerpack/search, /api/pack/search → 404.
- * - /api/home/proposal existe mas é POST (405 no GET) e não documentado.
- * - O site sticker.ly/s/<termo> redireciona para a home (SPA sem
- *   resultados no servidor) e a busca do Bing não devolveu links de packs.
+ * - /api/home/proposal existe pero es POST (405 en el GET) y no documentado.
+ * - El site sticker.ly/s/<termo> redireciona para la home (SPA sin
+ *   resultados en el servidor) y la busca del Bing no devolveu links de packs.
  *
- * Por isso a busca usa o RSS do Bing (`site:sticker.ly/s`) e só devolve
- * links REAIS encontrados na resposta — nunca inventa um link de pack.
- * Se não achar nada, o comando diz isso claramente e manda buscar no app.
+ * Por eso la busca usa el RSS del Bing (`site:sticker.ly/s`) y solo devuelve
+ * links REAIS encontrados en la respuesta — nunca inventa un link de pack.
+ * Se no encontrar nada, el comando dice eso claramente y manda buscar en el app.
  */
 
 export interface StickerPackResult {
@@ -22,11 +22,11 @@ export interface StickerPackResult {
 
 const FETCH_TIMEOUT_MS = 15_000;
 
-/** Parse puro do RSS do Bing: só links https://sticker.ly/s/<código>. */
+/** Parse puro del RSS del Bing: solo links https://sticker.ly/s/<código>. */
 export function parseBingRss(xml: string): StickerPackResult[] {
   const out: StickerPackResult[] = [];
   const seen = new Set<string>();
-  // Cada <item> tem <title> e <link>; o link do pack é sticker.ly/s/XXXX.
+  // Cada <item> tiene <title> e <link>; el link del pack es sticker.ly/s/XXXX.
   const items = xml.match(/<item>[\s\S]*?<\/item>/gi) ?? [];
   for (const item of items) {
     const linkMatch = item.match(/<link>([^<]+)<\/link>/i);

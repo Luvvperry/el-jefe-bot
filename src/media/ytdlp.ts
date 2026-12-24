@@ -36,7 +36,7 @@ async function runYtDlp(args: string[], timeoutMs: number): Promise<{ stdout: st
     return { stdout, stderr };
   } catch (err) {
     const e = err as { stdout?: string; stderr?: string; message?: string; killed?: boolean; code?: number };
-    if (e.killed) throw new Error('La descarga tardó demasiado, wey. Inténtalo con algo más corto.');
+    if (e.killed) throw new Error('El download tardó demasiado. Intenta con una cosa más corta.');
     const detail = (e.stderr || e.stdout || e.message || '').trim().slice(0, 300);
     throw new Error(detail || 'yt-dlp falló sin decir por qué.');
   }
@@ -237,7 +237,7 @@ export async function downloadAudio(
       180_000,
     );
     const files = collectRunFiles(tempDir, token).filter((f) => f.endsWith('.mp3'));
-    if (files.length === 0) throw new Error('No pude sacar el audio de ese enlace, wey.');
+    if (files.length === 0) throw new Error('No conseguí sacar el audio de ese link.');
     const file = files[0];
     if (fs.statSync(file).size > MAX_SEND_AUDIO_BYTES) throw new Error('TOO_BIG');
     return { file, title: info?.title ?? 'audio', duration: info?.duration ?? null };
@@ -261,20 +261,20 @@ export async function downloadVideo(
   maxBytes: number = 50 * 1024 * 1024,
 ): Promise<DownloadedVideo> {
   return withDownloadSlot(async () => {
-    // TikTok: primeiro o tikwm (SEM marca d'água). O yt-dlp 2026.12.12 não
-    // expõe formato sem marca (verificado ao vivo 2026-12-23) — se o
-    // tikwm falhar, cai para o yt-dlp (que baixa COM marca) em vez de falhar.
+    // TikTok: primero el tikwm (SIN marca d'agua). El yt-dlp 2026.12.12 no
+    // expõe formato sin marca (verificado en vivo 2026-12-23) — se o
+    // tikwm falhar, cae para el yt-dlp (que baja CON marca) en vez de falhar.
     if (detectPlatform(url) === 'tiktok') {
       try {
         const noWm = await downloadTikTokNoWatermark(url, tempDir, maxBytes);
         return { file: noWm.file, title: noWm.title, duration: noWm.duration };
       } catch (err) {
         if (err instanceof Error && err.message === 'TOO_BIG') throw err;
-        // TIKWM_FAIL: seguir para o yt-dlp abaixo.
+        // TIKWM_FAIL: seguir para el yt-dlp abajo.
       }
     }
     const info = await getInfo(url);
-    if (!info) throw new Error('No pude leer ese enlace, wey.');
+    if (!info) throw new Error('No conseguí leer ese link.');
     // Probar alturas de mayor a menor: si el archivo sale más grande que
     // maxBytes, se borra y se reintenta con menos calidad.
     // Si hay un formato combinado que quepa, se usa directo; si no, se baja
@@ -325,8 +325,8 @@ export async function downloadMedia(
   tempDir: string,
 ): Promise<{ files: string[]; title: string }> {
   return withDownloadSlot(async () => {
-    // TikTok: primeiro o tikwm (SEM marca d'água) — ver downloadVideo.
-    // Se falhar, cai para o yt-dlp (COM marca) em vez de falhar.
+    // TikTok: primero el tikwm (SIN marca d'agua) — ver downloadVideo.
+    // Se falhar, cae para el yt-dlp (CON marca) en vez de falhar.
     const normalizedUrl = url.replace(/^https?:\/\/(www\.)?x\.com\//i, 'https://twitter.com/');
     if (detectPlatform(normalizedUrl) === 'tiktok') {
       try {
@@ -334,7 +334,7 @@ export async function downloadMedia(
         return { files: [noWm.file], title: noWm.title };
       } catch (err) {
         if (err instanceof Error && err.message === 'TOO_BIG') throw err;
-        // TIKWM_FAIL: seguir para o yt-dlp abaixo.
+        // TIKWM_FAIL: seguir para el yt-dlp abajo.
       }
     }
     // x.com se atasca en este proxy; twitter.com funciona: normalizar.
@@ -354,7 +354,7 @@ export async function downloadMedia(
       240_000,
     );
     const files = collectRunFiles(tempDir, token);
-    if (files.length === 0) throw new Error('No pude bajar nada de ese enlace, wey.');
+    if (files.length === 0) throw new Error('No conseguí bajar nada de ese link.');
     for (const f of files) {
       if (fs.statSync(f).size > MAX_SEND_VIDEO_BYTES) throw new Error('TOO_BIG');
     }

@@ -82,7 +82,7 @@ function rarityLine(ch: { rarity: Rarity }): string {
   return `${meta.emoji} ${meta.label}`;
 }
 
-/** Envía una imagen de carta; en tests (sin socket real) cae a texto. */
+/** Manda una imagen de carta; en testes (sin socket real) cae para texto. */
 async function sendCardImage(ctx: CommandContext, buffer: Buffer, caption: string): Promise<void> {
   const send = (ctx.sock as unknown as { sendMessage?: unknown })?.sendMessage;
   if (typeof send === 'function') {
@@ -90,7 +90,7 @@ async function sendCardImage(ctx: CommandContext, buffer: Buffer, caption: strin
       await (send as (chatId: string, msg: unknown, opts?: unknown) => Promise<void>).call(ctx.sock, ctx.chatId, { image: buffer, caption }, { quoted: ctx.msg });
       return;
     } catch {
-      /* cae al texto */
+      /* cae para el texto */
     }
   }
   await ctx.reply(caption);
@@ -103,14 +103,14 @@ function cardCaption(card: UserCardRow, ownerName?: string): string {
     `📺 Serie: ${card.series}`,
     `${rarityLine(card)} · ${'★'.repeat(card.stars)}${'☆'.repeat(Math.max(0, 5 - card.stars))}`,
     `🆙 Nivel ${card.level} · XP ${card.xp}/100`,
-    `🪙 Valor: ${value.toLocaleString('es-MX')} créditos`,
+    `🪙 Valor: ${value.toLocaleString('es-ES')} créditos`,
   ];
   if (card.favorite === 1) lines.push('❤️ Carta favorita (protegida)');
   if (ownerName) lines.push(`👤 Dueño: ${ownerName}`);
   return lines.join('\n');
 }
 
-/** Cierra subastas vencidas del grupo y mueve créditos/cartas. Devuelve los avisos. */
+/** Cierra subastas vencidos del grupo y move créditos/cartas. Devuelve los avisos. */
 async function settleAuctions(ctx: CommandContext): Promise<void> {
   if (!ctx.groupId) return;
   const settled = settleExpiredAuctions(ctx.db, ctx.groupId);
@@ -119,29 +119,29 @@ async function settleAuctions(ctx: CommandContext): Promise<void> {
     if (s.winnerJid && s.amount > 0) {
       const balance = getCredits(ctx.db, s.winnerJid);
       if (balance < s.amount) {
-        // El ganador ya no tiene la feria: la carta vuelve al vendedor.
+        // El ganador ya no tiene la créditos: la carta vuelve para el vendedor.
         transferCard(ctx.db, a.card_id, a.seller_jid);
         await ctx.send(
-          `⏰ *Subasta cerrada: ${a.name}*\n\nEl ganador @${shortJid(s.winnerJid)} ya no tenía los ${s.amount} créditos, así que la carta se quedó con @${shortJid(a.seller_jid)}.`,
+          `⏰ *Subasta cerrado: ${a.name}*\n\nEl ganador @${shortJid(s.winnerJid)} ya no tenía los ${s.amount} créditos, entonces la carta quedó con @${shortJid(a.seller_jid)}.`,
         );
         continue;
       }
       addCredits(ctx.db, s.winnerJid, -s.amount);
       addCredits(ctx.db, a.seller_jid, s.amount);
       logTransaction(ctx.db, s.winnerJid, ctx.groupId, 'compra', -s.amount, `Ganó subasta: ${a.name}`);
-      logTransaction(ctx.db, a.seller_jid, ctx.groupId, 'ganancia', s.amount, `Vendió en subasta: ${a.name}`);
+      logTransaction(ctx.db, a.seller_jid, ctx.groupId, 'ganancia', s.amount, `Vendió en el subasta: ${a.name}`);
       await ctx.send(
-        `⏰ *¡Subasta cerrada!*\n\n🃏 *${a.name}* (${rarityLine(a)}) se la llevó @${shortJid(s.winnerJid)} por *${s.amount} créditos*.\n💰 @${shortJid(a.seller_jid)} cobró la feria. ¡Felicidades, crack!`,
+        `⏰ *Subasta cerrado!*\n\n🃏 *${a.name}* (${rarityLine(a)}) fue para @${shortJid(s.winnerJid)} por *${s.amount} créditos*.\n💰 @${shortJid(a.seller_jid)} recibió la créditos. Felicidades, crack!`,
       );
     } else {
       await ctx.send(
-        `⏰ *Subasta cerrada: ${a.name}*\n\nNadie pujó, wey. La carta se quedó con @${shortJid(a.seller_jid)}.`,
+        `⏰ *Subasta cerrado: ${a.name}*\n\nNadie dio puja. La carta quedó con @${shortJid(a.seller_jid)}.`,
       );
     }
   }
 }
 
-/** Resuelve el objetivo de un comando: mención o @número en el texto. */
+/** Resolve el alvo de un comando: mención o @número en el texto. */
 function targetJid(ctx: CommandContext): string | null {
   return ctx.mentionedJids[0] ?? extractJidFromMention(ctx.text) ?? null;
 }
@@ -153,35 +153,35 @@ function parsePrice(raw: string | undefined): number | null {
 }
 
 /**
- * /despertar <nombre>: sube una estrella a una carta que llegó a su tope
+ * /despertar <nombre>: sube una estrella en una carta que llegó en el top
  * de nivel (Nv 50). Cuesta créditos y fragmentos, y el valor de la carta
- * sube 25% por despertar (máx. 3 despertares, tope 8 estrellas).
+ * sube 25% por despertar (máx. 3 despertares, techo 8 estrellas).
  *
  * Vive aquí y no como comando propio del registro porque el nombre
- * /despertar ya es una de las 96 interacciones con GIF del Lote 5: el
- * handler de esa interacción deriva a esta función cuando se le pasa el
+ * /despertar ya es una de las 96 interacciones con GIF del Lote 5: o
+ * handler de esa interacción deriva para esa función cuando pasan o
  * nombre de una carta (sin mención ni respuesta), así las dos conviven.
  */
 export async function handleDespertar(ctx: CommandContext): Promise<void> {
   const groupId = ctx.groupId as string;
   const name = sanitize(ctx.text, 100);
   if (!name) {
-    await ctx.reply('¿Qué carta despiertas, wey? Uso: /despertar <nombre> (ej: /despertar goku). La carta tiene que estar al tope, Nv 50.');
+    await ctx.reply('Cuál carta despiertas? Uso: /despertar <nombre> (ej.: /despertar goku). La carta tiene que estar en el top, Nv 50.');
     return;
   }
   const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
   if (!card) {
-    await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+    await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
     return;
   }
   if (card.level < CARD_MAX_LEVEL) {
     await ctx.reply(
-      `Nel, *${card.name}* todavía no está al tope, wey. Está en Nv ${card.level} y el despertar pide Nv ${CARD_MAX_LEVEL}. Súbela con /mejorar primero.`,
+      `No, *${card.name}* aún no está en el top. Está en el Nv ${card.level} y el despertar pide Nv ${CARD_MAX_LEVEL}. Súbela con /mejorar primero.`,
     );
     return;
   }
   if ((card.awakened ?? 0) >= MAX_AWAKENINGS) {
-    await ctx.reply(`*${card.name}* ya despertó ${MAX_AWAKENINGS} veces, wey. Ya está en su máximo de estrellas, no se puede más.`);
+    await ctx.reply(`*${card.name}* ya despertó ${MAX_AWAKENINGS} veces. Ya está al máximo de estrellas, no se puede más.`);
     return;
   }
   const cost = awakenCardCost(card);
@@ -189,7 +189,7 @@ export async function handleDespertar(ctx: CommandContext): Promise<void> {
   const frags = getFragments(ctx.db, ctx.senderJid);
   if (balance < cost.credits || frags < cost.fragments) {
     await ctx.reply(
-      `No te alcanza, wey. Despertar *${card.name}* (${(card.awakened ?? 0) + 1}/${MAX_AWAKENINGS}) cuesta ${cost.credits} 🪙 y ${cost.fragments} fragmentos. Tienes ${balance} 🪙 y ${frags} fragmentos.`,
+      `No se puede. Despertar *${card.name}* (${(card.awakened ?? 0) + 1}/${MAX_AWAKENINGS}) cuesta ${cost.credits} 🪙 y ${cost.fragments} fragmentos. Tienes ${balance} 🪙 y ${frags} fragmentos.`,
     );
     return;
   }
@@ -197,27 +197,27 @@ export async function handleDespertar(ctx: CommandContext): Promise<void> {
   addFragments(ctx.db, ctx.senderJid, -cost.fragments);
   const res = awakenCard(ctx.db, card.id);
   if (!res.ok) {
-    // No debería pasar (ya se validó arriba): devuelve lo cobrado.
+    // No debía pasar (ya validado encima): devuelve el cobrado.
     addCredits(ctx.db, ctx.senderJid, cost.credits);
     addFragments(ctx.db, ctx.senderJid, cost.fragments);
-    await ctx.reply('Alv, algo se atoró al despertar la carta. No te cobré nada, inténtalo de nuevo.');
+    await ctx.reply('Uy, salió mal al despertar la carta. No cobré nada, inténtalo de nuevo.');
     return;
   }
   const awakenedCard = res.card;
-  logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Despertó carta: ${awakenedCard.name} a ${awakenedCard.stars} estrellas`);
+  logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Despertó carta: ${awakenedCard.name} para ${awakenedCard.stars} estrellas`);
   const newValue = userCardValue(awakenedCard);
   const img = await renderUserCard(awakenedCard, ctx.senderName);
   await sendCardImage(
     ctx,
     img,
-    `🌟 *¡${awakenedCard.name} DESPERTÓ!* ${'★'.repeat(awakenedCard.stars)} (${awakenedCard.stars}★ · despertar ${awakenedCard.awakened}/${MAX_AWAKENINGS})\n🪙 valor: ${newValue.toLocaleString('es-MX')} 🪙 (+25%) · costó ${cost.credits} 🪙 y ${cost.fragments} fragmentos.`,
+    `🌟 *${awakenedCard.name} DESPERTÓ!* ${'★'.repeat(awakenedCard.stars)} (${awakenedCard.stars}★ · despertar ${awakenedCard.awakened}/${MAX_AWAKENINGS})\n🪙 valor: ${newValue.toLocaleString('es-ES')} 🪙 (+25%) · custou ${cost.credits} 🪙 y ${cost.fragments} fragmentos.`,
   );
 }
 
 export const cartasCommands: CommandDef[] = [
   {
     name: 'rw',
-    description: 'Sacar un personaje aleatorio: queda suelto 2 min para que alguien lo reclame con /c.',
+    description: 'Saca un personaje aleatorio: queda suelto 2 min para alguien agarrar con /c.',
     usage: '/rw',
     category: 'cartas',
     groupOnly: true,
@@ -226,7 +226,7 @@ export const cartasCommands: CommandDef[] = [
       const cd = claimCooldown(ctx.db, `rw:${groupId}`, RW_COOLDOWN_MS);
       if (!cd.ok) {
         const s = Math.ceil((cd.nextAt - Date.now()) / 1000);
-        await ctx.reply(`Tranquilo, wey. El próximo personaje sale en ${s}s.`);
+        await ctx.reply(`Espera. El próximo personaje sale en ${s}s.`);
         return;
       }
       const ch = randomCharacter();
@@ -235,13 +235,13 @@ export const cartasCommands: CommandDef[] = [
       await sendCardImage(
         ctx,
         img,
-        `🎲 *¡Salió un personaje, weyes!*\n\n🃏 *${ch.name}* — ${ch.series}\n${rarityLine(ch)} · 🪙 ${ch.baseValue.toLocaleString('es-MX')} créditos\n\n¡El primero que escriba /c se lo queda! Tienen 2 minutos ⏳`,
+        `🎲 *Salió un personaje, gente!*\n\n🃏 *${ch.name}* — ${ch.series}\n${rarityLine(ch)} · 🪙 ${ch.baseValue.toLocaleString('es-ES')} créditos\n\nEl primero que escribir /c queda con él! Tienen 2 minutos ⏳`,
       );
     },
   },
   {
     name: 'c',
-    description: 'Reclamar el personaje que salió con /rw (solo si aún no tiene dueño).',
+    description: 'Agarra el personaje que salió en el /rw (solo si aún no tiene dueño).',
     usage: '/c',
     category: 'cartas',
     groupOnly: true,
@@ -250,9 +250,9 @@ export const cartasCommands: CommandDef[] = [
       const res = claimSpawn(ctx.db, groupId, ctx.senderJid);
       if (!res.ok) {
         if (res.reason === 'claimed') {
-          await ctx.reply('Nel, wey, ese personaje ya tiene dueño. Espera al próximo /rw.');
+          await ctx.reply('No, ese personaje ya tiene dueño. Espera el próximo /rw.');
         } else {
-          await ctx.reply('No hay ningún personaje suelto ahorita, wey. Saca uno con /rw.');
+          await ctx.reply('No hay ningún personaje suelto ahora. Saca un con /rw.');
         }
         return;
       }
@@ -261,9 +261,9 @@ export const cartasCommands: CommandDef[] = [
       const card = getUserCard(ctx.db, cardId);
       const img = card ? await renderUserCard(card, ctx.senderName) : null;
       const caption =
-        `🎉 *¡${ctx.senderName} reclamó la carta!*\n\n` +
+        `🎉 *${ctx.senderName} agarró la carta!*\n\n` +
         (card ? cardCaption(card, ctx.senderName) : `🃏 *${ch?.name ?? '???'}*`) +
-        `\n\nMira tu colección con /coleccion`;
+        `\n\nVe tu colección con /coleccion`;
       if (img) await sendCardImage(ctx, img, caption);
       else await ctx.reply(caption);
     },
@@ -277,7 +277,7 @@ export const cartasCommands: CommandDef[] = [
       const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
       const total = countUserCards(ctx.db, ctx.senderJid, ctx.groupId ?? undefined);
       if (total === 0) {
-        await ctx.reply('No tienes cartas todavía, wey. Saca una con /rw y reclámala con /c.');
+        await ctx.reply('No tienes cartas aún. Saca una con /rw y agarra con /c.');
         return;
       }
       const pages = Math.ceil(total / 9);
@@ -286,8 +286,8 @@ export const cartasCommands: CommandDef[] = [
       const totalValue = listUserCards(ctx.db, ctx.senderJid, ctx.groupId ?? undefined, 1, 1000).reduce((a, c) => a + userCardValue(c), 0);
       const caption =
         `🃏 *Tu colección* — página ${Math.min(page, pages)}/${pages}\n` +
-        `📦 ${total} ${total === 1 ? 'carta' : 'cartas'} · 💰 Valor total: ${totalValue.toLocaleString('es-MX')} créditos\n` +
-        (pages > 1 ? `Usa /coleccion ${Math.min(page + 1, pages)} para ver la siguiente página.` : '');
+        `📦 ${total} ${total === 1 ? 'carta' : 'cartas'} · 💰 Valor total: ${totalValue.toLocaleString('es-ES')} créditos\n` +
+        (pages > 1 ? `Usa /coleccion ${Math.min(page + 1, pages)} para ver la próxima página.` : '');
       if (grid) await sendCardImage(ctx, grid, caption);
       else await ctx.reply(caption);
     },
@@ -300,12 +300,12 @@ export const cartasCommands: CommandDef[] = [
     handler: async (ctx) => {
       const query = sanitize(ctx.text, 100);
       if (!query) {
-        await ctx.reply('¿Qué carta quieres ver, wey? Uso: /carta <nombre> (ej: /carta goku).');
+        await ctx.reply('Cuál carta quieres ver? Uso: /carta <nombre> (ej.: /carta goku).');
         return;
       }
       const ch = findCharacter(ctx.db, query);
       if (!ch) {
-        await ctx.reply(`Nel, no conozco a "${query}", wey. Mira todos con /personajes.`);
+        await ctx.reply(`No, no conozco "${query}". Ve todos con /personajes.`);
         return;
       }
       const mine = ctx.groupId ? findUserCardByName(ctx.db, ctx.senderJid, ctx.groupId, ch.name) : null;
@@ -318,13 +318,13 @@ export const cartasCommands: CommandDef[] = [
       await sendCardImage(
         ctx,
         img,
-        `🃏 *${ch.name}*\n📺 Serie: ${ch.series}\n${rarityLine(ch)} · ${'★'.repeat(RARITY_META[ch.rarity].stars)}\n🪙 Valor base: ${ch.baseValue.toLocaleString('es-MX')} créditos\n\nNo la tienes todavía, wey. ¡Cázala con /rw!`,
+        `🃏 *${ch.name}*\n📺 Serie: ${ch.series}\n${rarityLine(ch)} · ${'★'.repeat(RARITY_META[ch.rarity].stars)}\n🪙 Valor base: ${ch.baseValue.toLocaleString('es-ES')} créditos\n\nTodavía no la tienes. ¡Consíguela con /rw!`,
       );
     },
   },
   {
     name: 'deseos',
-    description: 'Tu lista de deseos: /deseos <nombre> agrega, /deseos quitar <nombre> quita, /deseos lista los tuyos.',
+    description: 'Tu lista de deseos: /deseos <nombre> adiciona, /deseos quitar <nombre> saca, /deseos lista los tus.',
     usage: '/deseos [nombre | quitar <nombre>]',
     category: 'cartas',
     handler: async (ctx) => {
@@ -332,32 +332,32 @@ export const cartasCommands: CommandDef[] = [
       if (!text) {
         const wishes = listWishes(ctx.db, ctx.senderJid);
         if (wishes.length === 0) {
-          await ctx.reply('No tienes deseos todavía, wey. Agrega uno con /deseos <nombre> (ej: /deseos gojo).');
+          await ctx.reply('No tienes deseos aún. Adiciona un con /deseos <nombre> (ej.: /deseos gojo).');
           return;
         }
         const lines = wishes.map((w) => `• ${w.name} — ${w.series} · ${rarityLine(w)}`);
-        await ctx.reply(`💭 *Tu lista de deseos*\n\n${lines.join('\n')}\n\nPara quitar uno: /deseos quitar <nombre>`);
+        await ctx.reply(`💭 *Tu lista de deseos*\n\n${lines.join('\n')}\n\nPara sacar un: /deseos quitar <nombre>`);
         return;
       }
       const quitar = text.match(/^quitar\s+(.+)$/i);
       const name = quitar ? quitar[1] : text;
       const ch = findCharacter(ctx.db, name);
       if (!ch) {
-        await ctx.reply(`Nel, no conozco a "${name}", wey. Mira todos con /personajes.`);
+        await ctx.reply(`No, no conozco "${name}". Ve todos con /personajes.`);
         return;
       }
       if (quitar) {
         const ok = removeWish(ctx.db, ctx.senderJid, ch.id);
-        await ctx.reply(ok ? `Ya quité a *${ch.name}* de tus deseos, wey.` : `*${ch.name}* ni estaba en tus deseos, wey.`);
+        await ctx.reply(ok ? `Listo. Saqué *${ch.name}* de los tus deseos.` : `*${ch.name}* ni estaba en los tus deseos.`);
         return;
       }
       const added = addWish(ctx.db, ctx.senderJid, ch.id);
-      await ctx.reply(added ? `💭 *${ch.name}* ya está en tu lista de deseos, wey. ¡Ojalá te salga en /rw!` : `*${ch.name}* ya estaba en tu lista de deseos, wey.`);
+      await ctx.reply(added ? `💭 *${ch.name}* ya está en tu lista de deseos. ¡Ojalá salga en el /rw!` : `*${ch.name}* ya estaba en tu lista de deseos.`);
     },
   },
   {
     name: 'album',
-    description: 'Cartas con dueño en este grupo: quién tiene qué.',
+    description: 'Cartas con dueño en ese grupo: quién tiene el qué.',
     usage: '/album [página]',
     category: 'cartas',
     groupOnly: true,
@@ -366,7 +366,7 @@ export const cartasCommands: CommandDef[] = [
       const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
       const cards = listGroupCards(ctx.db, groupId, page, 30);
       if (cards.length === 0) {
-        await ctx.reply('Nadie tiene cartas en este grupo todavía, wey. ¡Saca la primera con /rw!');
+        await ctx.reply('Nadie tiene cartas en ese grupo aún. Saca la primera con /rw!');
         return;
       }
       const byOwner = new Map<string, UserCardRow[]>();
@@ -375,7 +375,7 @@ export const cartasCommands: CommandDef[] = [
         list.push(c);
         byOwner.set(c.user_jid, list);
       }
-      const lines: string[] = [`📖 *Álbum del grupo* — página ${page}`, ''];
+      const lines: string[] = [`📖 *Álbum do grupo* — página ${page}`, ''];
       for (const [jid, list] of byOwner) {
         lines.push(`👤 ${displayName(ctx, jid)} (${list.length}):`);
         for (const c of list) {
@@ -389,7 +389,7 @@ export const cartasCommands: CommandDef[] = [
   },
   {
     name: 'mercado',
-    description: 'Cartas a la venta en este grupo, con precio y vendedor.',
+    description: 'Cartas a la venta en ese grupo, con precio y vendedor.',
     usage: '/mercado [página]',
     category: 'cartas',
     groupOnly: true,
@@ -399,14 +399,14 @@ export const cartasCommands: CommandDef[] = [
       const page = Math.max(1, Number.parseInt(ctx.args[0] ?? '1', 10) || 1);
       const total = countMarketOffers(ctx.db, groupId);
       if (total === 0) {
-        await ctx.reply('El mercado está vacío, wey. Vende una carta con /vender <nombre> <precio>.');
+        await ctx.reply('El mercado está vacío. Vende una carta con /vender <nombre> <precio>.');
         return;
       }
       const offers = listMarketOffers(ctx.db, groupId, page, 10);
-      const lines: string[] = [`🛒 *Mercado del grupo* — ${total} ${total === 1 ? 'oferta' : 'ofertas'}`, ''];
+      const lines: string[] = [`🛒 *Mercado do grupo* — ${total} ${total === 1 ? 'oferta' : 'ofertas'}`, ''];
       for (const o of offers) {
         lines.push(`• 🃏 *${o.name}* — ${rarityLine(o)} · Nv ${o.level} · ${'★'.repeat(o.stars)}`);
-        lines.push(`   💰 ${o.price.toLocaleString('es-MX')} créditos · Vende: ${displayName(ctx, o.seller_jid)} · Código: \`${o.code}\``);
+        lines.push(`   💰 ${o.price.toLocaleString('es-ES')} créditos · Vende: ${displayName(ctx, o.seller_jid)} · Código: \`${o.code}\``);
       }
       lines.push('');
       lines.push('Para comprar: /compraroferta <código> · Detalle: /oferta <código>');
@@ -415,7 +415,7 @@ export const cartasCommands: CommandDef[] = [
   },
   {
     name: 'vender',
-    description: 'Poner una carta tuya a la venta en el mercado del grupo.',
+    description: 'Pon una de tus cartas a la venta en el mercado del grupo.',
     usage: '/vender <nombre> <precio>',
     category: 'cartas',
     groupOnly: true,
@@ -424,60 +424,60 @@ export const cartasCommands: CommandDef[] = [
       const price = parsePrice(ctx.args[ctx.args.length - 1]);
       const name = sanitize(ctx.args.slice(0, -1).join(' '), 100);
       if (!price || !name) {
-        await ctx.reply('Uso: /vender <nombre> <precio> (ej: /vender goku 5000).');
+        await ctx.reply('Uso: /vender <nombre> <precio> (ej.: /vender goku 5000).');
         return;
       }
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey. Mira tu colección con /coleccion.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo. Ve tu colección con /coleccion.`);
         return;
       }
       if (card.favorite === 1) {
-        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. Usa /favorita ${card.name} otra vez para quitarle la protección y luego véndela.`);
+        await ctx.reply(`*${card.name}* es tu favorita, está protegida. Usa /favorita ${card.name} de nuevo para quitar la protección y luego véndela.`);
         return;
       }
       const code = createOffer(ctx.db, groupId, ctx.senderJid, card.id, price);
       if (!code) {
-        await ctx.reply('No se pudo poner en venta, wey. ¿Ya está en venta o en subasta?');
+        await ctx.reply('No dio para poner a la venta. Ya está a la venta o en subasta?');
         return;
       }
       const img = await renderUserCard(card, ctx.senderName);
       await sendCardImage(
         ctx,
         img,
-        `🛒 *¡A la venta, wey!* 🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 ${price.toLocaleString('es-MX')} 🪙 · 🔑 Código de oferta: \`${code}\`\n/compraroferta ${code} · /cancelaroferta ${code}`,
+        `🛒 *A la venta!* 🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 ${price.toLocaleString('es-ES')} 🪙 · 🔑 Código de la oferta: \`${code}\`\n/compraroferta ${code} · /cancelaroferta ${code}`,
       );
     },
   },
   {
     name: 'oferta',
-    description: 'Ver el detalle de una oferta del mercado por su código.',
+    description: 'Ver el detalle de una oferta del mercado por el código.',
     usage: '/oferta <código>',
     category: 'cartas',
     groupOnly: true,
     handler: async (ctx) => {
       const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
       if (!code) {
-        await ctx.reply('Uso: /oferta <código> (ej: /oferta AB12). Mira el mercado con /mercado.');
+        await ctx.reply('Uso: /oferta <código> (ej.: /oferta AB12). Ve el mercado con /mercado.');
         return;
       }
       const offer = getOffer(ctx.db, code);
       if (!offer) {
-        await ctx.reply(`Nel, no hay ninguna oferta con el código \`${code}\`, wey.`);
+        await ctx.reply(`No, no hay ninguna oferta con el código \`${code}\`.`);
         return;
       }
       const ch = getCharacter(ctx.db, offer.character_id);
       const img = ch ? await renderCard(ch, { level: offer.level, stars: offer.stars, value: Math.round(offer.base_value * (1 + 0.15 * (offer.level - 1))) }) : null;
       const caption =
         `🛒 *Oferta \`${offer.code}\`*\n\n🃏 *${offer.name}* — ${offer.series}\n${rarityLine(offer)} · ${'★'.repeat(offer.stars)} · Nv ${offer.level}\n` +
-        `💰 Precio: ${offer.price.toLocaleString('es-MX')} créditos\n👤 Vende: ${displayName(ctx, offer.seller_jid)}\n\nPara comprarla: /compraroferta ${offer.code}`;
+        `💰 Precio: ${offer.price.toLocaleString('es-ES')} créditos\n👤 Vende: ${displayName(ctx, offer.seller_jid)}\n\nPara comprar: /compraroferta ${offer.code}`;
       if (img) await sendCardImage(ctx, img, caption);
       else await ctx.reply(caption);
     },
   },
   {
     name: 'compraroferta',
-    description: 'Comprar una carta del mercado por su código de oferta.',
+    description: 'Comprar una carta del mercado por el código de la oferta.',
     usage: '/compraroferta <código>',
     category: 'cartas',
     groupOnly: true,
@@ -485,59 +485,59 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
       if (!code) {
-        await ctx.reply('Uso: /compraroferta <código> (ej: /compraroferta AB12). Mira el mercado con /mercado.');
+        await ctx.reply('Uso: /compraroferta <código> (ej.: /compraroferta AB12). Ve el mercado con /mercado.');
         return;
       }
       const offer = getOffer(ctx.db, code);
       if (!offer) {
-        await ctx.reply(`Nel, no hay ninguna oferta con el código \`${code}\`, wey.`);
+        await ctx.reply(`No, no hay ninguna oferta con el código \`${code}\`.`);
         return;
       }
       if (offer.seller_jid === ctx.senderJid) {
-        await ctx.reply('Esa oferta es tuya, wey. Para quitarla usa /cancelaroferta.');
+        await ctx.reply('Esa oferta es tuya. Para sacarla usa /cancelaroferta.');
         return;
       }
       const balance = getCredits(ctx.db, ctx.senderJid);
       if (balance < offer.price) {
-        await ctx.reply(`No te alcanza, wey. *${offer.name}* cuesta ${offer.price.toLocaleString('es-MX')} créditos y tienes ${balance}. Gana feria con /trabajar o /pescar.`);
+        await ctx.reply(`No se puede. *${offer.name}* cuesta ${offer.price.toLocaleString('es-ES')} créditos y tienes ${balance}. Gana créditos con /trabajar o /pescar.`);
         return;
       }
       const bought = buyOffer(ctx.db, code, ctx.senderJid);
       if (!bought) {
-        await ctx.reply('Alguien te la ganó, wey. Esa oferta ya no existe.');
+        await ctx.reply('Alguien fue más rápido. Esa oferta ya no existe.');
         return;
       }
       addCredits(ctx.db, ctx.senderJid, -offer.price);
       addCredits(ctx.db, offer.seller_jid, offer.price);
-      logTransaction(ctx.db, ctx.senderJid, groupId, 'compra', -offer.price, `Compró carta en mercado: ${offer.name}`);
-      logTransaction(ctx.db, offer.seller_jid, groupId, 'ganancia', offer.price, `Vendió carta en mercado: ${offer.name}`);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'compra', -offer.price, `Compró carta en el mercado: ${offer.name}`);
+      logTransaction(ctx.db, offer.seller_jid, groupId, 'ganancia', offer.price, `Vendió carta en el mercado: ${offer.name}`);
       const boughtCard = getUserCard(ctx.db, offer.card_id);
       const img = boughtCard ? await renderUserCard(boughtCard, ctx.senderName) : null;
       const caption =
-        `🎉 *¡Carta comprada, wey!*\n\n🃏 *${offer.name}* ahora es tuya.\n💰 Pagaste ${offer.price.toLocaleString('es-MX')} créditos a ${displayName(ctx, offer.seller_jid)}.\n\nMírala en tu colección con /coleccion.`;
+        `🎉 *Carta comprada!*\n\n🃏 *${offer.name}* ahora es tuya.\n💰 Pagaste ${offer.price.toLocaleString('es-ES')} créditos para ${displayName(ctx, offer.seller_jid)}.\n\nMírala en tu colección con /coleccion.`;
       if (img) await sendCardImage(ctx, img, caption);
       else await ctx.reply(caption);
     },
   },
   {
     name: 'cancelaroferta',
-    description: 'Cancelar una oferta tuya del mercado por su código.',
+    description: 'Cancelar una oferta tu del mercado por el código.',
     usage: '/cancelaroferta <código>',
     category: 'cartas',
     groupOnly: true,
     handler: async (ctx) => {
       const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
       if (!code) {
-        await ctx.reply('Uso: /cancelaroferta <código> (ej: /cancelaroferta AB12).');
+        await ctx.reply('Uso: /cancelaroferta <código> (ex: /cancelaroferta AB12).');
         return;
       }
       const ok = cancelOffer(ctx.db, code, ctx.senderJid);
-      await ctx.reply(ok ? `Listo, wey. La oferta \`${code}\` quedó cancelada y la carta volvió a tu colección.` : `Nel, no hay una oferta \`${code}\` que sea tuya, wey.`);
+      await ctx.reply(ok ? `Listo. La oferta \`${code}\` fue cancelada y la carta volvió para tu colección.` : `No, no tiene una oferta \`${code}\` que sea tuya.`);
     },
   },
   {
     name: 'regalar',
-    description: 'Regalar una carta tuya a alguien del grupo.',
+    description: 'Dar una de tus cartas a alguien del grupo.',
     usage: '/regalar @persona <nombre>',
     category: 'cartas',
     groupOnly: true,
@@ -545,45 +545,45 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const to = targetJid(ctx);
       if (!to) {
-        await ctx.reply('¿A quién le regalas, wey? Uso: /regalar @persona <nombre>.');
+        await ctx.reply('Para quién vas dar? Uso: /regalar @persona <nombre>.');
         return;
       }
       if (to === ctx.senderJid) {
-        await ctx.reply('Nel, wey, no te puedes regalar a ti mismo. Qué chiste.');
+        await ctx.reply('No, no se puede dar para ti mismo. Sin graça.');
         return;
       }
       const name = sanitize(ctx.text.replace(/@\d{6,20}/g, '').trim(), 100);
       if (!name) {
-        await ctx.reply('¿Qué carta le regalas, wey? Uso: /regalar @persona <nombre>.');
+        await ctx.reply('Cuál carta vas dar? Uso: /regalar @persona <nombre>.');
         return;
       }
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
         return;
       }
       if (card.favorite === 1) {
-        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. No se puede regalar ni vender.`);
+        await ctx.reply(`*${card.name}* es tu favorita, está protegida. No se puede dar ni vender.`);
         return;
       }
       if (card.on_sale === 1) {
-        await ctx.reply(`*${card.name}* está en venta o en subasta, wey. Quítala primero.`);
+        await ctx.reply(`*${card.name}* está a la venta o en subasta. Saca ella primero.`);
         return;
       }
       ensureUser(ctx.db, to);
       transferCard(ctx.db, card.id, to);
-      logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Regaló ${card.name} a ${to}`);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Dio ${card.name} para ${to}`);
       const img = await renderUserCard(card, displayName(ctx, to));
       await sendCardImage(
         ctx,
         img,
-        `🎁 *¡Regalo entregado, crack!*\n\n${ctx.senderName} le regaló 🃏 *${card.name}* a ${displayName(ctx, to)}.\n¡Qué detalle, wey!`,
+        `🎁 *Presente entregue, crack!*\n\n${ctx.senderName} dio 🃏 *${card.name}* para ${displayName(ctx, to)}.\nQue gesto!`,
       );
     },
   },
   {
     name: 'secuestrar',
-    description: 'Intentar robar una carta de alguien (35% de éxito, 1 h de espera; la favorita está protegida).',
+    description: 'Intentar robar una carta de alguien (35% de chance, 1 h de espera; la favorita está protegida).',
     usage: '/secuestrar @persona <nombre>',
     category: 'cartas',
     groupOnly: true,
@@ -591,53 +591,53 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const victim = targetJid(ctx);
       if (!victim) {
-        await ctx.reply('¿A quién quieres secuestrarle la carta, wey? Uso: /secuestrar @persona <nombre>.');
+        await ctx.reply('De quién quieres robar la carta? Uso: /secuestrar @persona <nombre>.');
         return;
       }
       if (victim === ctx.senderJid) {
-        await ctx.reply('Nel, wey, no te puedes robar a ti mismo.');
+        await ctx.reply('No, no se puede robar de ti mismo.');
         return;
       }
       const name = sanitize(ctx.text.replace(/@\d{6,20}/g, '').trim(), 100);
       if (!name) {
-        await ctx.reply('¿Qué carta quieres secuestrar, wey? Uso: /secuestrar @persona <nombre>.');
+        await ctx.reply('Cuál carta quieres robar? Uso: /secuestrar @persona <nombre>.');
         return;
       }
       const card = findUserCardByName(ctx.db, victim, groupId, name);
       if (!card) {
-        await ctx.reply(`${displayName(ctx, victim)} no tiene a "${name}" en este grupo, wey.`);
+        await ctx.reply(`${displayName(ctx, victim)} no tiene "${name}" en ese grupo.`);
         return;
       }
       if (card.favorite === 1) {
-        await ctx.reply(`Nel, wey. *${card.name}* es la favorita de ${displayName(ctx, victim)}: está protegida y no se puede robar.`);
+        await ctx.reply(`No. *${card.name}* es la favorita de ${displayName(ctx, victim)}: está protegida y no se puede robar.`);
         return;
       }
       if (card.on_sale === 1) {
-        await ctx.reply(`*${card.name}* está en venta o en subasta, wey. No se puede secuestrar.`);
+        await ctx.reply(`*${card.name}* está a la venta o en subasta. No se puede robar.`);
         return;
       }
       const cd = claimCooldown(ctx.db, `secuestrar:${ctx.senderJid}`, STEAL_COOLDOWN_MS);
       if (!cd.ok) {
         const mins = Math.ceil((cd.nextAt - Date.now()) / 60000);
-        await ctx.reply(`Tranquilo, ratero. Ya intentaste hace poco: espera ${mins} min para volver a secuestrar.`);
+        await ctx.reply(`Espera, ladrón. Ya intentaste hace poco: espera ${mins} min para intentar robar de nuevo.`);
         return;
       }
       if (Math.random() < STEAL_CHANCE) {
         transferCard(ctx.db, card.id, ctx.senderJid);
-        logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Secuestró ${card.name} a ${victim}`);
+        logTransaction(ctx.db, ctx.senderJid, groupId, 'otro', 0, `Robó ${card.name} de ${victim}`);
         await ctx.reply(
-          `🥷 *¡Secuestro exitoso, wey!*\n\n${ctx.senderName} se llevó 🃏 *${card.name}* de ${displayName(ctx, victim)}.\n¡Qué rata, pero qué crack! La carta ya es tuya.`,
+          `🥷 *¡Robo exitoso!*\n\n${ctx.senderName} se llevó 🃏 *${card.name}* de ${displayName(ctx, victim)}.\nQue rato, pero que crack! La carta ahora es tuya.`,
         );
       } else {
         await ctx.reply(
-          `🚨 *¡Te cacharon, wey!*\n\n${ctx.senderName} intentó secuestrar a *${card.name}* y ${displayName(ctx, victim)} lo mandó a volar.\nLa carta se quedó con su dueño. Inténtalo en 1 hora.`,
+          `🚨 *Te atraparon!*\n\n${ctx.senderName} intentó robar *${card.name}* y ${displayName(ctx, victim)} lo mandó a pastar.\nLa carta quedó con el dueño. Inténtalo en 1 hora.`,
         );
       }
     },
   },
   {
     name: 'aldea',
-    description: 'Aldea AFK: tus cartas trabajan solas (mandado, pesca, mina, patrulla, expedición), máx. 8 h por carta al día.',
+    description: 'Aldea AFK: tus cartas trabajan solas (recado, pesca, mina, patrulha, expedición), máx. 8 h por carta por día.',
     usage: '/aldea [nombre] [trabajo]',
     category: 'cartas',
     groupOnly: true,
@@ -649,7 +649,7 @@ export const cartasCommands: CommandDef[] = [
         const frags = getFragments(ctx.db, ctx.senderJid);
         const lines: string[] = ['🏡 *Tu aldea*', ''];
         if (rows.length === 0) {
-          lines.push('Nadie está trabajando ahorita, wey.');
+          lines.push('Nadie está trabajando ahora.');
         } else {
           for (const r of rows) {
             const job = VILLAGE_JOBS[r.job];
@@ -657,19 +657,19 @@ export const cartasCommands: CommandDef[] = [
             const doneToday = r.minutes_today >= VILLAGE_MAX_MINUTES_PER_DAY;
             lines.push(
               doneToday
-                ? `• 🃏 *${r.name}* (Nv ${r.level}) — ${job?.emoji ?? ''} ${job?.label ?? r.job} · ya cumplió sus 8 h de hoy 😴`
-                : `• 🃏 *${r.name}* (Nv ${r.level}) — ${job?.emoji ?? ''} ${job?.label ?? r.job} · lleva ${mins} min`,
+                ? `• 🃏 *${r.name}* (Nv ${r.level}) — ${job?.emoji ?? ''} ${job?.label ?? r.job} · ya hizo las 8 h de hoy 😴`
+                : `• 🃏 *${r.name}* (Nv ${r.level}) — ${job?.emoji ?? ''} ${job?.label ?? r.job} · está há ${mins} min`,
             );
           }
           lines.push('');
-          lines.push('Cobra lo ganado con /cosechar.');
+          lines.push('Recibe lo que ganó con /cosechar.');
         }
         lines.push('');
         lines.push(`💠 Fragmentos: ${frags}`);
-        lines.push(`Trabajos (máx. ${VILLAGE_MAX_MINUTES_PER_DAY / 60} h por carta al día):`);
+        lines.push(`Trabajos (máx. ${VILLAGE_MAX_MINUTES_PER_DAY / 60} h por carta por día):`);
         lines.push(jobs);
         lines.push('');
-        lines.push('Para mandar a trabajar: /aldea <nombre> <trabajo> (ej: /aldea goku mina).');
+        lines.push('Para mandar trabajar: /aldea <nombre> <trabajo> (ej.: /aldea goku mina).');
         await ctx.reply(lines.join('\n'));
         return;
       }
@@ -677,23 +677,23 @@ export const cartasCommands: CommandDef[] = [
       const name = sanitize(ctx.args.slice(0, -1).join(' '), 100);
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
         return;
       }
       const res = assignVillageJob(ctx.db, ctx.senderJid, card.id, job);
       if (!res.ok) {
-        await ctx.reply(`Nel, wey: ${res.reason}.\n\nTrabajos: ${Object.keys(VILLAGE_JOBS).join(', ')}`);
+        await ctx.reply(`No: ${res.reason}.\n\nTrabajos: ${Object.keys(VILLAGE_JOBS).join(', ')}`);
         return;
       }
       const j = VILLAGE_JOBS[job];
       await ctx.reply(
-        `🏡 🃏 *${card.name}* se fue a ${j.label.toLowerCase()} ${j.emoji}. ${j.creditsPerHour} 🪙 + ${j.xpPerHour} XP/h (máx. 8 h/día). Cobra con /cosechar.`,
+        `🏡 🃏 *${card.name}* fue ${j.label.toLowerCase()} ${j.emoji}. ${j.creditsPerHour} 🪙 + ${j.xpPerHour} XP/h (máx. 8 h/día). Recibe con /cosechar.`,
       );
     },
   },
   {
     name: 'cosechar',
-    description: 'Cobrar lo que tus cartas ganaron trabajando en la aldea (créditos, XP de carta y fragmentos).',
+    description: 'Recibir lo que tus cartas ganaron trabajando en la aldea (créditos, XP de carta y fragmentos).',
     usage: '/cosechar',
     category: 'cartas',
     groupOnly: true,
@@ -701,12 +701,12 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const res = harvestVillage(ctx.db, ctx.senderJid);
       if (res.perCard.length === 0) {
-        await ctx.reply('No tienes cartas trabajando en la aldea, wey. Manda una con /aldea <nombre> <trabajo>.');
+        await ctx.reply('No tienes cartas trabajando en la aldea. Manda una con /aldea <nombre> <trabajo>.');
         return;
       }
       const totalMinutes = res.perCard.reduce((a, p) => a + p.minutes, 0);
       if (totalMinutes === 0) {
-        await ctx.reply('Tus cartas apenas empezaron, wey. Déjalas trabajar un rato y vuelve con /cosechar.');
+        await ctx.reply('Tus cartas mal empezaron. Deja ellas trabajar un poco y vuelve con /cosechar.');
         return;
       }
       if (res.credits > 0) {
@@ -714,11 +714,11 @@ export const cartasCommands: CommandDef[] = [
         logTransaction(ctx.db, ctx.senderJid, groupId, 'ganancia', res.credits, 'Cosecha de la aldea');
       }
       if (res.fragments > 0) addFragments(ctx.db, ctx.senderJid, res.fragments);
-      const lines: string[] = ['🌾 *¡Cosecha lista, wey!*', ''];
+      const lines: string[] = ['🌾 *Cosecha lista!*', ''];
       for (const p of res.perCard) {
         if (p.minutes === 0) continue;
-        const up = p.leveledUp > 0 ? ` · 🆙 ¡subió ${p.leveledUp} ${p.leveledUp === 1 ? 'nivel' : 'niveles'}!` : '';
-        lines.push(`• 🃏 *${p.name}* (${p.job}): ${p.minutes} min → +${p.credits} 🪙, +${p.xp} XP${up}${p.done ? ' · ya cumplió sus 8 h de hoy' : ''}`);
+        const up = p.leveledUp > 0 ? ` · 🆙 subiu ${p.leveledUp} ${p.leveledUp === 1 ? 'nivel' : 'niveles'}!` : '';
+        lines.push(`• 🃏 *${p.name}* (${p.job}): ${p.minutes} min → +${p.credits} 🪙, +${p.xp} XP${up}${p.done ? ' · ya hizo las 8 h de hoy' : ''}`);
       }
       lines.push('');
       lines.push(`💰 Total: +${res.credits} créditos${res.fragments > 0 ? ` · 💠 +${res.fragments} fragmentos` : ''}`);
@@ -728,7 +728,7 @@ export const cartasCommands: CommandDef[] = [
   },
   {
     name: 'arena',
-    description: 'Arena del grupo: ranking de poder, batallas y página web. /arena @persona para retar.',
+    description: 'Arena del grupo: ranking de poder, batallas y página web. /arena @persona para desafiar.',
     usage: '/arena [@persona]',
     category: 'cartas',
     groupOnly: true,
@@ -739,47 +739,47 @@ export const cartasCommands: CommandDef[] = [
       if (!rival) {
         const ranking = arenaRanking(ctx.db, groupId, 5);
         const battles = listArenaBattles(ctx.db, groupId, 3);
-        const lines: string[] = ['⚔️ *Arena del grupo*', ''];
+        const lines: string[] = ['⚔️ *Arena do grupo*', ''];
         if (ranking.length === 0) {
-          lines.push('Nadie tiene cartas todavía, wey. ¡Saca la primera con /rw!');
+          lines.push('Nadie tiene cartas aún. Saca la primera con /rw!');
         } else {
           lines.push('*Top de poder:*');
           ranking.forEach((r, i) => {
-            lines.push(`${i + 1}. ${displayName(ctx, r.user_jid)} — ${r.power.toLocaleString('es-MX')} de poder (${r.cards} cartas)`);
+            lines.push(`${i + 1}. ${displayName(ctx, r.user_jid)} — ${r.power.toLocaleString('es-ES')} de poder (${r.cards} cartas)`);
           });
           lines.push('');
         }
         if (battles.length > 0) {
           lines.push('*Últimas batallas:*');
           for (const b of battles) {
-            lines.push(`• ${displayName(ctx, b.winner_jid)} le ganó a ${displayName(ctx, b.loser_jid)} (${b.winner_power} vs ${b.loser_power})`);
+            lines.push(`• ${displayName(ctx, b.winner_jid)} ganó de ${displayName(ctx, b.loser_jid)} (${b.winner_power} vs ${b.loser_power})`);
           }
           lines.push('');
         }
-        lines.push('Para retar a alguien: /arena @persona (el ganador se lleva 50 créditos).');
-        lines.push(`🌐 Arena web del grupo: ${panelUrl}`);
-        lines.push('(La página vive en el panel del bot; ábrela donde corre el bot.)');
+        lines.push('Para desafiar alguien: /arena @persona (el ganador lleva 50 créditos).');
+        lines.push(`🌐 Arena web do grupo: ${panelUrl}`);
+        lines.push('(La página vive en el panel del bot; abre donde el bot está rodando.)');
         await ctx.reply(lines.join('\n'));
         return;
       }
       if (rival === ctx.senderJid) {
-        await ctx.reply('Nel, wey, no puedes pelear contra ti mismo.');
+        await ctx.reply('No, no se puede luchar contra ti mismo.');
         return;
       }
       const myPower = userPower(ctx.db, ctx.senderJid, groupId);
       const rivalPower = userPower(ctx.db, rival, groupId);
       if (myPower === 0) {
-        await ctx.reply('No tienes cartas, wey. Saca una con /rw primero.');
+        await ctx.reply('No tienes cartas. Saca una con /rw primero.');
         return;
       }
       if (rivalPower === 0) {
-        await ctx.reply(`${displayName(ctx, rival)} no tiene cartas, wey. No hay con qué pelear.`);
+        await ctx.reply(`${displayName(ctx, rival)} no tiene cartas. No tiene con lo que luchar.`);
         return;
       }
       const cd = claimCooldown(ctx.db, `arena:${ctx.senderJid}`, ARENA_COOLDOWN_MS);
       if (!cd.ok) {
         const mins = Math.ceil((cd.nextAt - Date.now()) / 60000);
-        await ctx.reply(`Tranquilo, guerrero. Tu próxima batalla es en ${mins} min.`);
+        await ctx.reply(`Espera, guerreiro. Tu próxima batalla es en ${mins} min.`);
         return;
       }
       const myRoll = myPower * (0.85 + Math.random() * 0.3);
@@ -795,21 +795,21 @@ export const cartasCommands: CommandDef[] = [
       if (prize > 0) {
         addCredits(ctx.db, loser, -prize);
         addCredits(ctx.db, winner, prize);
-        logTransaction(ctx.db, winner, groupId, 'ganancia', prize, `Ganó batalla de arena vs ${loser}`);
-        logTransaction(ctx.db, loser, groupId, 'gasto', -prize, `Perdió batalla de arena vs ${winner}`);
+        logTransaction(ctx.db, winner, groupId, 'ganancia', prize, `Ganó batalla en la arena vs ${loser}`);
+        logTransaction(ctx.db, loser, groupId, 'gasto', -prize, `Perdió batalla en la arena vs ${winner}`);
       }
       await ctx.reply(
-        `⚔️ *¡BATALLA EN LA ARENA!*\n\n` +
-        `🥊 ${displayName(ctx, ctx.senderJid)} (${myPower.toLocaleString('es-MX')} de poder) vs ${displayName(ctx, rival)} (${rivalPower.toLocaleString('es-MX')} de poder)\n\n` +
-        `🏆 *¡Ganó ${displayName(ctx, winner)}!* (${Math.round(iWin ? myRoll : rivalRoll).toLocaleString('es-MX')} vs ${Math.round(iWin ? rivalRoll : myRoll).toLocaleString('es-MX')})\n` +
-        (prize > 0 ? `💰 Se lleva ${prize} créditos de ${displayName(ctx, loser)}.` : `💰 ${displayName(ctx, loser)} no tenía feria que perder, wey.`) +
-        `\n\nMira el ranking con /arena y la página web: ${panelUrl}`,
+        `⚔️ *BATALLA EN LA ARENA!*\n\n` +
+        `🥊 ${displayName(ctx, ctx.senderJid)} (${myPower.toLocaleString('es-ES')} de poder) vs ${displayName(ctx, rival)} (${rivalPower.toLocaleString('es-ES')} de poder)\n\n` +
+        `🏆 *Ganó ${displayName(ctx, winner)}!* (${Math.round(iWin ? myRoll : rivalRoll).toLocaleString('es-ES')} vs ${Math.round(iWin ? rivalRoll : myRoll).toLocaleString('es-ES')})\n` +
+        (prize > 0 ? `💰 Se llevó ${prize} créditos de ${displayName(ctx, loser)}.` : `💰 ${displayName(ctx, loser)} no tenía créditos para perder.`) +
+        `\n\nVe el ranking con /arena y la página web: ${panelUrl}`,
       );
     },
   },
   {
     name: 'subasta',
-    description: 'Subastar una carta 10 minutos: las pujas son números sueltos en el chat.',
+    description: 'Subastar una carta por 10 minutos: los pujas son números soltos en el chat.',
     usage: '/subasta <nombre> <precio inicial>',
     category: 'cartas',
     groupOnly: true,
@@ -819,34 +819,34 @@ export const cartasCommands: CommandDef[] = [
       const price = parsePrice(ctx.args[ctx.args.length - 1]);
       const name = sanitize(ctx.args.slice(0, -1).join(' '), 100);
       if (!price || !name) {
-        await ctx.reply('Uso: /subasta <nombre> <precio inicial> (ej: /subasta goku 1000).');
+        await ctx.reply('Uso: /subasta <nombre> <precio inicial> (ej.: /subasta goku 1000).');
         return;
       }
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
         return;
       }
       if (card.favorite === 1) {
-        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. No se puede subastar.`);
+        await ctx.reply(`*${card.name}* es tu favorita, está protegida. No se puede subastar.`);
         return;
       }
       const auction = createAuction(ctx.db, groupId, ctx.senderJid, card.id, price);
       if (!auction) {
-        await ctx.reply('No se pudo crear la subasta, wey. ¿Ya hay una activa en el grupo o la carta está en venta?');
+        await ctx.reply('No se pudo crear la subasta. ¿Ya hay una activa en el grupo o la carta está a la venta?');
         return;
       }
       const img = await renderUserCard(card, ctx.senderName);
       await sendCardImage(
         ctx,
         img,
-        `🔨 *¡SUBASTA ABIERTA, WEYES!*\n\n🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 Precio inicial: ${price.toLocaleString('es-MX')} créditos\n⏰ Dura 10 minutos — termina a las ${new Date(auction.ends_at).toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit' })}\n\nPara pujar, escriban un número en el chat (mínimo +10 créditos sobre la puja actual).\nEl mejor postor se la lleva y el vendedor cobra. ¡A pujar!`,
+        `🔨 *¡SUBASTA ABIERTA, GENTE!*\n\n🃏 *${card.name}* — ${rarityLine(card)} · Nv ${card.level}\n💰 Precio inicial: ${price.toLocaleString('es-ES')} créditos\n⏰ Dura 10 minutos — termina a las ${new Date(auction.ends_at).toLocaleTimeString('es-ES', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}\n\nPara dar puja, escriban un número en el chat (mínimo +10 créditos sobre la puja actual).\nQuién dé más lleva y el vendedor recibe. ¡A pujar!`,
       );
     },
   },
   {
     name: 'mejorar',
-    description: 'Subir de nivel una carta: cuesta créditos y fragmentos, y aumenta su valor.',
+    description: 'Subir el nivel de una carta: cuesta créditos y fragmentos, y aumenta el valor de ella.',
     usage: '/mejorar <nombre>',
     category: 'cartas',
     groupOnly: true,
@@ -854,17 +854,17 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const name = sanitize(ctx.text, 100);
       if (!name) {
-        await ctx.reply('¿Qué carta mejoras, wey? Uso: /mejorar <nombre> (ej: /mejorar goku).');
+        await ctx.reply('Cuál carta mejoras? Uso: /mejorar <nombre> (ej.: /mejorar goku).');
         return;
       }
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
         return;
       }
       if (card.level >= CARD_MAX_LEVEL) {
         await ctx.reply(
-          `*${card.name}* ya está al tope (Nv ${CARD_MAX_LEVEL}), wey. Ya no sube con /mejorar — para subirle una estrella usa /despertar ${card.name}.`,
+          `*${card.name}* ya está en el top (Nv ${CARD_MAX_LEVEL}). No sube más con /mejorar — para subir una estrella usa /despertar ${card.name}.`,
         );
         return;
       }
@@ -873,16 +873,16 @@ export const cartasCommands: CommandDef[] = [
       const frags = getFragments(ctx.db, ctx.senderJid);
       if (balance < cost.credits || frags < cost.fragments) {
         await ctx.reply(
-          `No te alcanza, wey. Mejorar *${card.name}* a Nv ${card.level + 1} cuesta ${cost.credits} 🪙 y ${cost.fragments} fragmentos. Tienes ${balance} 🪙 y ${frags} fragmentos.`,
+          `No se puede. Mejorar *${card.name}* para el Nv ${card.level + 1} cuesta ${cost.credits} 🪙 y ${cost.fragments} fragmentos. Tienes ${balance} 🪙 y ${frags} fragmentos.`,
         );
         return;
       }
       addCredits(ctx.db, ctx.senderJid, -cost.credits);
       addFragments(ctx.db, ctx.senderJid, -cost.fragments);
       const upgraded = upgradeCard(ctx.db, card.id);
-      logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Mejoró carta: ${card.name} a Nv ${upgraded?.level ?? card.level + 1}`);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'gasto', -cost.credits, `Melhorou carta: ${card.name} para el Nv ${upgraded?.level ?? card.level + 1}`);
       const newValue = upgraded ? userCardValue(upgraded) : 0;
-      const caption = `🆙 *¡${card.name} subió de nivel!* Nv ${upgraded?.level} · ${'★'.repeat(upgraded?.stars ?? card.stars)}\n🪙 valor: ${newValue.toLocaleString('es-MX')} 🪙 · costó ${cost.credits} 🪙 y ${cost.fragments} fragmentos.`;
+      const caption = `🆙 *${card.name} subiu de nivel!* Nv ${upgraded?.level} · ${'★'.repeat(upgraded?.stars ?? card.stars)}\n🪙 valor: ${newValue.toLocaleString('es-ES')} 🪙 · custou ${cost.credits} 🪙 y ${cost.fragments} fragmentos.`;
       if (upgraded) {
         const img = await renderUserCard(upgraded, ctx.senderName);
         await sendCardImage(ctx, img, caption);
@@ -903,7 +903,7 @@ export const cartasCommands: CommandDef[] = [
       const chars = listCharacters(ctx.db, Math.min(page, pages), 20);
       const lines: string[] = [`📚 *Personajes* — página ${Math.min(page, pages)}/${pages} (${total} en total)`, ''];
       for (const c of chars) {
-        lines.push(`${RARITY_META[c.rarity].emoji} *${c.name}* — ${c.series} · ${c.baseValue.toLocaleString('es-MX')} 🪙`);
+        lines.push(`${RARITY_META[c.rarity].emoji} *${c.name}* — ${c.series} · ${c.baseValue.toLocaleString('es-ES')} 🪙`);
       }
       lines.push('');
       lines.push(pages > 1 ? `Usa /personajes ${Math.min(page + 1, pages)} para ver más.` : '');
@@ -912,7 +912,7 @@ export const cartasCommands: CommandDef[] = [
   },
   {
     name: 'favorita',
-    description: 'Proteger una carta: tu favorita no se puede robar, vender ni regalar.',
+    description: 'Proteger una carta: tu favorita no se puede robar, vender ni dar.',
     usage: '/favorita <nombre>',
     category: 'cartas',
     groupOnly: true,
@@ -922,30 +922,30 @@ export const cartasCommands: CommandDef[] = [
       if (!name) {
         const fav = getFavorite(ctx.db, ctx.senderJid, groupId);
         if (!fav) {
-          await ctx.reply('No tienes favorita todavía, wey. Uso: /favorita <nombre>.');
+          await ctx.reply('No tienes favorita aún. Uso: /favorita <nombre>.');
           return;
         }
-        await ctx.reply(`❤️ Tu favorita es *${fav.name}* (Nv ${fav.level}). Está protegida: nadie te la puede robar ni la puedes vender.`);
+        await ctx.reply(`❤️ Tu favorita es *${fav.name}* (Nv ${fav.level}). Está protegida: nadie puede robar ni puedes vender.`);
         return;
       }
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
         return;
       }
       const current = getFavorite(ctx.db, ctx.senderJid, groupId);
       if (current && current.id === card.id) {
         clearFavorite(ctx.db, ctx.senderJid, card.id);
-        await ctx.reply(`Listo, wey. *${card.name}* ya no es tu favorita: ahora sí se puede robar, vender o regalar.`);
+        await ctx.reply(`Listo. *${card.name}* ya no es tu favorita: ahora se puede robar, vender o dar.`);
         return;
       }
       setFavorite(ctx.db, ctx.senderJid, card.id);
-      await ctx.reply(`❤️ *${card.name}* ahora es tu carta favorita, wey.\nEstá protegida: no se puede robar con /secuestrar, ni vender, ni regalar, ni subastar.`);
+      await ctx.reply(`❤️ *${card.name}* ahora es tu carta favorita.\nEstá protegida: no se puede robar con /secuestrar, ni vender, ni dar, ni subastar.`);
     },
   },
   {
     name: 'liberar',
-    description: 'Vender una carta al banco por el 50% de su valor.',
+    description: 'Vender una carta para el banco por 50% del valor.',
     usage: '/liberar <nombre>',
     category: 'cartas',
     groupOnly: true,
@@ -953,55 +953,55 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const name = sanitize(ctx.text, 100);
       if (!name) {
-        await ctx.reply('¿Qué carta liberas, wey? Uso: /liberar <nombre> (ej: /liberar yamcha).');
+        await ctx.reply('Cuál carta liberas? Uso: /liberar <nombre> (ej.: /liberar yamcha).');
         return;
       }
       const card = findUserCardByName(ctx.db, ctx.senderJid, groupId, name);
       if (!card) {
-        await ctx.reply(`Nel, no tienes a "${name}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${name}" en ese grupo.`);
         return;
       }
       if (card.favorite === 1) {
-        await ctx.reply(`*${card.name}* es tu favorita, wey, está protegida. No se puede liberar.`);
+        await ctx.reply(`*${card.name}* es tu favorita, está protegida. No se puede liberar.`);
         return;
       }
       if (card.on_sale === 1) {
-        await ctx.reply(`*${card.name}* está en venta o en subasta, wey. Quítala primero.`);
+        await ctx.reply(`*${card.name}* está a la venta o en subasta. Saca ella primero.`);
         return;
       }
       const res = releaseCard(ctx.db, card.id);
       if (!res) {
-        await ctx.reply('No se pudo liberar esa carta, wey.');
+        await ctx.reply('No dio para liberar esa carta.');
         return;
       }
       const balance = addCredits(ctx.db, ctx.senderJid, res.paid);
-      logTransaction(ctx.db, ctx.senderJid, groupId, 'ganancia', res.paid, `Liberó carta: ${card.name}`);
+      logTransaction(ctx.db, ctx.senderJid, groupId, 'ganancia', res.paid, `Liberou carta: ${card.name}`);
       await ctx.reply(
-        `💸 *Carta liberada, wey.*\n\n🃏 *${card.name}* valía ${res.value.toLocaleString('es-MX')} créditos y el banco te pagó *${res.paid} créditos* (50%).\n💰 Saldo actual: ${balance} créditos.`,
+        `💸 *Carta liberada.*\n\n🃏 *${card.name}* valía ${res.value.toLocaleString('es-ES')} créditos y el banco te pagó *${res.paid} créditos* (50%).\n💰 Saldo actual: ${balance} créditos.`,
       );
     },
   },
   {
     name: 'cambio',
     description: 'Proponer un intercambio de cartas: el otro acepta con /aceptarcambio <código>.',
-    usage: '/cambio @persona <tu carta> por <su carta> [créditos que tú le das]',
+    usage: '/cambio @persona <tu carta> por <carta de él> [créditos que das]',
     category: 'cartas',
     groupOnly: true,
     handler: async (ctx) => {
       const groupId = ctx.groupId as string;
       const to = targetJid(ctx);
       if (!to) {
-        await ctx.reply('¿Con quién cambias, wey? Uso: /cambio @persona <tu carta> por <su carta> [créditos].');
+        await ctx.reply('Con quién cambias? Uso: /cambio @persona <tu carta> por <carta de él> [créditos].');
         return;
       }
       if (to === ctx.senderJid) {
-        await ctx.reply('Nel, wey, no puedes cambiar contigo mismo.');
+        await ctx.reply('No, no se puede intercambiar contigo mismo.');
         return;
       }
       const rest = sanitize(ctx.text.replace(/@\d{6,20}/g, '').trim(), 200);
       const m = rest.match(/^(.+?)\s+por\s+(.+)$/i);
       if (!m) {
-        await ctx.reply('Uso: /cambio @persona <tu carta> por <su carta> [créditos] (ej: /cambio @juan goku por vegeta 100).');
+        await ctx.reply('Uso: /cambio @persona <tu carta> por <carta de él> [créditos] (ej.: /cambio @juan goku por vegeta 100).');
         return;
       }
       const myName = m[1].trim();
@@ -1014,25 +1014,25 @@ export const cartasCommands: CommandDef[] = [
       }
       const myCard = findUserCardByName(ctx.db, ctx.senderJid, groupId, myName);
       if (!myCard) {
-        await ctx.reply(`Nel, no tienes a "${myName}" en este grupo, wey.`);
+        await ctx.reply(`No, no tienes "${myName}" en ese grupo.`);
         return;
       }
       const theirCard = findUserCardByName(ctx.db, to, groupId, theirPart);
       if (!theirCard) {
-        await ctx.reply(`${displayName(ctx, to)} no tiene a "${theirPart}" en este grupo, wey.`);
+        await ctx.reply(`${displayName(ctx, to)} no tiene "${theirPart}" en ese grupo.`);
         return;
       }
       if (credits > 0 && getCredits(ctx.db, ctx.senderJid) < credits) {
-        await ctx.reply(`No te alcanza, wey: quieres dar ${credits} créditos y tienes ${getCredits(ctx.db, ctx.senderJid)}.`);
+        await ctx.reply(`No se puede: quieres dar ${credits} créditos y tiene ${getCredits(ctx.db, ctx.senderJid)}.`);
         return;
       }
       const code = createTrade(ctx.db, groupId, ctx.senderJid, to, myCard.id, theirCard.id, credits);
       if (!code) {
-        await ctx.reply('No se pudo crear el cambio, wey. ¿Una de las cartas es favorita o está en venta?');
+        await ctx.reply('No se pudo crear el intercambio. Una de las cartas es favorita o está a la venta?');
         return;
       }
       await ctx.reply(
-        `🔄 *¡Propuesta de cambio!*\n\n${ctx.senderName} ofrece 🃏 *${myCard.name}* (Nv ${myCard.level}) por 🃏 *${theirCard.name}* (Nv ${theirCard.level}) de ${displayName(ctx, to)}` +
+        `🔄 *Propuesta de intercambio!*\n\n${ctx.senderName} ofrece 🃏 *${myCard.name}* (Nv ${myCard.level}) por 🃏 *${theirCard.name}* (Nv ${theirCard.level}) de ${displayName(ctx, to)}` +
           (credits > 0 ? ` + ${credits} créditos` : '') +
           `.\n\n🔑 Código: \`${code}\` (vence en 10 min)\n${displayName(ctx, to)}, acepta con /aceptarcambio ${code}`,
       );
@@ -1048,70 +1048,70 @@ export const cartasCommands: CommandDef[] = [
       const groupId = ctx.groupId as string;
       const code = sanitize(ctx.args[0] ?? '', 20).toUpperCase();
       if (!code) {
-        await ctx.reply('Uso: /aceptarcambio <código> (ej: /aceptarcambio AB12).');
+        await ctx.reply('Uso: /aceptarcambio <código> (ex: /aceptarcambio AB12).');
         return;
       }
       const trade = getTrade(ctx.db, code);
       if (!trade) {
-        await ctx.reply(`Nel, no hay ningún cambio con el código \`${code}\`, wey.`);
+        await ctx.reply(`No, no hay ningún intercambio con el código \`${code}\`.`);
         return;
       }
       if (trade.credits > 0 && getCredits(ctx.db, trade.from_jid) < trade.credits) {
-        await ctx.reply(`Nel, wey: ${displayName(ctx, trade.from_jid)} ya no tiene los ${trade.credits} créditos del trato.`);
+        await ctx.reply(`No: ${displayName(ctx, trade.from_jid)} ya no tiene los ${trade.credits} créditos del trato.`);
         return;
       }
       const res = acceptTrade(ctx.db, code, ctx.senderJid);
       if (!res.ok) {
-        await ctx.reply(`Nel, wey: ${res.reason}.`);
+        await ctx.reply(`No: ${res.reason}.`);
         return;
       }
       if (trade.credits > 0) {
         addCredits(ctx.db, trade.from_jid, -trade.credits);
         addCredits(ctx.db, trade.to_jid, trade.credits);
-        logTransaction(ctx.db, trade.from_jid, groupId, 'gasto', -trade.credits, `Cambio ${code}: créditos al otro`);
-        logTransaction(ctx.db, trade.to_jid, groupId, 'ganancia', trade.credits, `Cambio ${code}: créditos recibidos`);
+        logTransaction(ctx.db, trade.from_jid, groupId, 'gasto', -trade.credits, `Intercambio ${code}: créditos para el otro`);
+        logTransaction(ctx.db, trade.to_jid, groupId, 'ganancia', trade.credits, `Intercambio ${code}: créditos recibidos`);
       }
       const myCard = getUserCard(ctx.db, trade.to_card_id);
       const theirCard = getUserCard(ctx.db, trade.from_card_id);
       await ctx.reply(
-        `🔄 *¡Cambio hecho, weyes!*\n\n${displayName(ctx, trade.from_jid)} ahora tiene 🃏 *${myCard?.name ?? '???'}* y ${displayName(ctx, trade.to_jid)} tiene 🃏 *${theirCard?.name ?? '???'}*` +
+        `🔄 *¡Intercambio hecho, gente!*\n\n${displayName(ctx, trade.from_jid)} ahora tiene 🃏 *${myCard?.name ?? '???'}* y ${displayName(ctx, trade.to_jid)} tiene 🃏 *${theirCard?.name ?? '???'}*` +
           (trade.credits > 0 ? ` + ${trade.credits} créditos` : '') +
-          `.\n¡Trato justo, compas!`,
+          `.\nTrato justo, gente!`,
       );
     },
   },
 ];
 
 /**
- * Pujas de subasta: un número suelto en el chat es una puja si hay una
- * subasta activa en el grupo. Devuelve true si el mensaje era una puja.
+ * Pujas de subasta: un número suelto en el chat es un puja se tiene un
+ * subasta activo en el grupo. Devuelve true se la mensaje era un puja.
  */
 export async function handleAuctionBid(ctx: CommandContext, text: string): Promise<boolean> {
   if (!ctx.groupId || !/^\d+$/.test(text.trim())) return false;
   const auction = getActiveAuction(ctx.db, ctx.groupId);
   if (!auction) return false;
-  // Cerrar primero si ya venció (la puja llega tarde).
+  // Cierra primero se ya venció (el puja llega tarde).
   await settleAuctions(ctx);
   const active = getActiveAuction(ctx.db, ctx.groupId);
-  if (!active || active.id !== auction.id) return true; // se cerró con la puja
+  if (!active || active.id !== auction.id) return true; // fechou con el puja
   const amount = Number.parseInt(text.trim(), 10);
   if (getCredits(ctx.db, ctx.senderJid) < amount) {
-    await ctx.reply(`Nel, wey: quieres pujar ${amount} créditos y no te alcanza. Gana feria primero.`);
+    await ctx.reply(`No: quieres dar puja de ${amount} créditos y no se puede. Gana créditos primero.`);
     return true;
   }
   const res = placeBid(ctx.db, active.id, ctx.senderJid, amount);
   if (!res.ok) {
-    await ctx.reply(`Nel, wey: ${res.reason}.`);
+    await ctx.reply(`No: ${res.reason}.`);
     return true;
   }
   const minsLeft = Math.max(0, Math.ceil((active.ends_at - Date.now()) / 60000));
   await ctx.reply(
-    `🔨 *¡Puja registrada!*\n\n${ctx.senderName} pujó *${amount.toLocaleString('es-MX')} créditos* por 🃏 *${active.name}*.\nQuedan ~${minsLeft} min de subasta.`,
+    `🔨 *Puja registrado!*\n\n${ctx.senderName} dio puja de *${amount.toLocaleString('es-ES')} créditos* por 🃏 *${active.name}*.\nFaltam ~${minsLeft} min de subasta.`,
   );
   return true;
 }
 
-/** ¿Hay una subasta activa en el grupo? (para el router, antes de llamar al hook). */
+/** Tiene un subasta activo en el grupo? (para el router, antes de chamar el hook). */
 export function hasActiveAuction(db: CommandContext['db'], groupId: string): boolean {
   return getActiveAuction(db, groupId) !== null;
 }

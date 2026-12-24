@@ -80,7 +80,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
     const senderName = msg.pushName ?? senderJid.split('@')[0];
     const text = messageText(msg);
 
-    // El otro bot del grupo (FMA) usa el prefijo '.'. EL JEFE solo usa '/':
+    // El otro bot del grupo (FMA) usa el prefijo '.'. CHAKA BOT solo usa '/':
     // ignorar por completo los mensajes que empiezan con '.' para que los dos
     // bots no disparen juntos (ni comandos, ni IA, ni autorespuestas, ni moderación).
     if (text.trim().startsWith('.')) return;
@@ -129,7 +129,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
       if (afkRow && !isAfkCmd) {
         clearAfk(db, groupId, senderJid);
         await sock.sendMessage(chatId, {
-          text: `👋 ¡Órale, @${senderJid.split('@')[0]} volvió! Ya no está AFK${afkRow.reason && afkRow.reason !== 'sin motivo' ? ` (estaba: ${afkRow.reason})` : ''}.`,
+          text: `👋 ¡Hey, @${senderJid.split('@')[0]} volvió! Ya no está AFK${afkRow.reason && afkRow.reason !== 'sin motivo' ? ` (estaba: ${afkRow.reason})` : ''}.`,
           mentions: [senderJid],
         });
       }
@@ -172,7 +172,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
                 await sock.sendMessage(chatId, { delete: msg.key });
               } catch { /* no se pudo borrar */ }
             }
-            await ctx.reply(`Órale @${senderJid.split('@')[0]}, bájale al spam, wey. Aquí no se vale inundar el grupo.`);
+            await ctx.reply(`Hey @${senderJid.split('@')[0]}, para con el spam. Aquí no se puede inundar el grupo.`);
             return;
           }
         }
@@ -185,7 +185,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
               await sock.sendMessage(chatId, { delete: msg.key });
             } catch { /* no se pudo borrar */ }
           }
-          await ctx.reply(`Nel, @${senderJid.split('@')[0]}. En este grupo no se permiten enlaces, wey.`);
+          await ctx.reply(`No, @${senderJid.split('@')[0]}. En ese grupo no puede link.`);
           return;
         }
 
@@ -199,7 +199,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
                 await sock.sendMessage(chatId, { delete: msg.key });
               } catch { /* no se pudo borrar */ }
             }
-            await ctx.reply(`Nel, @${senderJid.split('@')[0]}. La palabra "${banned}" está prohibida en este grupo, wey.`);
+            await ctx.reply(`No, @${senderJid.split('@')[0]}. La palabra "${banned}" es proibida en ese grupo.`);
             return;
           }
         }
@@ -208,7 +208,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
         if (settings.xpEnabled) {
           const gained = grantMessageXp(db, senderJid, senderName);
           if (gained?.leveledUp) {
-            await ctx.send(`🎉 ¡Órale, @${senderJid.split('@')[0]}! Subiste al *nivel ${gained.level}*. ¡Sigue así, crack!`);
+            await ctx.send(`🎉 ¡Hey, @${senderJid.split('@')[0]}! Subiste al *nivel ${gained.level}*. ¡Sigue así, crack!`);
           }
         }
       }
@@ -216,7 +216,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
 
     // ---- Antiporno automático (Lote 6) ----
     // Solo si un admin lo activó (/activar antiporno on) y hay clave de IA.
-    // Sin clave no se revisa nada (y nunca se inventa una detección).
+    // Sin clave en el se revisa nada (y nunca se inventa una detección).
     if (
       groupId &&
       isGroupEnabled(db, groupId) &&
@@ -239,7 +239,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
                 await sock.sendMessage(chatId, { delete: msg.key });
               } catch { /* no se pudo borrar */ }
             }
-            await ctx.reply(`🔞 Nel, @${senderJid.split('@')[0]}. Esa imagen es contenido explícito y no va en este grupo, wey. La borré. Si fue un error, un admin puede marcarla con /noporn.`);
+            await ctx.reply(`🔞 No, @${senderJid.split('@')[0]}. Esa imagen es conteúdo explícito y no cabe en ese grupo. Apaguei. Se fue erro, un admin marca con /noporn.`);
             return;
           }
         }
@@ -253,7 +253,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
     if (parsed) {
       const def = getCommand(parsed.name);
       if (!def) {
-        await ctx.reply(`Nel, ese comando no existe, wey. Escribe ${config.commandPrefix}menu para ver los que sí hay.`);
+        await ctx.reply(`No, ese comando no existe. Escribe ${config.commandPrefix}menu para ver los que tiene.`);
         return;
       }
 
@@ -265,25 +265,25 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
       // Comando apagado en este grupo desde el panel (Lote 8). /activar y
       // /desactivar nunca se pueden apagar (el panel los protege).
       if (groupId && isCommandDisabled(db, groupId, def.name)) {
-        await ctx.reply('Nel, wey. Ese comando está desactivado en este grupo por un admin. Se vuelve a prender desde el panel de EL JEFE.');
+        await ctx.reply('No. Ese comando está apagado en ese grupo por un admin. Activa de nuevo en el panel del CHAKA BOT.');
         return;
       }
 
       if (def.groupOnly && !isGroup) {
-        await ctx.reply('Ese comando solo funciona en grupos, wey.');
+        await ctx.reply('Ese comando solo funciona en grupos.');
         return;
       }
       if (def.adminOnly && isGroup && !isSenderAdmin) {
-        await ctx.reply('Nel, compa. Ese comando es solo para administradores del grupo.');
+        await ctx.reply('No. Ese comando es solo para los administradores del grupo.');
         return;
       }
       if (def.requiresBotAdmin && isGroup && !isBotAdmin) {
-        await ctx.reply('No puedo hacer eso porque no soy admin del grupo. Háganme admin primero.');
+        await ctx.reply('No consigo hacer eso porque no soy admin del grupo. Me hace admin primero.');
         return;
       }
 
       if (!commandRateLimiter.allow(`${senderJid}:${def.name}`)) {
-        await ctx.reply('Tranquilo, wey, me estás spameando comandos. Espera un minuto.');
+        await ctx.reply('Espera, estás floodando comando. Espera un minuto.');
         return;
       }
 
@@ -298,7 +298,7 @@ export async function handleIncomingMessage(deps: RouterDeps, msg: WAMessage): P
         const e = err as Error;
         log.error({ err, command: def.name }, 'Error ejecutando comando');
         recordError(`Comando /${def.name}: ${e.message}`);
-        await ctx.reply('Alv, algo se me atoró con ese comando. Inténtalo de nuevo.');
+        await ctx.reply('Uy, salió mal con ese comando. Inténtalo de nuevo.');
       }
       return;
     }

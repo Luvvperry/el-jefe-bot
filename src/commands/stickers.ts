@@ -34,7 +34,7 @@ async function handleSticker(ctx: Parameters<CommandDef['handler']>[0]): Promise
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media) {
     await ctx.reply(
-      'nel, wey. para un sticker necesito una imagen: respóndela con /sticker.',
+      'no. para un sticker necesito de una imagen: responde ella con /sticker.',
     );
     return;
   }
@@ -44,21 +44,21 @@ async function handleSticker(ctx: Parameters<CommandDef['handler']>[0]): Promise
     return;
   }
   if (media.kind !== 'image') {
-    await ctx.reply('Eso no me sirve para sticker, compa. Manda una imagen (JPG, PNG o WEBP).');
+    await ctx.reply('Eso no serve para sticker. Manda una imagen (JPG, PNG o WEBP).');
     return;
   }
   if (media.buffer.length > ctx.config.maxImageBytes) {
-    await ctx.reply('Esa imagen está muy pesada, wey (máx. 10 MB). Manda una más ligera.');
+    await ctx.reply('Esa imagen está mucho pesada (máx. 10 MB). Manda una más leve.');
     return;
   }
   const ok = await isSupportedImage(media.buffer);
   if (!ok) {
-    await ctx.reply('No reconocí ese formato de imagen. Prueba con JPG, PNG o WEBP.');
+    await ctx.reply('No reconocí ese formato de imagen. Intenta JPG, PNG o WEBP.');
     return;
   }
   try {
     let sticker = await imageToSticker(media.buffer);
-    // /wm: aplica a firma do usuário no sticker, se definida.
+    // /wm: aplica la firma del usuario en el sticker, se definida.
     const sig = getStickerSignature(ctx.db, ctx.senderJid);
     if (sig) sticker = await applySignatureStatic(sticker, sig);
     await ctx.sock.sendMessage(ctx.chatId, { sticker }, { quoted: ctx.msg });
@@ -66,7 +66,7 @@ async function handleSticker(ctx: Parameters<CommandDef['handler']>[0]): Promise
     incrementCounter(ctx.db, 'stickers_created');
   } catch (err) {
     log.error({ err }, 'Error creando sticker');
-    await ctx.reply('No pude convertir esa imagen a sticker, wey. Prueba con otra.');
+    await ctx.reply('No conseguí convertir esa imagen en sticker. Intenta otra.');
   }
 }
 
@@ -76,21 +76,21 @@ async function handleAnimated(ctx: Parameters<CommandDef['handler']>[0], buffer?
   if (!inputBuffer) {
     const media = await downloadQuotedOrOwnMedia(ctx);
     if (!media || (media.kind !== 'video' && media.kind !== 'document')) {
-      await ctx.reply('para un sticker animado necesito un GIF o video corto: /stickeranimado.');
+      await ctx.reply('para un sticker animado necesito de un GIF o video corto: /stickeranimado.');
       return;
     }
     inputBuffer = media.buffer;
     inputMime = media.mime;
   }
   if (inputBuffer.length > ctx.config.maxVideoBytes) {
-    await ctx.reply('Ese video está muy pesado, wey (máx. 16 MB). Manda uno más corto.');
+    await ctx.reply('Ese video está demasiado pesado (máx. 16 MB). Manda uno más corto.');
     return;
   }
   const inputPath = tempFile(ctx.config.tempDir, extFromMime(inputMime ?? 'video/mp4'));
   fs.writeFileSync(inputPath, inputBuffer);
   try {
     const result = await mediaToAnimatedSticker(inputPath, ctx.config.tempDir);
-    // /wm: aplica a firma do usuário no sticker animado, se definida.
+    // /wm: aplica la firma del usuario en el sticker animado, se definida.
     const sig = getStickerSignature(ctx.db, ctx.senderJid);
     let outFile = result.file;
     if (sig) {
@@ -106,11 +106,11 @@ async function handleAnimated(ctx: Parameters<CommandDef['handler']>[0], buffer?
     bump('stickersCreated');
     incrementCounter(ctx.db, 'stickers_created');
     if (result.trimmed) {
-      await ctx.reply('ojo, wey: los animados son de máx. 6 s, recorté tu video.');
+      await ctx.reply('ó: los animados son de 6 s como máx., corté tu video.');
     }
   } catch (err) {
     log.error({ err }, 'Error creando sticker animado');
-    await ctx.reply('No pude hacer el sticker animado. Prueba con un GIF o video más corto (máx. 6 s).');
+    await ctx.reply('No conseguí hacer el sticker animado. Intenta un GIF o video más corto (máx. 6 s).');
   } finally {
     safeUnlink(inputPath);
   }
@@ -120,7 +120,7 @@ async function handleAudio30(ctx: Parameters<CommandDef['handler']>[0]): Promise
   const media = await downloadQuotedOrOwnMedia(ctx);
   if (!media || media.kind !== 'audio') {
     await ctx.reply(
-      'para el audio30 necesito un audio (máx. 30 s): respóndelo con /audio30.',
+      'para el audio30 necesito de un audio (máx. 30 s): responde él con /audio30.',
     );
     return;
   }
@@ -138,7 +138,7 @@ async function handleAudio30(ctx: Parameters<CommandDef['handler']>[0]): Promise
     incrementCounter(ctx.db, 'sound_stickers');
   } catch (err) {
     log.error({ err }, 'Error en audio30');
-    await ctx.reply('No pude armar tu sticker con sonido, wey. Manda otro audio (máx. 30 s).');
+    await ctx.reply('No conseguí montar tu sticker con sonido. Manda otro audio (máx. 30 s).');
   } finally {
     safeUnlink(audioPath);
     if (cover) safeUnlink(cover);
@@ -149,43 +149,43 @@ export const stickerCommands: CommandDef[] = [
   {
     name: 'sticker',
     aliases: ['s'],
-    description: 'Convertir una imagen en sticker (responde a la imagen).',
-    usage: '/sticker (respondiendo a una imagen)',
+    description: 'Vira una imagen en sticker (responde la imagen).',
+    usage: '/sticker (respondiendo una imagen)',
     category: 'stickers',
     handler: handleSticker,
   },
   {
     name: 'toimg',
-    description: 'Convertir un sticker en imagen.',
-    usage: '/toimg (respondiendo a un sticker)',
+    description: 'Vira un sticker en imagen.',
+    usage: '/toimg (respondiendo un sticker)',
     category: 'stickers',
     handler: async (ctx) => {
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media || media.kind !== 'sticker') {
-        await ctx.reply('Responde a un sticker con /toimg para convertirlo en imagen, wey.');
+        await ctx.reply('Responde un sticker con /toimg para virar imagen.');
         return;
       }
       try {
         const png = await stickerToPng(media.buffer);
         await ctx.sock.sendMessage(ctx.chatId, { image: png, caption: 'Aquí está tu sticker como imagen 🖼️' }, { quoted: ctx.msg });
       } catch {
-        await ctx.reply('No pude convertir ese sticker a imagen.');
+        await ctx.reply('No conseguí virar ese sticker en imagen.');
       }
     },
   },
   {
     name: 'tomedia',
-    description: 'Descargar el medio citado y reenviarlo como archivo.',
-    usage: '/tomedia (respondiendo a una foto, video, audio o sticker)',
+    description: 'Baja la mídia citada y reenvia como archivo.',
+    usage: '/tomedia (respondiendo una foto, video, audio o sticker)',
     category: 'stickers',
     handler: async (ctx) => {
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media) {
-        await ctx.reply('Responde a una foto, video, audio o sticker con /tomedia, wey.');
+        await ctx.reply('Responde una foto, video, audio o sticker con /tomedia.');
         return;
       }
       const ext = extFromMime(media.mime);
-      const fileName = media.fileName ?? `el-jefe-media${ext}`;
+      const fileName = media.fileName ?? `chaka-media${ext}`;
       try {
         if (media.kind === 'image') {
           await ctx.sock.sendMessage(ctx.chatId, { document: media.buffer, fileName, mimetype: media.mime }, { quoted: ctx.msg });
@@ -198,19 +198,19 @@ export const stickerCommands: CommandDef[] = [
           await ctx.sock.sendMessage(ctx.chatId, { document: png, fileName: 'sticker.png', mimetype: 'image/png' }, { quoted: ctx.msg });
         }
       } catch {
-        await ctx.reply('No pude reenviar ese archivo, wey.');
+        await ctx.reply('No conseguí reenviar ese archivo.');
       }
     },
   },
   {
     name: 'stickertexto',
-    description: 'Crear un sticker con texto.',
+    description: 'Cria un sticker con texto.',
     usage: '/stickertexto [texto]',
     category: 'stickers',
     handler: async (ctx) => {
       const text = sanitize(ctx.text, 120);
       if (!text) {
-        await ctx.reply('Escribe el texto, wey. Uso: /stickertexto HOLA GRUPO');
+        await ctx.reply('Escribe el texto. Uso: /stickertexto HOLA GRUPO');
         return;
       }
       try {
@@ -219,14 +219,14 @@ export const stickerCommands: CommandDef[] = [
         bump('stickersCreated');
         incrementCounter(ctx.db, 'stickers_created');
       } catch {
-        await ctx.reply('No pude hacer ese sticker de texto.');
+        await ctx.reply('No conseguí hacer ese sticker de texto.');
       }
     },
   },
   {
     name: 'stickeranimado',
-    description: 'Convertir un GIF o video corto en sticker animado (máx. 6 s).',
-    usage: '/stickeranimado (respondiendo a un GIF o video)',
+    description: 'Vira un GIF o video corto en sticker animado (máx. 6 s).',
+    usage: '/stickeranimado (respondiendo un GIF o video)',
     category: 'stickers',
     handler: async (ctx) => handleAnimated(ctx),
   },
@@ -234,35 +234,35 @@ export const stickerCommands: CommandDef[] = [
     name: 'audio30',
     aliases: ['stickerconaudio'],
     description: 'Audio de hasta 30 s + imagen = sticker con sonido de verdad.',
-    usage: '/audio30 (respondiendo a un audio o nota de voz)',
+    usage: '/audio30 (respondiendo un audio o nota de voz)',
     category: 'stickers',
     handler: handleAudio30,
   },
   {
     name: 'pack',
-    description: 'Crear y gestionar packs de stickers.',
-    usage: '/pack crear <nombre> | /pack listar | /pack ver <id> | /pack agregar <id> (respondiendo a un sticker)',
+    description: 'Cria e gerencia packs de stickers.',
+    usage: '/pack crear <nombre> | /pack listar | /pack ver <id> | /pack agregar <id> (respondiendo un sticker)',
     category: 'stickers',
     handler: async (ctx) => {
       const sub = ctx.args[0]?.toLowerCase();
       if (sub === 'crear') {
         const name = sanitize(ctx.args.slice(1).join(' '), 60);
         if (!name) {
-          await ctx.reply('Ponle nombre al pack, wey. Uso: /pack crear Los chidos');
+          await ctx.reply('Dale un nombre al pack. Uso: /pack crear Los bravos');
           return;
         }
         const id = createPack(ctx.db, name, ctx.senderJid, ctx.groupId);
-        await ctx.reply(`pack *${name}* creado (ID ${id}) 🎨 · agrega stickers con /pack agregar ${id}`);
+        await ctx.reply(`pack *${name}* criado (ID ${id}) 🎨 · adiciona stickers com /pack agregar ${id}`);
         return;
       }
       if (sub === 'listar' || sub === 'lista' || !sub) {
         const packs = listPacks(ctx.db, ctx.senderJid);
         if (packs.length === 0) {
-          await ctx.reply('No tienes packs todavía. Crea uno con: /pack crear <nombre>');
+          await ctx.reply('No tienes packs aún. Cria un con: /pack crear <nombre>');
           return;
         }
-        const lines = packs.map((p) => `• #${p.id} *${p.name}* — ${p.items} stickers (${p.category ?? 'general'})`);
-        await ctx.reply(`*Tus packs de stickers:*\n\n${lines.join('\n')}\n\nPara ver uno: /pack ver <id>`);
+        const lines = packs.map((p) => `• #${p.id} *${p.name}* — ${p.items} stickers (${p.category ?? 'geral'})`);
+        await ctx.reply(`*Tus packs de stickers:*\n\n${lines.join('\n')}\n\nPara ver un: /pack ver <id>`);
         return;
       }
       if (sub === 'agregar') {
@@ -273,14 +273,14 @@ export const stickerCommands: CommandDef[] = [
         }
         const media = await downloadQuotedOrOwnMedia(ctx);
         if (!media || (media.kind !== 'sticker' && media.kind !== 'image')) {
-          await ctx.reply('Responde a un sticker o imagen con /pack agregar <id>, wey.');
+          await ctx.reply('Responde un sticker o imagen con /pack agregar <id>.');
           return;
         }
         try {
           let sticker = media.buffer;
           if (media.kind === 'image') sticker = await imageToSticker(media.buffer);
           const saved = saveStickerToPack(ctx.db, ctx.config.dataDir, packId, sticker);
-          await ctx.reply(`Sticker guardado en el pack #${packId} ✅`);
+          await ctx.reply(`Sticker salvo no pack #${packId} ✅`);
           void saved;
         } catch (err) {
           await ctx.reply(err instanceof Error ? err.message : 'No pude guardar el sticker en ese pack.');
@@ -295,10 +295,10 @@ export const stickerCommands: CommandDef[] = [
         }
         const files = getPackFiles(ctx.db, packId);
         if (files.length === 0) {
-          await ctx.reply('Ese pack no existe o está vacío, wey.');
+          await ctx.reply('Ese pack no existe o está vacío.');
           return;
         }
-        await ctx.reply(`Mando los ${files.length} stickers del pack #${packId}:`);
+        await ctx.reply(`Mandando os ${files.length} stickers do pack #${packId}:`);
         for (const f of files.slice(0, 10)) {
           try {
             await ctx.sock.sendMessage(ctx.chatId, { sticker: fs.readFileSync(f) });
@@ -307,7 +307,7 @@ export const stickerCommands: CommandDef[] = [
           }
         }
         if (files.length > 10) {
-          await ctx.reply(`...y ${files.length - 10} más. El pack es grande, wey.`);
+          await ctx.reply(`...y más ${files.length - 10}. El pack es grande.`);
         }
         return;
       }

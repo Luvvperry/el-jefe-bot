@@ -294,7 +294,7 @@ test('lote6: riesgo on/off y patrulla con caso y botín (roles inyectados, sin a
   assert.deepEqual(investigateCase(db, GROUP, cases[0].code, true), { ok: false, reason: 'Ese caso ya está cerrado.' });
   assert.deepEqual(claimLoot(db, GROUP, A), { total: 120, count: 1 });
   assert.deepEqual(claimLoot(db, GROUP, A), { total: 0, count: 0 });
-  assert.deepEqual(investigateCase(db, GROUP, 'POL-ZZZZ'), { ok: false, reason: 'Ese código no existe, wey. Revisa /casos.' });
+  assert.deepEqual(investigateCase(db, GROUP, 'POL-ZZZZ'), { ok: false, reason: 'Ese código no existe. Revisa /casos.' });
 });
 
 test('lote6: blindaje dura 12 h y vence', () => {

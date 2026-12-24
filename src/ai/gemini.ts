@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI, type GenerativeModel } from '@google/generative-ai';
-import { JEFE_SYSTEM_PROMPT, SUMMARIZE_PROMPT, TRANSLATE_PROMPT, TRANSCRIBE_PROMPT, EXPLAIN_MEME_PROMPT, PROMPT_GENERATION_INSTRUCTION } from './prompts';
+import { CHAKA_SYSTEM_PROMPT, SUMMARIZE_PROMPT, TRANSLATE_PROMPT, TRANSCRIBE_PROMPT, EXPLAIN_MEME_PROMPT, PROMPT_GENERATION_INSTRUCTION } from './prompts';
 
 export interface AiClient {
   /** ¿Hay clave configurada? */
@@ -19,7 +19,7 @@ export interface AiClient {
   /**
    * Clasificación antiporno por visión: 'explicit' si la imagen muestra
    * contenido sexual explícito, 'safe' si no, 'unknown' si no se pudo
-   * decidir (sin clave o error). Nunca inventa: sin clave devuelve 'unknown'.
+   * decidir (sin clave el error). Nunca inventa: sin clave devuelve 'unknown'.
    */
   checkExplicit: (image: Buffer, mimeType: string) => Promise<'explicit' | 'safe' | 'unknown'>;
 }
@@ -30,7 +30,7 @@ function clean(text: string): string {
   return text.trim().slice(0, 4000);
 }
 
-/** Cliente de Gemini. Si no hay clave, devuelve un cliente "no disponible" que nunca inventa respuestas. */
+/** Cliente de Gemini. Si en el hay clave, devuelve un cliente "en el disponible" que nunca inventa respuestas. */
 export function createAiClient(geminiApiKey: string | null): AiClient {
   if (!geminiApiKey) {
     const unavailable = async (): Promise<never> => {
@@ -51,9 +51,9 @@ export function createAiClient(geminiApiKey: string | null): AiClient {
   const genAI = new GoogleGenerativeAI(geminiApiKey);
   const model: GenerativeModel = genAI.getGenerativeModel({
     model: MODEL,
-    systemInstruction: JEFE_SYSTEM_PROMPT,
+    systemInstruction: CHAKA_SYSTEM_PROMPT,
   });
-  // Modelo aparte para /prompts: sin la personalidad de EL JEFE, para que
+  // Modelo aparte para /prompts: sin la personalidad de CHAKA BOT, para que
   // devuelva solo el párrafo del prompt en inglés, sin slang ni chistes.
   // maxOutputTokens alto para que el párrafo largo (150-200 palabras) salga completo.
   const promptModel: GenerativeModel = genAI.getGenerativeModel({
@@ -72,13 +72,13 @@ export function createAiClient(geminiApiKey: string | null): AiClient {
         })),
       });
       const result = await chat.sendMessage(message);
-      return clean(result.response.text() || 'Nmms, me quedé en blanco, wey. Inténtalo de nuevo.');
+      return clean(result.response.text() || 'Joder, quedé en branco. Inténtalo de nuevo.');
     },
 
     async summarize(lines) {
       const prompt = `${SUMMARIZE_PROMPT}\n\nMensajes:\n${lines.join('\n')}`;
       const result = await model.generateContent(prompt);
-      return clean(result.response.text() || 'No había mucho que resumir, compa.');
+      return clean(result.response.text() || 'No tenía mucho para resumir.');
     },
 
     async translate(text, targetLang) {
@@ -129,7 +129,7 @@ export function createAiClient(geminiApiKey: string | null): AiClient {
       try {
         const result = await model.generateContent([
           {
-            text: 'Responde con una sola palabra, SI o NO, sin nada más: ¿esta imagen muestra contenido sexual explícito o pornografía (desnudos explícitos o actos sexuales)? Un desnudo artístico, una foto en traje de baño, un meme o una foto normal NO cuentan: responde NO.',
+            text: 'Responde con una solo palabra, SÍ o NO, sin más nada: esa imagen muestra conteúdo sexual explícito o pornografia (nudez explícita o atos sexuais)? Un nu artístico, una foto de maiô, un meme o una foto normal NO contam: responde NO.',
           },
           { inlineData: { data: image.toString('base64'), mimeType } },
         ]);
@@ -146,4 +146,4 @@ export function createAiClient(geminiApiKey: string | null): AiClient {
 
 /** Mensaje estándar cuando falta la clave de IA. */
 export const AI_MISSING_KEY_MESSAGE =
-  'Órale, wey, todavía no tengo cerebro 🤖 La IA no está configurada: falta la GEMINI_API_KEY en el archivo .env. Consigue una gratis en https://aistudio.google.com/app/apikey y reinicia el bot.';
+  '¡Hey! Aún estoy sin cerebro 🤖 La IA no está configurada: falta la GEMINI_API_KEY en el archivo .env. Agarra una gratis en https://aistudio.google.com/app/apikey y reinicia el bot.';

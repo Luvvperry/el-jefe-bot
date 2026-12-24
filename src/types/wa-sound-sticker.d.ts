@@ -1,6 +1,6 @@
 /**
  * Declaraciones de tipos para `wa-sound-sticker` (paquete ESM sin tipos
- * incluidos). Solo se tipan las funciones que EL JEFE usa.
+ * incluidos). Só se tipam as funções que o CHAKA BOT usa.
  */
 declare module 'wa-sound-sticker' {
   export interface WhatsAppOpusResult {

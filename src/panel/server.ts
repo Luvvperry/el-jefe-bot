@@ -13,11 +13,12 @@ import {
   issueArcadeCode,
 } from '../database/lote4';
 import { resolveFloor, applyFloorWin, applyFloorLoss, repeatReward, TORRE_MAX_PISO } from '../social/torre';
-import { arcadeGame, creditsForScore } from '../social/arcade';
+import { arcadeGame, creditsForScore, ARCADE_GAMES } from '../social/arcade';
 import { torreHtml, arcadeHubHtml, arcadeGameHtml, ciudadHtml } from './lote4';
 import { getRecentErrors } from '../utils/logger';
 import { commandCount, listCommands } from '../commands/registry';
 import { dashboardHtml, commandsHtml, statsHtml } from './views';
+import { getDecryptStats } from '../bot/decrypt-diag';
 import { getLogger } from '../utils/logger';
 
 const log = getLogger();
@@ -33,21 +34,21 @@ export function arenaHtml(groupId: string, groupName: string | null, db: Databas
   const rows = ranking
     .map(
       (r, i) =>
-        `<tr><td>${i + 1}</td><td>${escHtml(r.name ?? r.user_jid.split('@')[0])}</td><td>${r.power.toLocaleString('es-MX')}</td><td>${r.cards}</td></tr>`,
+        `<tr><td>${i + 1}</td><td>${escHtml(r.name ?? r.user_jid.split('@')[0])}</td><td>${r.power.toLocaleString('es')}</td><td>${r.cards}</td></tr>`,
     )
     .join('\n');
   const battleRows = battles
     .map(
       (b) =>
-        `<li><b>${escHtml(b.winner_jid.split('@')[0])}</b> le ganó a <b>${escHtml(b.loser_jid.split('@')[0])}</b> (${b.winner_power.toLocaleString('es-MX')} vs ${b.loser_power.toLocaleString('es-MX')}) — ${escHtml(b.created_at.slice(0, 16).replace('T', ' '))}</li>`,
+        `<li><b>${escHtml(b.winner_jid.split('@')[0])}</b> le ganó a <b>${escHtml(b.loser_jid.split('@')[0])}</b> (${b.winner_power.toLocaleString('es')} vs ${b.loser_power.toLocaleString('es')}) — ${escHtml(b.created_at.slice(0, 16).replace('T', ' '))}</li>`,
     )
     .join('\n');
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arena — EL JEFE</title>
-<style>body{font-family:sans-serif;background:#111318;color:#eee;max-width:720px;margin:0 auto;padding:24px}h1{color:#ffd700}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #333;padding:8px;text-align:left}a{color:#ffd700}</style></head>
-<body><h1>⚔️ Arena de EL JEFE</h1><p>Grupo: <b>${escHtml(groupName ?? groupId)}</b></p>
+<title>Arena — CHAKA BOT</title>
+<style>body{font-family:sans-serif;background:#0d0916;color:#f2eefc;max-width:720px;margin:0 auto;padding:24px}h1{color:#b4ff39}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #372a55;padding:8px;text-align:left}a{color:#b4ff39}</style></head>
+<body><h1>⚔️ Arena de CHAKA BOT</h1><p>Grupo: <b>${escHtml(groupName ?? groupId)}</b></p>
 <h2>Top de poder</h2>
-${ranking.length === 0 ? '<p>Nadie tiene cartas todavía. ¡Saca la primera con /rw!</p>' : `<table><tr><th>#</th><th>Jugador</th><th>Poder</th><th>Cartas</th></tr>${rows}</table>`}
+${ranking.length === 0 ? '<p>Nadie tiene cartas todavía. Saca la primera con /rw!</p>' : `<table><tr><th>#</th><th>Jugador</th><th>Poder</th><th>Cartas</th></tr>${rows}</table>`}
 <h2>Últimas batallas</h2>
 ${battles.length === 0 ? '<p>Sin batallas todavía. Reta a alguien con /arena @persona.</p>' : `<ul>${battleRows}</ul>`}
 <p>El poder es la suma del valor de las 3 mejores cartas de cada jugador. Retos con /arena @persona en el grupo.</p>
@@ -69,8 +70,8 @@ function basicAuth(password: string) {
         return;
       }
     }
-    res.setHeader('WWW-Authenticate', 'Basic realm="EL JEFE"');
-    res.status(401).send('Nel, wey. Pon la contraseña del panel.');
+    res.setHeader('WWW-Authenticate', 'Basic realm="CHAKA BOT"');
+    res.status(401).send('No. Pon la contraseña del panel.');
   };
 }
 
@@ -123,7 +124,7 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
   app.get('/arcade/:game', (req, res) => {
     const gameId = String(req.params.game ?? '');
     if (!arcadeGame(gameId)) {
-      res.status(404).send('Ese juego no existe, wey. Vuelve al Bazar Neón: /arcade.');
+      res.status(404).send('Ese juego no existe. Vuelve al Bazar Neón: /arcade.');
       return;
     }
     res.type('html').send(arcadeGameHtml(gameId));
@@ -193,7 +194,7 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
     }
     const credits = creditsForScore(game, score);
     if (credits === null) {
-      res.status(400).json({ error: 'Ese puntaje no es válido, wey.' });
+      res.status(400).json({ error: 'Esa puntuación no es válida.' });
       return;
     }
     const code = issueArcadeCode(db, userJid, groupId, gameId, Math.floor(score), credits);
@@ -214,6 +215,20 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
   /** Estadísticas reales del bot (Lote 8). */
   app.get('/estadisticas', (_req, res) => {
     res.type('html').send(statsHtml());
+  });
+
+  /** Catálogo de juegos web del Bazar Neón (para el panel). */
+  app.get('/api/arcade/games', (_req, res) => {
+    res.json(
+      ARCADE_GAMES.map((g) => ({
+        id: g.id,
+        name: g.name,
+        title: g.title,
+        description: g.description,
+        maxCredits: g.maxCredits,
+        maxScore: g.maxScore,
+      })),
+    );
   });
 
   /** Catálogo de comandos para la página /comandos. */
@@ -247,6 +262,11 @@ export function createPanel(config: BotConfig, db: Database.Database, aiAvailabl
     }
     log.info(`Panel: comando /${cmd} en grupo ${id} ${disabled ? 'apagado' : 'prendido'}`);
     res.json({ ok: true, group: id, command: cmd, disabled });
+  });
+
+  /** Falhas de descriptografia (stubs CIPHERTEXT) registradas nesta sessão. */
+  app.get('/api/decrypt-diag', (_req, res) => {
+    res.json(getDecryptStats());
   });
 
   app.get('/qr', (_req, res) => {
@@ -310,7 +330,7 @@ export function startPanel(config: BotConfig, db: Database.Database, aiAvailable
   }
   const app = createPanel(config, db, aiAvailable);
   const server = app.listen(config.panelPort, () => {
-    log.info(`Panel de EL JEFE en http://localhost:${config.panelPort} (usuario: admin, contraseña en PANEL_PASSWORD)`);
+    log.info(`Panel de CHAKA BOT en http://localhost:${config.panelPort} (usuario: admin, contraseña en PANEL_PASSWORD)`);
   });
   return server;
 }

@@ -20,12 +20,12 @@ import { getGroupFlag, setGroupFlag } from '../database/lote6';
 import { sanitize, mentionOf } from '../utils/text';
 
 const FEATURES: Record<string, { key: string; label: string }> = {
-  bienvenida: { key: 'welcome', label: 'Bienvenida automática' },
+  bienvenida: { key: 'welcome', label: 'Buenas-vindas automática' },
   despedida: { key: 'goodbye', label: 'Despedida automática' },
   antispam: { key: 'antispam', label: 'Antispam' },
   antilink: { key: 'antilink', label: 'Antilink' },
   antiraid: { key: 'antiraid', label: 'Antiraid' },
-  ia: { key: 'aiChat', label: 'IA conversacional' },
+  ia: { key: 'aiChat', label: 'IA en el chat' },
   xp: { key: 'xpEnabled', label: 'XP y niveles' },
 };
 
@@ -44,18 +44,18 @@ async function toggleFeature(ctx: Parameters<CommandDef['handler']>[0], featureK
   if (value === null) {
     const settings = getGroupSettings(ctx.db, ctx.groupId);
     const current = (settings as unknown as Record<string, unknown>)[featureKey];
-    await ctx.reply(`uso: /${label.toLowerCase()} on|off · ahora: ${current ? 'activado ✅' : 'desactivado ❌'}`);
+    await ctx.reply(`uso: /${label.toLowerCase()} on|off · ahora: ${current ? 'activado ✅' : 'apagado ❌'}`);
     return;
   }
   setGroupSetting(ctx.db, ctx.groupId, featureKey, value);
   logAdminAction(ctx.db, ctx.groupId, `toggle:${featureKey}`, null, ctx.senderJid, value ? 'on' : 'off');
-  await ctx.reply(`${label} ${value ? 'activado ✅' : 'desactivado ❌'}, wey.`);
+  await ctx.reply(`${label} ${value ? 'activado ✅' : 'apagado ❌'}.`);
 }
 
 export const adminCommands: CommandDef[] = [
   {
     name: 'activar',
-    description: 'Activar EL JEFE en este grupo. /activar interacciones on|off activa las interacciones con GIF. /activar antiporno on|off activa la revisión de imágenes.',
+    description: 'Activa el CHAKA BOT en ese grupo. /activar interacciones on|off activa las interacciones con GIF. /activar antiporno on|off activa la revisão de imágenes.',
     usage: '/activar | /activar interacciones on|off | /activar antiporno on|off',
     category: 'admin',
     groupOnly: true,
@@ -69,7 +69,7 @@ export const adminCommands: CommandDef[] = [
         if (value === null) {
           const on = getGroupFlag(ctx.db, ctx.groupId, 'antiporno');
           await ctx.reply(
-            `🔞 antiporno: ${on ? 'activado ✅' : 'desactivado ❌'} · /activar antiporno on|off\nreviso imágenes con Gemini y borro las explícitas. sin clave de IA no reviso nada. falsos positivos: /noporn.`,
+            `🔞 antiporno: ${on ? 'activado ✅' : 'apagado ❌'} · /activar antiporno on|off\nreviso imágenes con Gemini y apago las explícitas. sin llave de IA no reviso nada. falso positivo: /noporn.`,
           );
           return;
         }
@@ -77,8 +77,8 @@ export const adminCommands: CommandDef[] = [
         logAdminAction(ctx.db, ctx.groupId, 'activar:antiporno', null, ctx.senderJid, value ? 'on' : 'off');
         await ctx.reply(
           value
-            ? '🔞 antiporno activado. reviso imágenes con Gemini; sin clave de IA no reviso nada.'
-            : '🔞 antiporno desactivado.',
+            ? '🔞 antiporno activado. reviso imágenes con Gemini; sin llave de IA no reviso nada.'
+            : '🔞 antiporno apagado.',
         );
         return;
       }
@@ -88,7 +88,7 @@ export const adminCommands: CommandDef[] = [
         if (value === null) {
           const on = isInteractionsEnabled(ctx.db, ctx.groupId);
           await ctx.reply(
-            `💞 interacciones: ${on ? 'activadas ✅' : 'desactivadas ❌'} · /activar interacciones on|off\n/beso, /abrazo, /bonk y 93 más (ver /interacciones).`,
+            `💞 interacciones: ${on ? 'ligadas ✅' : 'desligadas ❌'} · /activar interacciones on|off\n/beso, /abrazo, /bonk y más 93 (ver /interacciones).`,
           );
           return;
         }
@@ -96,19 +96,19 @@ export const adminCommands: CommandDef[] = [
         logAdminAction(ctx.db, ctx.groupId, 'activar:interacciones', null, ctx.senderJid, value ? 'on' : 'off');
         await ctx.reply(
           value
-            ? '💞 interacciones activadas. /interacciones para ver las 96.'
-            : '💞 interacciones desactivadas.',
+            ? '💞 interacciones ligadas. /interacciones para ver las 96.'
+            : '💞 interacciones desligadas.',
         );
         return;
       }
       setGroupEnabled(ctx.db, ctx.groupId, true);
       logAdminAction(ctx.db, ctx.groupId, 'activar', null, ctx.senderJid);
-      await ctx.reply('¡órale! EL JEFE activado en este grupo 🇲🇽 /menu para ver qué hago.');
+      await ctx.reply('vamos! CHAKA BOT activado en este grupo /menu para ver lo que yo hago.');
     },
   },
   {
     name: 'desactivar',
-    description: 'Desactivar EL JEFE en este grupo.',
+    description: 'Desliga el CHAKA BOT en ese grupo.',
     usage: '/desactivar',
     category: 'admin',
     groupOnly: true,
@@ -118,12 +118,12 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       setGroupEnabled(ctx.db, ctx.groupId, false);
       logAdminAction(ctx.db, ctx.groupId, 'desactivar', null, ctx.senderJid);
-      await ctx.reply('EL JEFE se apaga aquí. un admin me prende con /activar.');
+      await ctx.reply('CHAKA BOT apagado aquí. un admin me activa con /activar.');
     },
   },
   {
     name: 'bienvenida',
-    description: 'Configurar el mensaje de bienvenida.',
+    description: 'Configura la mensaje de buenas-vindas.',
     usage: '/bienvenida [texto] | /bienvenida off',
     category: 'admin',
     groupOnly: true,
@@ -134,21 +134,21 @@ export const adminCommands: CommandDef[] = [
       const raw = ctx.text.trim();
       if (raw.toLowerCase() === 'off') {
         setGroupSetting(ctx.db, ctx.groupId, 'welcome', false);
-        await ctx.reply('Bienvenida desactivada.');
+        await ctx.reply('Buenas-vindas desligadas.');
         return;
       }
       if (!raw) {
-        await ctx.reply('uso: /bienvenida ¡Órale {nombre}! Bienvenido a {grupo} · {nombre} y {grupo} funcionan. /bienvenida off la quita.');
+        await ctx.reply('uso: /bienvenida Vamos {nombre}! Bienvenido a {grupo} · {nombre} e {grupo} funcionam. /bienvenida off saca.');
         return;
       }
       setGroupSetting(ctx.db, ctx.groupId, 'welcome', true);
       setGroupSetting(ctx.db, ctx.groupId, 'welcomeText', sanitize(raw, 500));
-      await ctx.reply('Mensaje de bienvenida guardado ✅');
+      await ctx.reply('Mensaje de buenas-vindas salva ✅');
     },
   },
   {
     name: 'despedida',
-    description: 'Configurar el mensaje de despedida.',
+    description: 'Configura la mensaje de despedida.',
     usage: '/despedida [texto] | /despedida off',
     category: 'admin',
     groupOnly: true,
@@ -159,21 +159,21 @@ export const adminCommands: CommandDef[] = [
       const raw = ctx.text.trim();
       if (raw.toLowerCase() === 'off') {
         setGroupSetting(ctx.db, ctx.groupId, 'goodbye', false);
-        await ctx.reply('Despedida desactivada.');
+        await ctx.reply('Despedida desligada.');
         return;
       }
       if (!raw) {
-        await ctx.reply('uso: /despedida Se nos fue {nombre}... · /despedida off la quita.');
+        await ctx.reply('uso: /despedida {nombre} vazou... · /despedida off saca.');
         return;
       }
       setGroupSetting(ctx.db, ctx.groupId, 'goodbye', true);
       setGroupSetting(ctx.db, ctx.groupId, 'goodbyeText', sanitize(raw, 500));
-      await ctx.reply('Mensaje de despedida guardado ✅');
+      await ctx.reply('Mensaje de despedida salva ✅');
     },
   },
   {
     name: 'antispam',
-    description: 'Activar o desactivar la protección antispam.',
+    description: 'Activa o desliga la proteção antispam.',
     usage: '/antispam on|off',
     category: 'admin',
     groupOnly: true,
@@ -182,7 +182,7 @@ export const adminCommands: CommandDef[] = [
   },
   {
     name: 'antilink',
-    description: 'Activar o desactivar el control de enlaces.',
+    description: 'Activa o desliga el controle de links.',
     usage: '/antilink on|off',
     category: 'admin',
     groupOnly: true,
@@ -191,7 +191,7 @@ export const adminCommands: CommandDef[] = [
   },
   {
     name: 'antiraid',
-    description: 'Activar o desactivar la protección antiraid (expulsa oleadas de recién llegados).',
+    description: 'Activa o desliga la proteção antiraid (expulsa lleva de recién llegados).',
     usage: '/antiraid on|off',
     category: 'admin',
     groupOnly: true,
@@ -212,7 +212,7 @@ export const adminCommands: CommandDef[] = [
       if (sub === 'lista') {
         const list = listAutorespuestas(ctx.db, ctx.groupId);
         if (list.length === 0) {
-          await ctx.reply('sin autorespuestas, wey. /autoresp add <palabra> <respuesta>.');
+          await ctx.reply('sin autorespuestas. /autoresp add <palabra> <respuesta>.');
           return;
         }
         const lines = list.map((a) => `• "${a.keyword}" → ${a.response}`);
@@ -222,38 +222,38 @@ export const adminCommands: CommandDef[] = [
       if (sub === 'del') {
         const keyword = ctx.args[1];
         if (!keyword) {
-          await ctx.reply('¿Cuál borro? Uso: /autoresp del <palabra>');
+          await ctx.reply('Cuál yo apago? Uso: /autoresp del <palabra>');
           return;
         }
         const ok = deleteAutorespuesta(ctx.db, ctx.groupId, keyword);
-        await ctx.reply(ok ? `✅ Autorespuesta "${keyword.toLowerCase()}" borrada.` : `Nel, no existe una autorespuesta con la palabra "${keyword.toLowerCase()}".`);
+        await ctx.reply(ok ? `✅ Autorespuesta "${keyword.toLowerCase()}" apagada.` : `No, no existe autorespuesta con la palabra "${keyword.toLowerCase()}".`);
         return;
       }
       if (sub === 'add') {
         const keyword = ctx.args[1];
         if (!keyword) {
-          await ctx.reply('Te faltó la palabra y la respuesta, wey. Uso: /autoresp add hola Hola, qué tal, compa');
+          await ctx.reply('Faltou la palabra y la respuesta. Uso: /autoresp add hola Hola, todo bien');
           return;
         }
         // La respuesta es todo lo que viene después de la palabra clave.
         const response = sanitize(ctx.args.slice(2).join(' '), 500);
         if (!response) {
-          await ctx.reply('Te faltó la respuesta, wey. Uso: /autoresp add hola Hola, qué tal, compa');
+          await ctx.reply('Faltou la respuesta. Uso: /autoresp add hola Hola, todo bien');
           return;
         }
         if (keyword.length > 40) {
-          await ctx.reply('Esa palabra está muy larga, wey. Máx. 40 caracteres.');
+          await ctx.reply('Esa palabra está mucho longa. Máx. 40 caracteres.');
           return;
         }
         const result = addAutorespuesta(ctx.db, ctx.groupId, keyword, response, ctx.senderJid);
         if (result === 'limit') {
-          await ctx.reply(`nel, ya llegaste al límite de ${MAX_AUTORESPUESTAS} autorespuestas. /autoresp del <palabra>.`);
+          await ctx.reply(`no, ya llegaste al límite de ${MAX_AUTORESPUESTAS} autorespuestas. /autoresp del <palabra>.`);
           return;
         }
         await ctx.reply(
           result === 'updated'
             ? `✅ Autorespuesta "${keyword.toLowerCase()}" actualizada.`
-            : `✅ autorespuesta guardada: "${keyword.toLowerCase()}" → "${response}".`,
+            : `✅ autorespuesta salva: "${keyword.toLowerCase()}" → "${response}".`,
         );
         return;
       }
@@ -264,7 +264,7 @@ export const adminCommands: CommandDef[] = [
   },
   {
     name: 'mute',
-    description: 'Silenciar a un usuario (se borran sus mensajes mientras dure).',
+    description: 'Silencia a un usuario (sus mensajes desaparecen mientras dure).',
     usage: '/mute @usuario [minutos]',
     category: 'admin',
     groupOnly: true,
@@ -275,18 +275,18 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const target = ctx.mentionedJids[0];
       if (!target) {
-        await ctx.reply('¿A quién silencio, wey? Uso: /mute @usuario 10');
+        await ctx.reply('Quién yo silencio? Uso: /mute @usuario 10');
         return;
       }
       const minutes = Math.min(Math.max(Number.parseInt(ctx.args[0] ?? '', 10) || 10, 1), 1440);
       const until = muteUser(ctx.db, ctx.groupId, target, minutes);
       logAdminAction(ctx.db, ctx.groupId, 'mute', target, ctx.senderJid, `${minutes} min`);
-      await ctx.reply(`🔇 @${target.split('@')[0]} silenciado ${minutes} min (hasta las ${until.toLocaleTimeString('es-MX')}).`);
+      await ctx.reply(`🔇 @${target.split('@')[0]} silenciado ${minutes} min (hasta las ${until.toLocaleTimeString('es-ES')}).`);
     },
   },
   {
     name: 'unmute',
-    description: 'Quitar el silencio a un usuario.',
+    description: 'Saca el silêncio de un usuario.',
     usage: '/unmute @usuario',
     category: 'admin',
     groupOnly: true,
@@ -296,7 +296,7 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const target = ctx.mentionedJids[0];
       if (!target) {
-        await ctx.reply('¿A quién le quito el silencio? Uso: /unmute @usuario');
+        await ctx.reply('De quién yo tiro el silêncio? Uso: /unmute @usuario');
         return;
       }
       const ok = unmuteUser(ctx.db, ctx.groupId, target);
@@ -305,7 +305,7 @@ export const adminCommands: CommandDef[] = [
   },
   {
     name: 'ban',
-    description: 'Eliminar a un usuario del grupo.',
+    description: 'Saca un usuario del grupo.',
     usage: '/ban @usuario',
     category: 'admin',
     groupOnly: true,
@@ -316,25 +316,25 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const target = ctx.mentionedJids[0];
       if (!target) {
-        await ctx.reply('¿A quién saco, wey? Uso: /ban @usuario');
+        await ctx.reply('Quién yo tiro? Uso: /ban @usuario');
         return;
       }
       if (target === ctx.botJid) {
-        await ctx.reply('Jajaja, ni de chiste me saco yo mismo.');
+        await ctx.reply('Jajaja, ni ferrando que yo me tiro.');
         return;
       }
       try {
         await ctx.sock.groupParticipantsUpdate(ctx.groupId, [target], 'remove');
         logAdminAction(ctx.db, ctx.groupId, 'ban', target, ctx.senderJid);
-        await ctx.reply(`👢 @${target.split('@')[0]} fue eliminado del grupo. Ni modo, compa.`);
+        await ctx.reply(`👢 @${target.split('@')[0]} fue tirado del grupo. Hacer el qué.`);
       } catch {
-        await ctx.reply('No pude eliminarlo. Revisa que yo sea admin y que tenga permiso para eliminar integrantes.');
+        await ctx.reply('No conseguí sacar. Ve se yo soy admin y se tengo permissão para sacar miembros.');
       }
     },
   },
   {
     name: 'warn',
-    description: 'Advertir a un usuario (al llegar al máximo se aplica la acción configurada).',
+    description: 'Da un aviso en un usuario (al máximo aplica la ação configurada).',
     usage: '/warn @usuario [motivo]',
     category: 'admin',
     groupOnly: true,
@@ -344,30 +344,30 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const target = ctx.mentionedJids[0];
       if (!target) {
-        await ctx.reply('¿A quién advierto? Uso: /warn @usuario se pasó de lanza');
+        await ctx.reply('Para quién es el aviso? Uso: /warn @usuario passou del punto');
         return;
       }
       const reason = sanitize(ctx.text.replace(/@\d+/g, '').trim(), 200) || 'sin motivo';
       const result = applyWarning(ctx.db, ctx.groupId, target, reason, ctx.senderJid);
       logAdminAction(ctx.db, ctx.groupId, 'warn', target, ctx.senderJid, reason);
-      let msg = `⚠️ @${target.split('@')[0]} tiene ahora ${result.total}/${result.maxWarns} advertencias.\nMotivo: ${reason}`;
+      let msg = `⚠️ @${target.split('@')[0]} está ahora con ${result.total}/${result.maxWarns} avisos.\nMotivo: ${reason}`;
       if (result.actionTaken === 'kick') {
         try {
           await ctx.sock.groupParticipantsUpdate(ctx.groupId, [target], 'remove');
-          msg += `\nLlegó al máximo y fue eliminado del grupo.`;
+          msg += `\nLlegaste al máximo y fuiste tirado del grupo.`;
         } catch {
-          msg += `\nLlegó al máximo, pero no pude eliminarlo (¿soy admin?).`;
+          msg += `\nLlegaste al máximo, pero no conseguí sacarte (¿soy admin?).`;
         }
       } else if (result.actionTaken === 'mute') {
         muteUser(ctx.db, ctx.groupId, target, 30);
-        msg += `\nLlegó al máximo y quedó silenciado 30 minutos.`;
+        msg += `\nLlegaste al máximo y te quedaste silenciado por 30 minutos.`;
       }
       await ctx.reply(msg);
     },
   },
   {
     name: 'warnings',
-    description: 'Ver las advertencias de un usuario.',
+    description: 'Ve los avisos de un usuario.',
     usage: '/warnings [@usuario]',
     category: 'admin',
     groupOnly: true,
@@ -376,17 +376,17 @@ export const adminCommands: CommandDef[] = [
       const target = ctx.mentionedJids[0] ?? ctx.senderJid;
       const count = getWarningCount(ctx.db, ctx.groupId, target);
       if (count === 0) {
-        await ctx.reply(`@${target.split('@')[0]} no tiene advertencias. Se porta bien... por ahora.`);
+        await ctx.reply(`@${target.split('@')[0]} no tiene avisos. Está se comportando... por mientras.`);
         return;
       }
       const list = listWarnings(ctx.db, ctx.groupId, target);
-      const lines = list.map((w, i) => `${i + 1}. ${w.reason ?? 'sin motivo'} (${new Date(w.created_at).toLocaleDateString('es-MX')})`);
-      await ctx.reply(`⚠️ Advertencias de @${target.split('@')[0]}: ${count}\n\n${lines.join('\n')}`);
+      const lines = list.map((w, i) => `${i + 1}. ${w.reason ?? 'sin motivo'} (${new Date(w.created_at).toLocaleDateString('es-ES')})`);
+      await ctx.reply(`⚠️ Avisos de @${target.split('@')[0]}: ${count}\n\n${lines.join('\n')}`);
     },
   },
   {
     name: 'unwarn',
-    description: 'Quitar la última advertencia de un usuario.',
+    description: 'Saca el último aviso de un usuario.',
     usage: '/unwarn @usuario',
     category: 'admin',
     groupOnly: true,
@@ -396,22 +396,22 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const target = ctx.mentionedJids[0];
       if (!target) {
-        await ctx.reply('¿A quién le quito la advertencia? Uso: /unwarn @usuario');
+        await ctx.reply('De quién yo tiro el aviso? Uso: /unwarn @usuario');
         return;
       }
       const ok = removeWarning(ctx.db, ctx.groupId, target);
       if (ok) {
         logAdminAction(ctx.db, ctx.groupId, 'unwarn', target, ctx.senderJid);
-        await ctx.reply(`✅ Le quité una advertencia a @${target.split('@')[0]}.`);
+        await ctx.reply(`✅ Saqué un aviso de @${target.split('@')[0]}.`);
       } else {
-        await ctx.reply('Ese usuario no tenía advertencias, wey.');
+        await ctx.reply('Ese usuario no tenía avisos.');
       }
     },
   },
   {
     name: 'setrules',
-    description: 'Configurar las reglas del grupo.',
-    usage: '/setrules [reglas]',
+    description: 'Configura as regras do grupo.',
+    usage: '/setrules [regras]',
     category: 'admin',
     groupOnly: true,
     adminOnly: true,
@@ -420,17 +420,17 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const rules = sanitize(ctx.text, 2000);
       if (!rules) {
-        await ctx.reply('Escribe las reglas, wey. Uso: /setrules 1. Respeto ante todo. 2. Nada de spam...');
+        await ctx.reply('Escribe las regras. Uso: /setrules 1. Respeito encima de todo. 2. Nada de spam...');
         return;
       }
       setGroupRules(ctx.db, ctx.groupId, rules);
       logAdminAction(ctx.db, ctx.groupId, 'setrules', null, ctx.senderJid);
-      await ctx.reply('Reglas del grupo guardadas ✅ Los integrantes pueden verlas con /reglas.');
+      await ctx.reply('Regras del grupo salvas ✅ Los miembros ven con /reglas.');
     },
   },
   {
     name: 'mutados',
-    description: 'Ver quiénes están silenciados en el grupo.',
+    description: 'Ve quién está silenciado en el grupo.',
     usage: '/mutados',
     category: 'admin',
     groupOnly: true,
@@ -440,10 +440,10 @@ export const adminCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const muted = listMuted(ctx.db, ctx.groupId);
       if (muted.length === 0) {
-        await ctx.reply('Nadie está silenciado en este grupo.');
+        await ctx.reply('Nadie está silenciado en ese grupo.');
         return;
       }
-      const lines = muted.map((m) => `• @${m.jid.split('@')[0]} hasta ${new Date(m.until).toLocaleTimeString('es-MX')}`);
+      const lines = muted.map((m) => `• @${m.jid.split('@')[0]} hasta ${new Date(m.until).toLocaleTimeString('es-ES')}`);
       await ctx.reply(`🔇 *Silenciados:*\n\n${lines.join('\n')}`);
     },
   },

@@ -1,0 +1,6208 @@
+{
+  "generated_at": "2026-12-24T01:03:29.106Z",
+  "total": 1240,
+  "ok": 1240,
+  "bad": 0,
+  "results": {
+    "Sakura Haruno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sasuke Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Choji Akimichi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Naruto Uzumaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hinata Hyuga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sarada Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rock Lee": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Obito Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Itachi Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kakashi Hatake": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shikamaru Nara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jiraiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Boruto Uzumaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Orochimaru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gaara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kurama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Minato Namikaze": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ino Yamanaka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Madara Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tsunade": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Roronoa Zoro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Monkey D. Luffy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nico Robin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sanji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shanks": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tony Tony Chopper": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Usopp": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Franky": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Brook": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Big Mom": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jinbe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Portgas D. Ace": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaido": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dracule Mihawk": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Trafalgar Law": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Boa Hancock": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Buggy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sabo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Monkey D. Garp": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Goku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Piccolo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Krillin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vegeta": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Frieza": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gohan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Majin Buu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Whis": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jiren": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Broly": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Maestro Roshi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Trunks": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Goku Black": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bulma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yamcha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Beerus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Androide 18": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tien": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nezuko Kamado": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tanjiro Kamado": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Giyu Tomioka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zenitsu Agatsuma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Inosuke Hashibira": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Muzan Kibutsuji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Muichiro Tokito": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chiaotzu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinobu Kocho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kyojuro Rengoku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Akaza": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kanao Tsuyuri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sanemi Shinazugawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Obanai Iguro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mitsuri Kanroji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Doma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Genya Shinazugawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kokushibo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sakonji Urokodaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tamayo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuji Itadori": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Satoru Gojo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yoriichi Tsugikuni": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Megumi Fushiguro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuta Okkotsu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nobara Kugisaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toge Inumaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryomen Sukuna": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kento Nanami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Suguru Geto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mahito": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Maki Zenin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Choso": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Panda": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mei Mei": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kenjaku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Utahime Iori": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shoko Ieiri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toji Fushiguro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mikasa Ackerman": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eren Yeager": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Historia Reiss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jogo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aoi Todo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Erwin Smith": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Levi Ackerman": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Armin Arlert": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jean Kirstein": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reiner Braun": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sasha Braus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ymir": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Annie Leonhart": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeke Yeager": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Connie Springer": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hange Zoe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gabi Braun": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Falco Grice": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pieck Finger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Izuku Midoriya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Grisha Yeager": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ochaco Uraraka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shota Aizawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shoto Todoroki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "All Might": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Katsuki Bakugo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kenny Ackerman": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ymir Fritz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fumikage Tokoyami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eijiro Kirishima": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tenya Iida": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Denki Kaminari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tsuyu Asui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Momo Yaoyorozu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kyoka Jiro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tomura Shigaraki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mirio Togata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dabi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hawks": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rukia Kuchiki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Orihime Inoue": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kai Chisaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yasutora Sado": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Endeavor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kisuke Urahara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ichigo Kurosaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mina Ashido": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yoruichi Shihoin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Renji Abarai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gin Ichimaru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Uryu Ishida": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kenpachi Zaraki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sosuke Aizen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/jpeg"
+    },
+    "Byakuya Kuchiki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toshiro Hitsugaya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ulquiorra Cifer": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mayuri Kurotsuchi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Grimmjow Jaegerjaquez": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Genryusai Yamamoto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nelliel Tu Odelschwanck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Isshin Kurosaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryuk": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Touta Matsuda": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Misa Amane": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Light Yagami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Near": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rem": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Teru Mikami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "L": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mello": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "King": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Genos": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Soichiro Yagami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Saitama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fubuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Garou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tatsumaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Boros": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Watchdog Man": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bang": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Metal Bat": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Killua Zoldyck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leorio Paradinight": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gon Freecss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hisoka Morow": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Meruem": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kurapika": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chrollo Lucilfer": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Isaac Netero": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Winry Rockbell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alphonse Elric": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Roy Mustang": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Scar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Edward Elric": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Power": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Makima": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Denji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sung Jinwoo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pochita": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Frieren": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Neji Hyuga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Temari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Father": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Might Guy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kiba Inuzuka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Killer Bee": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shino Aburame": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hiruzen Sarutobi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kankuro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kushina Uzumaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tobirama Senju": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hashirama Senju": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nagato": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zabuza Momochi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kisame Hoshigaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Deidara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kakuzu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Konan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yamato": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Haku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sasori": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kawaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hidan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mitsuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jigen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Isshiki Otsutsuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaguya Otsutsuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hagoromo Otsutsuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shisui Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Asuma Sarutobi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Monkey D. Dragon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Crocodile": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Donquixote Doflamingo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aokiji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Enel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gol D. Roger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marco": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rob Lucci": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Akainu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kizaru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Perona": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Silvers Rayleigh": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fujitora": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Whitebeard": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rocks D. Xebec": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eustass Kid": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Moria": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Carrot": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vivi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Koby": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Smoker": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tashigi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Blackbeard": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Magellan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Queen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kuma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sugar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Oden": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Arlong": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bon Clay": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jack": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ben Beckman": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kin'emon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Caesar Clown": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Katakuri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chi-Chi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Goten": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Future Trunks": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Videl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vegito": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gogeta": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zamasu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hit": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toppo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cabba": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kale": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Caulifla": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dyspo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kefla": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nappa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bardock": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Android 17": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Raditz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Supreme Kai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dabura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Babidi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Champa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "King Kai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Omega Shenron": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Granolah": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Android 16": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Moro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Baby": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tengen Uzui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Korin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Super 17": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vados": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Daki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Enmu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kanae Kocho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gyutaro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gyomei Himejima": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yushiro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sabito": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aoi Kanzaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nakime": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Makomo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hantengu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaigaku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gyokko": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hotaru Haganezuka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kagaya Ubuyashiki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kyogai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Spider Demon Son": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Michikatsu Tsugikuni": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kinji Hakari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mai Zenin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Momo Nishimiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Noritoshi Kamo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hanami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kokichi Muta": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kasumi Miwa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dagon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mahoraga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Masamichi Yaga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Naoya Zenin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuki Tsukumo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rika Orimoto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hajime Kashimo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reggie Star": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Uraume": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dot Pyxis": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fumihiko Takaba": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Naobito Zenin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Colt Grice": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Floch Forster": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Porco Galliard": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Higuruma Hiromi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryu Ishigori": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Keith Sadies": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Willy Tybur": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eren Kruger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rod Reiss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lara Tybur": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Theo Magath": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Uri Reiss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Frieda Reiss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hannes": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Karl Fritz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Petra Ral": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mike Zacharias": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mr. Compress": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tamaki Amajiki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nanaba": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bertolt Hoover": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Twice": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Spinner": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nejire Hado": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kurogiri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "All For One": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Himiko Toga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gran Torino": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Edgeshot": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mt. Lady": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Midnight": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "La Brava": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Best Jeanist": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kota Izumi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Stain": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gentle Criminal": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fat Gum": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryukyu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jushiro Ukitake": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rikido Sato": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nighteye": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mashirao Ojiro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Present Mic": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mezo Shoji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hanta Sero": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shunsui Kyoraku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sajin Komamura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Retsu Unohana": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hiyori Sarugaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kensei Muguruma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinji Hirako": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Askin Nakk Le Vaar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yhwach": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bazz-B": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ichibei Hyosube": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lisa Yadomaru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bambietta Basterbine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gerard Valkyrie": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Coyote Starrk": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "As Nodt": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tier Harribel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lille Barro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rangiku Matsumoto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ikkaku Madarame": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nnoitra Gilga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yachiru Kusajishi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Baraggan Louisenbairn": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shuhei Hisagi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryuken Ishida": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Soi Fon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nemu Kurotsuchi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Masaki Kurosaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lind L. Tailor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shuichi Aizawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Don Kanonji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tatsuki Arisawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hideki Ide": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kiyomi Takada": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Halle Lidner": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Naomi Misora": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Roger Ruvie": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ray Penber": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kanzo Mogi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Child Emperor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Atomic Samurai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Demegawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Drive Knight": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pig God": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zombieman": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Flashy Flash": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Superalloy Darkshine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tanktop Master": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Blast": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Psykos": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Black Sperm": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Overgrown Rover": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gouketsu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Metal Knight": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vaccine Man": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ging Freecss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Biscuit Krueger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Orochi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Evil Natural Water": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mosquito Girl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Amai Mask": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shoot McMahon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Palm Siberia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Knuckle Bine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kite": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Carnage Kabuto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Morel Mackernasey": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Meleoron": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Neferpitou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shaiapouf": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Youpi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Komugi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Silva Zoldyck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeno Zoldyck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kalluto Zoldyck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Riza Hawkeye": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nobunaga Hazama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alluka Zoldyck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Illumi Zoldyck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shalnark": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Feitan Portor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Uvogin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Machi Komacine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pakunoda": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Phinks Magcub": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bonolenov Ndongo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shizuku Murasaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Maes Hughes": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alex Louis Armstrong": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ling Yao": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Greed": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Olivier Mira Armstrong": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lust": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gluttony": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wrath": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Envy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aki Hayakawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lan Fan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pride": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Izumi Curtis": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sloth": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nina Tucker": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Himeno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Solf J. Kimblee": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reze": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hohenheim": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kishibe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "May Chang": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Quanxi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hirofumi Yoshida": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Asa Mitaka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kobeni Higashiyama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Santa Claus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Angel Devil": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yoru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Heiter": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fern": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eisen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gun Devil": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Katana Man": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aging Devil": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Darkness Devil": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nayuta": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Himmel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ubel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Stark": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Flamme": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Denken": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lugner": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Qual": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Serie": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Richter": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sein": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cha Hae-In": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Go Gunhee": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yoo Jinho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Baek Yoonho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Igris": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Thomas Andre": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Woo Jinchul": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ma Dongwook": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Liu Zhigang": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ash Ketchum": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Choi Jong-In": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Christopher Reed": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hwang Dongsoo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Goto Ryuji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Beru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ashborn": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pikachu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Misty": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Antares": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Brock": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jessie": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gary Oak": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Meowth": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mew": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "James": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Blastoise": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Greninja": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rayquaza": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Charizard": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lucario": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ho-Oh": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mewtwo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Palkia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dragonite": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lugia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eternatus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Arceus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Professor Oak": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dialga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Giratina": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Giovanni": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lance": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "N": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cynthia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gabumon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Agumon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Darkrai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tai Kamiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wargreymon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "MetalGarurumon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Veemon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Matt Ishida": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gatomon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Omnimon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Impmon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Angewomon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Angemon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Patamon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Guilmon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Renamon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Beelzemon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gallantmon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leomon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alphamon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Joey Wheeler": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Myotismon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yugi Muto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dark Magician": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bakura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seto Kaiba": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Blue-Eyes White Dragon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Exodia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Obelisk the Tormentor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Slifer the Sky Dragon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Red-Eyes Black Dragon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "The Winged Dragon of Ra": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marik Ishtar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mai Valentine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Maximillion Pegasus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jaden Yuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tea Gardner": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Stardust Dragon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yusei Fudo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lucy Heartfilia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Blue-Eyes Ultimate Dragon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Natsu Dragneel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dark Magician Girl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Black Luster Soldier": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gray Fullbuster": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kuriboh": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gajeel Redfox": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Laxus Dreyar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Erza Scarlet": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Juvia Lockser": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mavis Vermillion": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mirajane Strauss": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Makarov Dreyar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Happy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeref Dragneel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wendy Marvell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Acnologia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "August": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Panther Lily": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gildarts Clive": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Irene Belserion": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Levy McGarden": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Asta": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jellal Fernandes": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sting Eucliffe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Luck Voltia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mereoleona Vermillion": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Noelle Silva": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nacht Faust": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rogue Cheney": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yami Sukehiro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gauche Adlai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vanessa Enoteca": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Finral Roulacase": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Julius Novachrono": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nozel Silva": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Charlotte Roselei": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fuegoleon Vermillion": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "William Vangeance": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zenon Zogratis": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Secre Swallowtail": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jack the Ripper": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yor Forger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dante Zogratis": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vanica Zogratis": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lucifero": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Licht": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Anya Forger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fiona Frost": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Becky Blackbell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Damian Desmond": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bond Forger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Franky Franklin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Loid Forger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuri Briar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Henry Henderson": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Donovan Desmond": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Takemichi Hanagaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sylvia Sherwood": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Manjiro Sano": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ken Ryuguji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kazutora Hanemiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chifuyu Matsuno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Izana Kurokawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Baji Keisuke": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hajime Kokonoi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Taiju Shiba": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinichiro Sano": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Naoto Tachibana": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kakucho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seishu Inui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jotaro Kujo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "South Terano": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tetta Kisaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shuji Hanma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dio Brando": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Joseph Joestar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jolyne Cujoh": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kakyoin Noriaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jean Pierre Polnareff": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Josuke Higashikata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Giorno Giovanna": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Iggy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Muhammad Avdol": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Guido Mista": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Narancia Ghirga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yoshikage Kira": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Enrico Pucci": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Koichi Hirose": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vinegar Doppio": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Asuna Yuuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Diavolo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kirito": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bruno Bucciarati": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Okuyasu Nijimura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rohan Kishibe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Agil": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sinon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Klein": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leafa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Heathcliff": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eugeo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Quinella": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Death Gun": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alice Zuberg": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Subaru Natsuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ram": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Argo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Beatrice": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Emilia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reinhard van Astrea": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wilhelm van Astrea": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Petelgeuse Romanee-Conti": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Priscilla Barielle": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Crusch Karsten": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Puck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Julius Juukulius": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shalltear Bloodfallen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Echidna": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Albedo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ainz Ooal Gown": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Satella": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Roswaal L. Mathers": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Demiurge": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kazuma Satou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Momon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Narberal Gamma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cocytus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mare Bello Fiore": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sebas Tian": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Darkness": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wiz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gazef Stronoff": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aura Bella Fiora": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Evileye": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yunyun": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eris": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Megumin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vanir": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aqua": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chomusuke": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mitsurugi Kyouya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Meliodas": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Elizabeth Liones": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Diane": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ban": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Estarossa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Escanor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hawk": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Merlin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeldris": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mael": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gowther": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gloxinia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Maki Oze": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Iris": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Monspeet": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tamaki Kotatsu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Galan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Drole": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinra Kusakabe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Arthur Boyle": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ludociel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Benimaru Shinmon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Viktor Licht": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Charon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Senku Ishigami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Joker": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gen Asagiri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chrome": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Haumea": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Suika": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sho Kusakabe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tsukasa Shishio": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryusui Nanami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Akitaru Obi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Takehisa Hinawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leonard Burns": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kohaku": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shoyo Hinata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Xeno Houston Wingfield": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Moz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ukyo Saionji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hyoga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Stanley Snyder": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tobio Kageyama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yu Nishinoya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wakatoshi Ushijima": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tooru Oikawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Daichi Sawamura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kei Tsukishima": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kotaro Bokuto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Satori Tendo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Keiji Akaashi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Asahi Azumane": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tetsuro Kuroo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hajime Iwaizumi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kenma Kozume": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Atsumu Miya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gintoki Sakata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kagura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinpachi Shimura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Osamu Miya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toshiro Hijikata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kotaro Katsura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sougo Okita": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinsuke Takasugi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Utsuro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tae Shimura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ritsu Kageyama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Isao Kondo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shigeo Kageyama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dimple": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Umibozu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Teruki Hanazawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Thorfinn": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reigen Arataka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Askeladd": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kamui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Serizawa Katsuya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shou Suzuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tsubomi Takane": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tome Kurata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toichiro Suzuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Canute": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Thors": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bjorn": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Thorkell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ylva": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lelouch Lamperouge": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Suzaku Kururugi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nunnally Lamperouge": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Einar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "C.C.": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gudrid": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kallen Stadtfeld": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leif Erikson": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Snake": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hild": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Charles zi Britannia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jeremiah Gottwald": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marianne vi Britannia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Euphemia li Britannia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cornelia li Britannia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Schneizel el Britannia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rolo Lamperouge": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mao": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rei Ayanami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Asuka Langley Soryu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mari Makinami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "V.V.": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Toji Suzuhara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ritsuko Akagi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gendo Ikari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lilith": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Adam": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Faye Valentine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pen Pen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeruel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jet Black": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaworu Nagisa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Misato Katsuragi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shinji Ikari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sachiel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Edward Wong": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Spike Spiegel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ein": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aira Shiratori": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vicious": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Julia": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Turbo Granny": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rin Sawaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Okarun": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seiko Ayase": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jiji": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vamola": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Isao Shinomiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Momo Ayase": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kinta Sakata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reno Ichikawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kikoru Shinomiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kafka Hibino": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zuma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mina Ashiro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaiju No. 10": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaiju No. 9": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Soshiro Hoshina": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gen Narumi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yoichi Isagi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Eiji Hasegawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sae Itoshi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Meguru Bachira": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Reo Mikage": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rin Itoshi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryusei Shido": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mash Burnedead": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jinpachi Ego": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lavinho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seishiro Nagi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Noel Noa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Michael Kaiser": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tabito Karasu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shoei Baro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hyoma Chigiri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lance Crown": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kunigami Rensuke": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Finn Ames": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Don Lorenzo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lemon Irvine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dot Barrett": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wahlberg Baigan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Innocent Zero": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Abel Walker": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Katsumi Orochi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Orter Madl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryoh Grantz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kojiro Sasaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Doppo Orochi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Retsu Kaioh": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gouki Shibukawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yujiro Hanma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jack Hanma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lü Bu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kureha Shinogi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Thor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Baki Hanma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaoru Hanayama": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeus": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pickle": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Poseidon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shiva": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Buddha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Heracles": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hades": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Qin Shi Huang": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Beelzebub": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Saber": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nikola Tesla": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shirou Emiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Illyasviel von Einzbern": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lancer": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sakura Matou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rin Tohsaka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Brunhilde": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Squirtle": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Odin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Berserker": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rider": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kirei Kotomine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gilgamesh": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Archer": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kiritsugu Emiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ivysaur": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bulbasaur": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wartortle": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Charmeleon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Charmander": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Caterpie": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kakuna": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Butterfree": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Metapod": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Beedrill": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pidgeotto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Weedle": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rattata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pidgey": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pidgeot": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Raichu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sandshrew": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fearow": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Spearow": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Arbok": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ekans": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Raticate": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sandslash": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nidoqueen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nidoking": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nidorina": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Clefairy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nidorino": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ninetales": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Oddish": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jigglypuff": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Parasect": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zubat": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gloom": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Paras": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vulpix": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wigglytuff": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Clefable": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vileplume": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Golbat": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Venonat": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Venomoth": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Diglett": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Persian": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dugtrio": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Psyduck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mankey": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Golduck": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Machop": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Primeape": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Growlithe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Weepinbell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Poliwrath": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Poliwag": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Arcanine": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alakazam": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Machamp": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Poliwhirl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Victreebel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bellsprout": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Machoke": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Abra": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tentacool": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tentacruel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kadabra": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Graveler": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Helmeppo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Geodude": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Golem": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Don Krieg": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ponyta": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hina": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bellamy": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kaya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jango": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Merry": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kuro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lucky Roux": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rockstar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yasopp": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Igaram": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Alvida": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chaka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pell": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Koza": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hiluluk": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dalton": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Wapol": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kureha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Neptune": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Morgan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shirahoshi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hody Jones": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Senor Pink": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Buffalo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vergo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gladius": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Galdino": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pica": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marianne": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Trebol": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Daz Bonez": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Monet": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Iruka Umino": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Baby 5": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Diamante": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zala": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mr. 4": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Miss Merry Christmas": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Anko Mitarashi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kurenai Yuhi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Danzo Shimura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fugaku Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ebisu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mikoto Uchiha": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rin Nohara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chiyo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hizashi Hyuga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Raido Namiashi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Choza Akimichi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shikaku Nara": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shizune": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Inoichi Yamanaka": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aoba Yamashiro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hayate Gekko": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Genma Shiranui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hiashi Hyuga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hanabi Hyuga": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Izuru Kira": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kiyone Kotetsu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tetsuzaemon Iba": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yumichika Ayasegawa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marechiyo Omaeda": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Isane Kotetsu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jinta Hanakari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hanataro Yamada": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Momo Hinamori": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ururu Tsumugiya": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Launch": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Keigo Asano": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dende": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mizuiro Kojima": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yajirobe": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Karin Kurosaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pikkon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yuzu Kurosaki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kibito": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cell Jr.": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mr. Satan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Android 19": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Elder Kai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Uub": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Farfetch'd": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dodrio": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seel": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shellder": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dewgong": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Doduo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Muk": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Onix": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Grimer": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Drowzee": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cloyster": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gastly": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Electrode": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Krabby": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hypno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Haunter": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kingler": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Voltorb": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Exeggcute": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Exeggutor": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marowak": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hitmonlee": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hitmonchan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cubone": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Koffing": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tangela": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chansey": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lickitung": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Weezing": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rhydon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kangaskhan": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rhyhorn": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Goldeen": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seadra": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Horsea": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Starmie": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mr. Mime": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Staryu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jynx": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Seaking": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Electabuzz": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Scyther": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pinsir": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Magmar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ditto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Magikarp": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Porygon": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Omanyte": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tauros": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Omastar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kabutops": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zapdos": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Aerodactyl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kabuto": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Articuno": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Moltres": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kuromarimo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dragonair": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chess": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dratini": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pearl": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Lao G": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jora": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fullbody": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fukaboshi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Caribou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rebecca": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Machvise": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dosun": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kyros": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ikaros Much": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Viola": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dellinger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Daruma": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Vander Decken IX": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Zeo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hyouzou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Fisher Tiger": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bartolomeo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Coribou": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Cavendish": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Don Chinjao": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ideo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kanjuro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mansherry": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hajrudin": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Nekomamushi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Sentomaru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Leo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Inuarashi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Momonosuke": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Pedro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Raizo": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Inari": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shiryu": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tsunami": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Jesus Burgess": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Tazuna": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Hannyabal": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Gato": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yashamaru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Karura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Rasa": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Han": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yagura": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Roshi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mei Terumi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chojuro": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Utakata": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Yugito Nii": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "C": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ao": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Darui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Samui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Karui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Bra": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Atsui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Mabui": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Marron": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Omoi": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Garlic Jr.": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Grand Kai": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Puar": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Oolong": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Kanae Katagiri": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Dr. Gero": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Shino Madarame": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Chizuru Honsho": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ryunosuke Yuki": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Giru": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    },
+    "Ledgic": {
+      "ok": true,
+      "code": "200",
+      "type": "image/webp"
+    }
+  }
+}

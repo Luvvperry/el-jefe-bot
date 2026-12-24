@@ -141,7 +141,7 @@ test('lote4: torre — jefes, poder y resolución de pisos', () => {
   assert.equal(bossOfFloor(4), 'Coloso');
   assert.equal(bossOfFloor(5), 'Cérvido');
   assert.equal(bossOfFloor(6), 'Gavial');
-  assert.equal(bossOfFloor(10), 'Guardián de la Torre');
+  assert.equal(bossOfFloor(10), 'Guardião da Torre');
   assert.equal(bossOfFloor(2), null);
   assert.equal(bossOfFloor(7), null);
   assert.equal(isBossFloor(3), true);
@@ -214,8 +214,8 @@ test('lote4: torre — repetir un piso farmea brasas sin subir', () => {
 
 /* ---------------- arcade / premio ---------------- */
 
-test('lote4: arcade — 5 juegos con topes y puntajes válidos', () => {
-  assert.equal(ARCADE_GAMES.length, 5);
+test('lote4: arcade — 9 juegos con topes y puntajes válidos', () => {
+  assert.equal(ARCADE_GAMES.length, 9);
   for (const g of ARCADE_GAMES) {
     assert.ok(arcadeGame(g.id));
     assert.ok(g.maxCredits >= 250 && g.maxCredits <= 300);
@@ -232,7 +232,7 @@ test('lote4: premio — el código se cobra una sola vez y solo por su dueño', 
   const { db } = tmpDb();
   addCredits(db, USER, 100);
   const code = issueArcadeCode(db, USER, GROUP, 'carrera', 120, 120);
-  assert.match(code.code, /^JEFE-[A-Z0-9]{6}$/);
+  assert.match(code.code, /^CHAKA-[A-Z0-9]{6}$/);
   assert.equal(code.credits, 120);
 
   // Otro no lo puede cobrar.
@@ -252,7 +252,7 @@ test('lote4: premio — el código se cobra una sola vez y solo por su dueño', 
   assert.equal(getCredits(db, USER), 220, 'No se pagó dos veces');
 
   // Código inexistente.
-  const nope = redeemArcadeCode(db, 'JEFE-XXXXXX', USER, GROUP);
+  const nope = redeemArcadeCode(db, 'CHAKA-XXXXXX', USER, GROUP);
   assert.equal(nope.ok, false);
   assert.equal(nope.error, 'no_existe');
 });

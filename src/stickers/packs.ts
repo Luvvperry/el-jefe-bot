@@ -40,7 +40,7 @@ export function saveStickerToPack(
   sticker: Buffer,
 ): string {
   const pack = getStickerPack(db, packId);
-  if (!pack) throw new Error('Ese pack no existe, wey.');
+  if (!pack) throw new Error('Ese pack no existe.');
   const dir = path.join(packsDir(dataDir), String(packId));
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`);

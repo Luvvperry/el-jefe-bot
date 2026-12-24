@@ -1,8 +1,8 @@
 /**
- * Escritor mínimo de PDF (sem dependências): uma página por imagem JPEG.
- * Cada imagem vira um XObject DCTDecode; a página tem o tamanho da imagem
+ * Escritor mínimo de PDF (sin dependências): una página por imagen JPEG.
+ * Cada imagen vira un XObject DCTDecode; la página tiene el tamanho de la imagen
  * (limitado a 1200 pt de lado maior, mantendo a proporção).
- * Puro e testável: recebe os JPEGs e devolve o Buffer do PDF.
+ * Puro y testável: recibe los JPEGs y devuelve el Buffer del PDF.
  */
 
 export interface PdfPageImage {

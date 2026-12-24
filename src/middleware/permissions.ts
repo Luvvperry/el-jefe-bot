@@ -1,21 +1,21 @@
 import type { CommandContext } from '../types';
 
-/** Mensajes de error estándar, en español mexicano. */
+/** Mensajes de error estándar. */
 
 export function notGroup(ctx: CommandContext): Promise<void> {
-  return ctx.reply('Ese comando solo funciona en grupos, wey. Aquí no aplica.');
+  return ctx.reply('Este comando solo funciona en grupos. Aquí no vale.');
 }
 
 export function notAdmin(ctx: CommandContext): Promise<void> {
-  return ctx.reply('Nel, compa. Ese comando es solo para administradores del grupo.');
+  return ctx.reply('No. Este comando es solo para los administradores del grupo.');
 }
 
 export function botNotAdmin(ctx: CommandContext): Promise<void> {
-  return ctx.reply('No puedo hacer eso porque no soy admin del grupo. Háganme admin primero y luego hablamos.');
+  return ctx.reply('No puedo hacer eso porque no soy admin del grupo. Hazme admin primero.');
 }
 
 export function needArgs(ctx: CommandContext, usage: string): Promise<void> {
-  return ctx.reply(`Te faltó algo, wey. Uso: ${usage}`);
+  return ctx.reply(`Falta algo. Uso: ${usage}`);
 }
 
 /** Verifica permisos de admin. Devuelve true si todo está en orden. */

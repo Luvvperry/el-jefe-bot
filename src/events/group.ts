@@ -3,6 +3,7 @@ import type { WASocket } from '@whiskeysockets/baileys';
 import { getGroupSettings, ensureGroup, recordGroupJoin, recentJoins, pruneGroupJoins } from '../database';
 import { logMembership } from '../database/lote6';
 import { getLogger } from '../utils/logger';
+import { sendGifMessage } from '../media/gifs';
 
 const log = getLogger();
 
@@ -67,7 +68,7 @@ export async function handleGroupParticipants(
           try {
             await sock.groupParticipantsUpdate(groupId, toKick, 'remove');
             await sock.sendMessage(groupId, {
-              text: `🚨 ¡Alv, posible raid! Entraron ${recent.length} personas en menos de 10 minutos. Saqué a los recién llegados para proteger el grupo. Los admins pueden volver a agregarlos si son de confianza.`,
+              text: `🚨 Uy, posible raid! Entraron ${recent.length} personas en menos de 10 minutos. Saqué los recién llegados para proteger el grupo. Los admins pueden agregar de nuevo si es de confianza.`,
             });
             log.warn({ groupId, kicked: toKick.length }, 'Antiraid: oleada de entradas, recién llegados expulsados');
           } catch (err) {
@@ -88,11 +89,15 @@ export async function handleGroupParticipants(
           text: fill(settings.welcomeText, name, metaName),
           mentions: [jid],
         });
+        // 1 GIF de bienvenida por entrada (si hay GIF; si no, solo el texto).
+        await sendGifMessage(sock, groupId, 'welcome');
       } else if ((action === 'remove' || action === 'leave') && settings.goodbye) {
         await sock.sendMessage(groupId, {
           text: fill(settings.goodbyeText, name, metaName),
           mentions: [jid],
         });
+        // 1 GIF de despedida por salida (si hay GIF; si no, solo el texto).
+        await sendGifMessage(sock, groupId, 'goodbye');
       }
     }
   } catch (err) {

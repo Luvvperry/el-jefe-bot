@@ -42,18 +42,20 @@ async function pngSize(buf: Buffer): Promise<{ width: number; height: number }> 
   return { width: meta.width ?? 0, height: meta.height ?? 0 };
 }
 
-test('cartas-arte: el cache de URLs cubre los 200 personajes', () => {
+test('cartas-arte: el cache de URLs cubre todo el catálogo (500+) y todo tiene arte', () => {
   const images = (imageCache as { images: Record<string, { url: string } | null> }).images;
   assert.ok(images, 'character-images.json debe tener el mapa images');
+  assert.ok(CHARACTERS.length >= 500, `catálogo debe tener 500+ personajes, hay ${CHARACTERS.length}`);
   const missing = CHARACTERS.filter((c) => !(c.name in images));
   assert.deepEqual(missing.map((c) => c.name), [], 'todos los personajes deben tener entrada en el cache');
   const withArt = CHARACTERS.filter((c) => images[c.name]?.url).length;
   const withoutArt = CHARACTERS.filter((c) => !images[c.name]?.url).map((c) => c.name);
-  // La mayoría debe tener arte real; el resto cae en fallback visual (nunca rompe).
-  assert.ok(withArt >= 150, `se esperaban al menos 150 personajes con arte real, hay ${withArt} (sin arte: ${withoutArt.join(', ')})`);
+  // Todo el catálogo tiene arte real: sin arte no entra en el catálogo.
+  assert.equal(withArt, CHARACTERS.length, `todos deben tener arte real (sin arte: ${withoutArt.join(', ')})`);
   for (const c of CHARACTERS) {
     assert.equal(getCharacterArtUrl(c.name), images[c.name]?.url ?? null);
     assert.equal(hasCharacterArt(c.name), Boolean(images[c.name]?.url));
+    assert.match(images[c.name]!.url, /^https:\/\//, `${c.name}: URL de arte inválida`);
   }
 });
 
@@ -64,13 +66,48 @@ test('cartas-arte: render con arte compone la imagen del personaje (480x640)', a
   assert.deepEqual([...png.subarray(0, 8)], PNG_MAGIC);
   assert.deepEqual(await pngSize(png), { width: 480, height: 640 });
   // La zona del arte debe contener el rojo del arte de prueba (no solo gradiente).
-  const { data } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  // OJO: el PNG sale con canal alfa (4 canales) por el overlay superior.
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
   const px = (x: number, y: number): [number, number, number] => {
-    const i = (y * 480 + x) * 3;
+    const i = (y * info.width + x) * info.channels;
     return [data[i], data[i + 1], data[i + 2]];
   };
-  const [r, g, b] = px(240, 150);
+  // (240,440) es arte rojo seguro: el recorte "attention" centra la franja
+  // azul del arte de prueba y cubre la zona central (y=100..300).
+  const [r, g, b] = px(240, 440);
   assert.ok(r > 150 && g < 90 && b < 90, `el arte debe verse en la carta, pixel central ${r},${g},${b}`);
+  // El arte es el protagonista: ocupa casi toda la carta (de y=8 a y=468).
+  const [r2, g2, b2] = px(240, 300);
+  assert.ok(r2 > 150 && g2 < 90 && b2 < 90, `el arte debe llegar casi hasta la franja inferior, pixel ${r2},${g2},${b2}`);
+  // La franja inferior es enxuta: a y=600 ya no hay arte (fondo del gradiente).
+  const [r3, g3, b3] = px(240, 600);
+  assert.ok(!(r3 > 150 && g3 < 90 && b3 < 90), `la franja inferior no debe tener arte, pixel ${r3},${g3},${b3}`);
+});
+
+test('cartas-arte: marco por rareza y render de personajes nuevos', async () => {
+  const art = await testArt();
+  // El marco de una mítica (Goku) es rojo; el de una común es gris.
+  const goku = CHARACTERS.find((c) => c.name === 'Goku')!;
+  const pngMitica = await renderCard(goku, { art });
+  const { data: dMitica, info: iMitica } = await sharp(pngMitica).raw().toBuffer({ resolveWithObject: true });
+  const pxM = (x: number, y: number): [number, number, number] => {
+    const i = (y * iMitica.width + x) * iMitica.channels;
+    return [dMitica[i], dMitica[i + 1], dMitica[i + 2]];
+  };
+  const [fr, fg, fb] = pxM(2, 320);
+  assert.ok(fr > 150 && fg < 130 && fb < 130, `el marco mítico debe ser rojo, pixel ${fr},${fg},${fb}`);
+  // Personajes nuevos de series nuevas renderizan igual (arte + marco).
+  for (const name of ['Pikachu', 'Lelouch Lamperouge', 'Asta', 'Loid Forger', 'Thorfinn']) {
+    const ch = CHARACTERS.find((c) => c.name === name);
+    assert.ok(ch, `personaje nuevo ${name} debe estar en el catálogo`);
+    assert.ok(hasCharacterArt(name), `${name} debe tener arte real`);
+    const png = await renderCard(ch!, { art });
+    assert.deepEqual([...png.subarray(0, 8)], PNG_MAGIC);
+    assert.deepEqual(await pngSize(png), { width: 480, height: 640 });
+    const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+    const i = (440 * info.width + 240) * info.channels;
+    assert.ok(data[i] > 150 && data[i + 1] < 90 && data[i + 2] < 90, `${name}: el arte debe verse en la carta`);
+  }
 });
 
 test('cartas-arte: fallback sin imagen sigue siendo un PNG válido y distinto', async () => {

@@ -12,3 +12,4 @@ logs/*.log
 
 bin/yt-dlp
 data/card-art-cache/
+data/gif-cache/

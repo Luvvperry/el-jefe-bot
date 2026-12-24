@@ -532,7 +532,7 @@ export function settleExpiredAuctions(db: Database.Database, groupId: string, no
 export const VILLAGE_MAX_MINUTES_PER_DAY = 8 * 60;
 
 export const VILLAGE_JOBS: Record<string, { label: string; emoji: string; creditsPerHour: number; xpPerHour: number }> = {
-  mandado: { label: 'Mandado', emoji: '📦', creditsPerHour: 8, xpPerHour: 2 },
+  mandado: { label: 'Encargo', emoji: '📦', creditsPerHour: 8, xpPerHour: 2 },
   pesca: { label: 'Pesca', emoji: '🎣', creditsPerHour: 12, xpPerHour: 3 },
   mina: { label: 'Mina', emoji: '⛏️', creditsPerHour: 15, xpPerHour: 4 },
   patrulla: { label: 'Patrulla', emoji: '🛡️', creditsPerHour: 10, xpPerHour: 5 },
@@ -563,7 +563,7 @@ export function assignVillageJob(db: Database.Database, userJid: string, cardId:
   const today = todayStr(nowMs);
   const existing = db.prepare('SELECT minutes_today, day FROM card_village WHERE user_jid = ? AND card_id = ?').get(userJid, cardId) as { minutes_today: number; day: string } | undefined;
   const usedToday = existing && existing.day === today ? existing.minutes_today : 0;
-  if (usedToday >= VILLAGE_MAX_MINUTES_PER_DAY) return { ok: false, reason: 'esa carta ya trabajó sus 8 horas de hoy' };
+  if (usedToday >= VILLAGE_MAX_MINUTES_PER_DAY) return { ok: false, reason: 'esa carta ya trabajó las 8 horas de hoy' };
   db.prepare(
     `INSERT INTO card_village (user_jid, card_id, job, started_at, minutes_today, day) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_jid, card_id) DO UPDATE SET job = excluded.job, started_at = excluded.started_at, minutes_today = ?, day = excluded.day`,
@@ -691,7 +691,7 @@ export function acceptTrade(db: Database.Database, code: string, byJid: string, 
     db.prepare("UPDATE card_trades SET status = 'expired' WHERE code = ?").run(trade.code);
     return { ok: false, reason: 'ese cambio ya venció' };
   }
-  if (trade.to_jid !== byJid) return { ok: false, reason: 'ese cambio no es para ti, wey' };
+  if (trade.to_jid !== byJid) return { ok: false, reason: 'ese cambio no es para ti' };
   const fromCard = getUserCard(db, trade.from_card_id);
   const toCard = getUserCard(db, trade.to_card_id);
   if (!fromCard || !toCard || fromCard.user_jid !== trade.from_jid || toCard.user_jid !== trade.to_jid) {

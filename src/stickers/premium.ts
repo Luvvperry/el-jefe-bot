@@ -8,11 +8,11 @@ import { buildWhatsAppStickerMeta, injectWhatsAppExif } from 'wa-sound-sticker';
  * LOTE 7 — /sp: sticker PREMIUM.
  * O FMA tem ".sp sticker premium": mesmo sticker, com acabamento melhor.
  * Aqui: borda branca de 8 px + sombra suave + metadados EXIF de pack
- * "EL JEFE PREMIUM" (o WhatsApp mostra o nome do pack ao ver o sticker).
+ * "CHAKA BOT PREMIUM" (o WhatsApp mostra o nome do pack ao ver o sticker).
  * Estático via sharp; animado via ffmpeg (borda branca) + EXIF.
  */
 
-export const PREMIUM_PACK_NAME = 'EL JEFE PREMIUM';
+export const PREMIUM_PACK_NAME = 'CHAKA BOT PREMIUM';
 const BORDER = 8;
 
 /** Imagem → sticker premium WebP 512x512 (borda branca + sombra + EXIF). */
@@ -50,7 +50,7 @@ export async function imageToPremiumSticker(input: Buffer): Promise<Buffer> {
 
   const meta = buildWhatsAppStickerMeta({
     packName: PREMIUM_PACK_NAME,
-    publisher: 'EL JEFE',
+    publisher: 'CHAKA BOT',
     emojis: ['👑'],
   });
   return injectWhatsAppExif(withBorder, meta);
@@ -80,7 +80,7 @@ export async function videoToPremiumSticker(inputPath: string, tempDir: string):
   }
   const meta = buildWhatsAppStickerMeta({
     packName: PREMIUM_PACK_NAME,
-    publisher: 'EL JEFE',
+    publisher: 'CHAKA BOT',
     emojis: ['👑'],
   });
   const withExif = injectWhatsAppExif(fs.readFileSync(out), meta);

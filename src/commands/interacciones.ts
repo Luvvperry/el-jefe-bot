@@ -11,15 +11,15 @@ import {
 import { pick, mentionOf, extractJidFromMention } from '../utils/text';
 
 const KIND_LABEL: Record<InteractionKind, string> = {
-  carino: '💕 Cariño (+vínculo)',
+  carino: '💕 Carinho (+vínculo)',
   pique: '😡 Pique (−vínculo)',
   neutro: '😐 Neutro',
 };
 
 const NOT_ENABLED_MSG =
-  'nel, wey, las interacciones están apagadas en este grupo. un admin las prende con /activar interacciones on.';
+  'no, las interacciones están desligadas en ese grupo. un admin activa con /activar interacciones on.';
 
-/** Objetivo del gesto: mención, respuesta a un mensaje, o @número en el texto. Null = a uno mismo. */
+/** Alvo del gesto: mención, respuesta la una mensaje, o @número en el texto. Null = para si mismo. */
 function resolveTarget(ctx: CommandContext): string | null {
   if (ctx.mentionedJids.length > 0) return ctx.mentionedJids[0];
   const quotedParticipant = ctx.quoted?.key?.participant;
@@ -35,7 +35,7 @@ function fill(template: string, a: string, b: string, label: string): string {
 
 async function handleInteraction(ctx: CommandContext, action: InteractionAction): Promise<void> {
   if (!ctx.isGroup || !ctx.groupId) {
-    await ctx.reply('Ese comando solo funciona en grupos, wey.');
+    await ctx.reply('Ese comando solo funciona en grupos.');
     return;
   }
   if (!isInteractionsEnabled(ctx.db, ctx.groupId)) {
@@ -45,7 +45,7 @@ async function handleInteraction(ctx: CommandContext, action: InteractionAction)
   const target = resolveTarget(ctx);
   const gif = await downloadGif(action);
   if (!gif) {
-    await ctx.reply('alv, no pude buscar el GIF ahorita, wey. inténtalo en un rato.');
+    await ctx.reply('uy, no conseguí buscar el GIF ahora. intenta en un rato.');
     return;
   }
 
@@ -60,7 +60,7 @@ async function handleInteraction(ctx: CommandContext, action: InteractionAction)
     caption = fill(pick(action.texts), a, b, action.label);
     const res = recordInteraction(ctx.db, ctx.groupId, ctx.senderJid, target, action.name, action.kind);
     if (res.reciprocated) {
-      extra = '\n💞 ¡Correspondido! Te devolvió el mismo gesto. Vínculo +3.';
+      extra = '\n💞 Correspondido! Devolveu el mismo gesto. Vínculo +3.';
     }
   } else {
     caption = fill(pick(SELF_TEXTS[action.kind]), a, a, action.label);
@@ -75,14 +75,14 @@ async function handleInteraction(ctx: CommandContext, action: InteractionAction)
 }
 
 function interactionCommand(action: InteractionAction): CommandDef {
-  const targetHint = action.kind === 'carino' ? 'de cariño' : action.kind === 'pique' ? 'de pique' : '';
-  // /despertar hace doble trabajo: con el nombre de una carta despierta esa
-  // carta (Lote 8, cartas: solo al tope Nv 50); sin nombre o con mención es
-  // el gesto con GIF de siempre. Así conviven sin romper ninguna de las dos.
+  const targetHint = action.kind === 'carino' ? 'de carinho' : action.kind === 'pique' ? 'de pique' : '';
+  // /despertar hace trabajo duplo: con el nombre de una carta despierta ella
+  // (Lote 8, cartas: solo en el top Nv 50); sin nombre o con mención es
+  // el gesto con GIF de siempre. Así conviven sin quebrar ninguna de las dos.
   const description =
     action.name === 'despertar'
-      ? '⏰ Despertar a alguien (con GIF) — o /despertar <carta> para subirle una estrella a una carta al tope (Nv 50).'
-      : `${action.emoji} ${action.name} ${targetHint} a alguien (con GIF). Menciónalo o responde a su mensaje.`;
+      ? '⏰ Despertar alguien (con GIF) — o /despertar <carta> para subir una estrella en una carta en el top (Nv 50).'
+      : `${action.emoji} ${action.name} ${targetHint} en alguien (con GIF). Menciona o responde la mensaje de él.`;
   const usage = action.name === 'despertar' ? '/despertar [@persona] | /despertar <carta>' : `/${action.name} [@persona]`;
   return {
     name: action.name,
@@ -110,16 +110,16 @@ export const interaccionesCommands: CommandDef[] = [
   ...ACTIONS.map(interactionCommand),
   {
     name: 'interacciones',
-    description: 'Lista completa de las 96 acciones de interacción con GIF.',
+    description: 'Lista completa de las 96 ações de interacción con GIF.',
     usage: '/interacciones',
     category: 'interacciones',
     groupOnly: true,
     handler: async (ctx) => {
       const enabled = ctx.groupId ? isInteractionsEnabled(ctx.db, ctx.groupId) : false;
       const lines: string[] = [
-        `💞 *INTERACCIONES (96)* — ${enabled ? 'activadas ✅' : 'desactivadas ❌'}`,
-        '/beso @persona (o responde a su mensaje) · sin mención, es para ti solito.',
-        'Si te devuelven el mismo gesto en 3 min: correspondido 💞 (+vínculo).',
+        `💞 *INTERACCIONES (96)* — ${enabled ? 'ligadas ✅' : 'desligadas ❌'}`,
+        '/beso @persona (o responde la mensaje de él) · sin mención, es para ti mismo.',
+        'Se devolverem el mismo gesto en 3 min: correspondido 💞 (+vínculo).',
         '',
       ];
       for (const kind of ['carino', 'pique', 'neutro'] as InteractionKind[]) {
@@ -134,13 +134,13 @@ export const interaccionesCommands: CommandDef[] = [
   },
   {
     name: 'vinculo',
-    description: 'La historia de ustedes: nivel del vínculo, qué hacen más y cuántas veces.',
+    description: 'La historia de ustedes: nivel del vínculo, lo que más hacen y cuántas veces.',
     usage: '/vinculo @persona',
     category: 'interacciones',
     groupOnly: true,
     handler: async (ctx) => {
       if (!ctx.isGroup || !ctx.groupId) {
-        await ctx.reply('Ese comando solo funciona en grupos, wey.');
+        await ctx.reply('Ese comando solo funciona en grupos.');
         return;
       }
       if (!isInteractionsEnabled(ctx.db, ctx.groupId)) {
@@ -153,19 +153,19 @@ export const interaccionesCommands: CommandDef[] = [
         return;
       }
       if (target === ctx.senderJid) {
-        await ctx.reply('nel, wey, contigo mismo no 😅');
+        await ctx.reply('no, contigo mismo no 😅');
         return;
       }
       const row = getVinculo(ctx.db, ctx.groupId, ctx.senderJid, target);
       const a = mentionOf(ctx.senderJid);
       const b = mentionOf(target);
       if (!row || row.total === 0) {
-        await ctx.reply(`💞 ${a} y ${b} todavía no tienen historia. tírense un /beso o un /bonk para empezar.`);
+        await ctx.reply(`💞 ${a} y ${b} aún no tienen historia. manda un /beso o un /bonk para empezar.`);
         return;
       }
       const top = topActionsForPair(ctx.db, ctx.groupId, ctx.senderJid, target, 3);
       const lines = [
-        `💞 *VÍNCULO: ${a} y ${b}*`,
+        `💞 *VÍNCULO: ${a} e ${b}*`,
         `${bondLevelName(row.level)} — nivel ${row.level}/100 ${bondBar(row.level)}`,
         `gestos: ${row.total} · 💕 ${row.carino} · 😡 ${row.pique} · 💞 correspondidos: ${row.reciprocated}`,
         '',
@@ -178,10 +178,10 @@ export const interaccionesCommands: CommandDef[] = [
         }
       }
       lines.push('', row.level >= 85
-        ? 'Ustedes ya son casi algo, eh 😏'
+        ? 'Ustedes ya son quase algo, hein 😏'
         : row.level <= 9
-          ? 'Órale, ustedes se odian con ganas 😂'
-          : 'Sigan así y el vínculo sube solito.');
+          ? 'Caramba, ustedes se odeiam con gosto 😂'
+          : 'Continúa así que el vínculo sube solo.');
       await ctx.sock.sendMessage(ctx.chatId, { text: lines.join('\n'), mentions: [ctx.senderJid, target] }, { quoted: ctx.msg });
     },
   },

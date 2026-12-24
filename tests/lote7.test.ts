@@ -86,8 +86,8 @@ test('/wm: guardar, leer y quitar firma en SQLite', () => {
   const db = openDatabase(dbDir);
   const jid = '5215500000000@s.whatsapp.net';
   assert.equal(getStickerSignature(db, jid), null);
-  setStickerSignature(db, jid, 'EL JEFE', 'OFICIAL');
-  assert.deepEqual(getStickerSignature(db, jid), { line1: 'EL JEFE', line2: 'OFICIAL' });
+  setStickerSignature(db, jid, 'CHAKA BOT', 'OFICIAL');
+  assert.deepEqual(getStickerSignature(db, jid), { line1: 'CHAKA BOT', line2: 'OFICIAL' });
   setStickerSignature(db, jid, 'SOLO JEFE', null);
   assert.deepEqual(getStickerSignature(db, jid), { line1: 'SOLO JEFE', line2: null });
   assert.equal(clearStickerSignature(db, jid), true);
@@ -98,7 +98,7 @@ test('/wm: guardar, leer y quitar firma en SQLite', () => {
 
 test('/wm: firma aplicada no sticker estático → WebP 512x512', async () => {
   const sticker = await imageToSticker(fs.readFileSync(SAMPLE));
-  const signed = await applySignatureStatic(sticker, { line1: 'EL JEFE', line2: 'OFICIAL' });
+  const signed = await applySignatureStatic(sticker, { line1: 'CHAKA BOT', line2: 'OFICIAL' });
   const meta = await sharp(signed).metadata();
   assert.equal(meta.format, 'webp');
   assert.equal(meta.width, 512);
@@ -106,7 +106,7 @@ test('/wm: firma aplicada no sticker estático → WebP 512x512', async () => {
   assert.ok(signed.length > sticker.length * 0.5, 'el sticker firmado salió sospechosamente pequeño');
 });
 
-test('/sp: sticker premium → WebP 512x512 com EXIF pack EL JEFE PREMIUM', async () => {
+test('/sp: sticker premium → WebP 512x512 com EXIF pack CHAKA BOT PREMIUM', async () => {
   const out = await imageToPremiumSticker(fs.readFileSync(SAMPLE));
   const meta = await sharp(out).metadata();
   assert.equal(meta.format, 'webp');
@@ -244,11 +244,11 @@ test('TikTok SEM marca AO VIVO (tikwm): baixa o vídeo do pipeline do bot', asyn
 
 test('/reaccionsticker: escolha por palavra-chave + sticker 512x512', async () => {
   assert.equal(pickReaction('jajaja qué risa 😂').text, 'JAJAJA');
-  assert.equal(pickReaction('estoy triste 😢').text, 'ÁNIMO WEY');
-  assert.equal(pickReaction('no mames, qué pedo').text, 'NO MAMES');
-  const random = pickReaction('texto sin palabras clave xyz');
+  assert.equal(pickReaction('estoy triste 😢').text, '¡ÁNIMO!');
+  assert.equal(pickReaction('guau, qué sorpresa').text, '¡QUÉ LOCURA!');
+  const random = pickReaction('texto sem palavras-chave xyz');
   assert.ok(random.text.length > 0);
-  const sticker = await makeReactionSticker(pickReaction('jajaja'));
+  const sticker = await makeReactionSticker(pickReaction('kkkk'));
   const meta = await sharp(sticker).metadata();
   assert.equal(meta.format, 'webp');
   assert.equal(meta.width, 512);

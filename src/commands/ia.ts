@@ -11,13 +11,13 @@ const aiLimiter = new HourlyLimiter(20);
 
 const LANGUAGES: Record<string, string> = {
   en: 'inglés',
-  es: 'español',
-  pt: 'portugués',
-  fr: 'francés',
-  de: 'alemán',
+  es: 'espanhol',
+  pt: 'español',
+  fr: 'francês',
+  de: 'alemão',
   it: 'italiano',
-  zh: 'chino',
-  ja: 'japonés',
+  zh: 'chinês',
+  ja: 'japonês',
   nah: 'náhuatl',
 };
 
@@ -27,7 +27,7 @@ export async function askAi(ctx: CommandContext, prompt: string): Promise<boolea
     return false;
   }
   if (!aiLimiter.allow(ctx.senderJid)) {
-    await ctx.reply('nel, wey, ya pediste mucho esta hora. descansa la IA un rato.');
+    await ctx.reply('espera, ya pediste demasiado en esta hora. deja que la IA descanse un poco.');
     return false;
   }
   try {
@@ -44,7 +44,7 @@ export async function askAi(ctx: CommandContext, prompt: string): Promise<boolea
       await ctx.reply(AI_MISSING_KEY_MESSAGE);
       return false;
     }
-    await ctx.reply('Nmms, la IA me dejó en visto. Inténtalo de nuevo en un rato.');
+    await ctx.reply('joder, la IA me dejó en el vacío. inténtalo de nuevo en un rato.');
     return false;
   }
 }
@@ -52,13 +52,13 @@ export async function askAi(ctx: CommandContext, prompt: string): Promise<boolea
 export const iaCommands: CommandDef[] = [
   {
     name: 'ia',
-    description: 'Preguntarle algo a la inteligencia artificial.',
+    description: 'Pregunta un cosa para inteligência artificial.',
     usage: '/ia [mensaje]',
     category: 'ia',
     handler: async (ctx) => {
       const prompt = sanitize(ctx.text, 1000);
       if (!prompt) {
-        await ctx.reply('Dime qué quieres saber, wey. Uso: /ia ¿por qué el cielo es azul?');
+        await ctx.reply('Me habla lo que quieres saber. Uso: /ia por qué el céu es azul?');
         return;
       }
       await askAi(ctx, prompt);
@@ -66,24 +66,24 @@ export const iaCommands: CommandDef[] = [
   },
   {
     name: 'reset',
-    description: 'Borrar tu contexto de conversación con la IA.',
+    description: 'Apaga tu contexto de conversación con la IA.',
     usage: '/reset',
     category: 'ia',
     handler: async (ctx) => {
       clearAiContext(ctx.db, ctx.senderJid);
-      await ctx.reply('listo, wey. me olvidé de todo 🧠');
+      await ctx.reply('listo. esqueci de todo 🧠');
     },
   },
   {
     name: 'traducir',
-    description: 'Traducir un texto a otro idioma.',
+    description: 'Traduce un texto para otro idioma.',
     usage: '/traducir [idioma] [texto]',
     category: 'ia',
     handler: async (ctx) => {
       const langArg = ctx.args[0]?.toLowerCase();
       const text = sanitize(ctx.args.slice(1).join(' '), 1000);
       if (!langArg || !text) {
-await ctx.reply('te faltó algo, wey. /traducir en Hola, ¿qué tal? (en, es, pt, fr, de, it, zh, ja)');
+await ctx.reply('faltou un cosa. /traducir en Hola, todo bien? (en, es, pt, fr, de, it, zh, ja)');
         return;
       }
       const target = LANGUAGES[langArg] ?? langArg;
@@ -94,15 +94,15 @@ await ctx.reply('te faltó algo, wey. /traducir en Hola, ¿qué tal? (en, es, pt
       try {
         const translated = await ctx.ai.translate(text, target);
         bump('aiCalls');
-        await ctx.reply(`🌐 Traducción a ${target}:\n\n${translated}`);
+        await ctx.reply(`🌐 Tradução para ${target}:\n\n${translated}`);
       } catch {
-        await ctx.reply('No pude traducir eso ahorita, wey. Inténtalo luego.');
+        await ctx.reply('No conseguí traducir eso ahora. Intenta después.');
       }
     },
   },
   {
     name: 'resumir',
-    description: 'Resumir la conversación reciente del grupo.',
+    description: 'Resume la conversación recente del grupo.',
     usage: '/resumir [número de mensajes]',
     category: 'ia',
     groupOnly: true,
@@ -125,23 +125,23 @@ await ctx.reply('te faltó algo, wey. /traducir en Hola, ¿qué tal? (en, es, pt
         bump('aiCalls');
 await ctx.reply(`📝 *Resumen:*\n${summary}`);
       } catch {
-        await ctx.reply('No pude resumir ahorita, wey. Inténtalo luego.');
+        await ctx.reply('No se pudo resumir ahora. Intenta después.');
       }
     },
   },
   {
     name: 'transcribir',
-    description: 'Transcribir un audio o nota de voz a texto.',
+    description: 'Transcribe un audio o nota de voz para texto.',
     usage: '/transcribir (respondiendo a un audio)',
     category: 'ia',
     handler: async (ctx) => {
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media || media.kind !== 'audio') {
-        await ctx.reply('Responde a un audio o nota de voz con /transcribir, wey.');
+        await ctx.reply('Responde un audio o nota de voz con /transcribir.');
         return;
       }
       if (media.buffer.length > 5 * 1024 * 1024) {
-        await ctx.reply('Ese audio está muy pesado para transcribir (máx. 5 MB).');
+        await ctx.reply('Ese audio está demasiado pesado para transcribir (máx. 5 MB).');
         return;
       }
       const result = await transcribeVoice(ctx.ai, media.buffer, media.mime);
@@ -150,22 +150,22 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
         return;
       }
       if (!result.text) {
-        await ctx.reply('No pude transcribir ese audio, wey. Inténtalo con otro.');
+        await ctx.reply('No conseguí transcribir ese audio. Intenta otro.');
         return;
       }
       bump('aiCalls');
-      await ctx.reply(`🎙️ *Transcripción:*\n\n${result.text}`);
+      await ctx.reply(`🎙️ *Transcrição:*\n\n${result.text}`);
     },
   },
   {
     name: 'explicar',
-    description: 'Explicar un meme o imagen con la IA (usa visión real).',
+    description: 'Explica un meme o imagen con la IA (usa visión de verdad).',
     usage: '/explicar (respondiendo a una imagen)',
     category: 'ia',
     handler: async (ctx) => {
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media || (media.kind !== 'image' && media.kind !== 'sticker')) {
-        await ctx.reply('Responde a una imagen o sticker con /explicar, wey.');
+        await ctx.reply('Responde una imagen o sticker con /explicar.');
         return;
       }
       if (!ctx.ai || !ctx.ai.available) {
@@ -174,7 +174,7 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
       }
       const text = await ctx.ai.explainImage(media.buffer, media.mime);
       if (!text) {
-        await ctx.reply('No pude ver esa imagen, wey. Inténtalo de nuevo.');
+        await ctx.reply('No conseguí ver esa imagen. Inténtalo de nuevo.');
         return;
       }
       bump('aiCalls');
@@ -183,13 +183,13 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
   },
   {
     name: 'ocr',
-    description: 'Extraer el texto de una imagen.',
+    description: 'Puxa el texto de una imagen.',
     usage: '/ocr (respondiendo a una imagen)',
     category: 'ia',
     handler: async (ctx) => {
       const media = await downloadQuotedOrOwnMedia(ctx);
       if (!media || media.kind !== 'image') {
-        await ctx.reply('Responde a una imagen con /ocr, wey.');
+        await ctx.reply('Responde una imagen con /ocr.');
         return;
       }
       const result = await extractTextFromImage(ctx.ai, media.buffer, media.mime);
@@ -198,7 +198,7 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
         return;
       }
       if (!result.text) {
-        await ctx.reply('No encontré texto en esa imagen, compa.');
+        await ctx.reply('No encontré texto en esa imagen.');
         return;
       }
       bump('aiCalls');
@@ -207,13 +207,13 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
   },
   {
     name: 'prompts',
-    description: 'Generar un prompt de foto ultra-realista a partir de tu idea.',
+    description: 'Gera un prompt de foto ultra-realista la partir de la tu idea.',
     usage: '/prompts [idea en español]',
     category: 'ia',
     handler: async (ctx) => {
       const idea = sanitize(ctx.text, 500);
       if (!idea) {
-        await ctx.reply('Dime la idea, wey. Uso: /prompts en la playa con una cerveza');
+        await ctx.reply('Dime la idea. Uso: /prompts en la playa con una cerveza');
         return;
       }
       if (!ctx.ai || !ctx.ai.available) {
@@ -221,7 +221,7 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
         return;
       }
       if (!aiLimiter.allow(ctx.senderJid)) {
-        await ctx.reply('nel, wey, ya pediste mucho esta hora. descansa la IA un rato.');
+        await ctx.reply('espera, ya pediste demasiado en esta hora. deja que la IA descanse un poco.');
         return;
       }
       try {
@@ -234,7 +234,7 @@ await ctx.reply(`📝 *Resumen:*\n${summary}`);
           await ctx.reply(AI_MISSING_KEY_MESSAGE);
           return;
         }
-        await ctx.reply('nmms, no pude armar ese prompt ahorita.');
+        await ctx.reply('joder, no conseguí montar ese prompt ahora.');
       }
     },
   },

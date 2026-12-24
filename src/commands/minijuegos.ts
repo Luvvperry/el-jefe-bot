@@ -1,16 +1,17 @@
 /**
- * Lote 3 — Minijuegos en el chat (FMA → EL JEFE).
+ * Lote 3 — Minijogos no chat (FMA → CHAKA BOT).
  *
- * Todos con prefijo `/` (nunca `.`), sin límites diarios, en español mexicano.
- * Estado en SQLite (tabla game_sessions, una por grupo y tipo) con expiración
- * (5-10 min sin jugada, 30 min la mafia). Tableros en imagen con sharp
+ * Todos com prefixo `/` (nunca `.`), sem limites diários, en español.
+ * Estado no SQLite (tabela game_sessions, uma por grupo e tipo) com expiração
+ * (5-10 min sem jogada, 30 min a máfia). Tabuleiros em imagem com sharp
  * (ttt, c4, damas, naval, distinto, adivinapj); el resto es texto.
  *
- * Reglas: un jugador solo entra en una partida competitiva a la vez por grupo.
+ * Regras: um jogador só entra numa partida competitiva por vez por grupo.
  * Los juegos rápidos (trivia, anagrama, completa, mates, adivinapj, adivina)
- * se responden en el chat y cualquiera puede contestar.
+ * se respondem no chat e qualquer um pode responder.
  */
 import type { CommandContext, CommandDef } from '../types';
+import { replyWithGif } from '../media/gifs';
 import {
   getGameSession,
   saveGameSession,
@@ -102,7 +103,7 @@ function save(db: Database.Database, groupId: string, kind: string, state: unkno
   saveGameSession(db, groupId, kind, JSON.stringify(state));
 }
 
-/** ¿El jugador ya está en otra partida competitiva de este grupo? */
+/** O jogador já tá em outra partida competitiva desse grupo? */
 function playerBusy(db: Database.Database, groupId: string, jid: string, ignoreKind?: string): string | null {
   for (const s of listGameSessions(db, groupId)) {
     if (ignoreKind && s.kind === ignoreKind) continue;
@@ -290,7 +291,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (anagrama && norm === normalizeAnswer(anagrama.word)) {
     clearGameSession(db, groupId, 'anagrama');
     const balance = award(db, ctx.senderJid, groupId, 20, 10, 'Anagrama');
-    await ctx.reply(`🎉 *¡${ctx.senderName} lo ordenó primero!* La palabra era *${anagrama.word.toUpperCase()}*. +20 créditos 💰 Saldo: ${balance}\nEscribe /anagrama para otra.`);
+    await ctx.reply(`🎉 *¡${ctx.senderName} ordenó primero!* La palabra era *${anagrama.word.toUpperCase()}*. +20 créditos 💰 Saldo: ${balance}\nManda /anagrama para otra.`);
     return true;
   }
 
@@ -299,7 +300,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (completa && norm === normalizeAnswer(completa.word)) {
     clearGameSession(db, groupId, 'completa');
     const balance = award(db, ctx.senderJid, groupId, 20, 10, 'Completa la palabra');
-    await ctx.reply(`🎉 *¡${ctx.senderName} la completó primero!* La palabra era *${completa.word.toUpperCase()}*. +20 créditos 💰 Saldo: ${balance}\nEscribe /completa para otra.`);
+    await ctx.reply(`🎉 *¡${ctx.senderName} completó primero!* La palabra era *${completa.word.toUpperCase()}*. +20 créditos 💰 Saldo: ${balance}\nManda /completa para otra.`);
     return true;
   }
 
@@ -311,7 +312,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
     if (norm === full || norm === first) {
       clearGameSession(db, groupId, 'adivinapj');
       const balance = award(db, ctx.senderJid, groupId, 30, 10, 'Adivina el personaje');
-      await ctx.reply(`🎉 *¡${ctx.senderName} lo adivinó!* Era *${pj.characterName}*. +30 créditos 💰 Saldo: ${balance}\nEscribe /adivinapj para otro.`);
+      await ctx.reply(`🎉 *¡${ctx.senderName} adivinó!* Era *${pj.characterName}*. +30 créditos 💰 Saldo: ${balance}\nManda /adivinapj para otro.`);
       return true;
     }
   }
@@ -331,7 +332,7 @@ export async function handleFreeTextGameAnswer(ctx: CommandContext, text: string
   if (trivia && checkTriviaAnswer(trivia.question, text) === 'correct') {
     clearGameSession(db, groupId, 'trivia');
     const balance = award(db, ctx.senderJid, groupId, 25, 10, 'Trivia');
-    await ctx.reply(`🎉 *¡${ctx.senderName} la supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nEscribe /trivia para otra.`);
+    await ctx.reply(`🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`);
     return true;
   }
 
@@ -349,8 +350,10 @@ async function finishTriviaGrupoRound(ctx: CommandContext, state: TriviaGrupoSta
     const [winner, points] = entries[0];
     const balance = award(db, winner, groupId, 50, 20, 'Trivia en grupo');
     const board = entries.map(([jid, p], i) => `${i + 1}. ${short(jid)} — ${p} pts`).join('\n');
-    await ctx.reply(
-      `🏆 *¡Se acabó la trivia!*\nÚltima: *${correct}* (la supo ${short(ctx.senderJid)})\n${board}\n${short(winner)} ganó *50 créditos* con ${points} puntos 💰 Saldo: ${balance}`,
+    await replyWithGif(
+      ctx,
+      'win',
+      `🏆 *¡Se acabó la trivia!*\nÚltima: *${correct}* (supo ${short(ctx.senderJid)})\n${board}\n${short(winner)} ganó *50 créditos* con ${points} puntos 💰 Saldo: ${balance}`,
     );
     return true;
   }
@@ -437,7 +440,7 @@ async function unoNotifyTurn(ctx: CommandContext, state: UnoState): Promise<void
   const playableIdx = hand
     .map((c, i) => ({ c, i }))
     .filter(({ c }) => unoPlayable(c, unoTop(state), state.activeColor));
-  await dm(ctx, next, `🃏 *Te toca en el UNO.*\nMesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color: ${state.activeColor})\nTu mano: ${unoHandText(hand)}\n${playableIdx.length > 0 ? `Puedes jugar: ${playableIdx.map(({ i, c }) => `${i + 1}.${unoCardShort(c)}`).join(' ')}` : 'Sin jugada: usa /uno robar en el grupo.'}\nJuega con /uno jugar <carta> en el grupo.`);
+  await dm(ctx, next, `🃏 *Tu turno en el UNO.*\nMesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color: ${state.activeColor})\nTu mano: ${unoHandText(hand)}\n${playableIdx.length > 0 ? `Puedes jugar: ${playableIdx.map(({ i, c }) => `${i + 1}.${unoCardShort(c)}`).join(' ')}` : 'Sin jugada: usa /uno robar en el grupo.'}\nJuega con /uno jugar <carta> en el grupo.`);
 }
 
 async function unoAnnounce(ctx: CommandContext, state: UnoState, extra: string): Promise<void> {
@@ -462,11 +465,11 @@ export const minijuegosCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const existing = load<TriviaState>(ctx.db, ctx.groupId, 'trivia');
       if (existing) {
-        await ctx.reply(`Ya hay una trivia en curso, wey.\n\n${triviaText(existing.question)}`);
+        await ctx.reply(`Ya hay una trivia en curso.\n\n${triviaText(existing.question)}`);
         return;
       }
       if (load<TriviaGrupoState>(ctx.db, ctx.groupId, 'triviagrupo')) {
-        await ctx.reply('Nel, wey, ya hay una trivia de grupo en curso. Termina esa primero.');
+        await ctx.reply('No, ya hay una trivia de grupo en curso. Termina esa primero.');
         return;
       }
       const { question, index } = randomTrivia();
@@ -477,25 +480,25 @@ export const minijuegosCommands: CommandDef[] = [
   },
   {
     name: 'respuesta',
-    description: 'Responder a la trivia activa (número 1-4 o el texto).',
+    description: 'Responde la trivia activa (número 1-4 o el texto).',
     usage: '/respuesta <número o texto>',
     category: 'juegos',
     groupOnly: true,
     handler: async (ctx) => {
       if (!ctx.groupId) return;
       if (!ctx.text.trim()) {
-        await ctx.reply('¿Cuál es tu respuesta, wey? Uso: /respuesta 2 (o escribe la respuesta en el chat).');
+        await ctx.reply('¿Cuál es tu respuesta? Uso: /respuesta 2 (o escribe la respuesta en el chat).');
         return;
       }
       const grupo = load<TriviaGrupoState>(ctx.db, ctx.groupId, 'triviagrupo');
       if (grupo) {
         const res = checkTriviaAnswer(grupo.question, ctx.text);
         if (res === 'invalid') {
-          await ctx.reply('Nel, esa no es una respuesta válida, wey. Usa un número del 1 al 4 o el texto de una opción.');
+          await ctx.reply('No, esa no es una respuesta válida. Usa un número del 1 al 4 o el texto de una opción.');
           return;
         }
         if (res === 'wrong') {
-          await ctx.reply(`Nel, ${short(ctx.senderJid)}, esa no es. Sigue intentando, compa.`);
+          await ctx.reply(`No, ${short(ctx.senderJid)}, esa no es. Sigue intentando.`);
           return;
         }
         await finishTriviaGrupoRound(ctx, grupo);
@@ -503,32 +506,32 @@ export const minijuegosCommands: CommandDef[] = [
       }
       const trivia = load<TriviaState>(ctx.db, ctx.groupId, 'trivia');
       if (!trivia) {
-        await ctx.reply('No hay ninguna trivia activa, wey. Empieza una con /trivia.');
+        await ctx.reply('No hay ninguna trivia activa. Empieza una con /trivia.');
         return;
       }
       const res = checkTriviaAnswer(trivia.question, ctx.text);
       if (res === 'invalid') {
-        await ctx.reply('Nel, esa no es una respuesta válida, wey. Usa un número del 1 al 4 o el texto de una opción.');
+        await ctx.reply('No, esa no es una respuesta válida. Usa un número del 1 al 4 o el texto de una opción.');
         return;
       }
       if (res === 'wrong') {
-        await ctx.reply(`Nel, ${short(ctx.senderJid)}, esa no es. Sigue intentando, compa.`);
+        await ctx.reply(`No, ${short(ctx.senderJid)}, esa no es. Sigue intentando.`);
         return;
       }
       clearGameSession(ctx.db, ctx.groupId, 'trivia');
       const balance = award(ctx.db, ctx.senderJid, ctx.groupId, 25, 10, 'Trivia');
-      await ctx.reply(`🎉 *¡${ctx.senderName} la supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nEscribe /trivia para otra.`);
+      await ctx.reply(`🎉 *¡${ctx.senderName} supo primero!* Respuesta: *${trivia.question.options[trivia.question.answer]}*. +25 créditos 💰 Saldo: ${balance}\nManda /trivia para otra.`);
     },
   },
   {
     name: 'jugada',
-    description: 'Piedra, papel o tijera contra EL JEFE (vale pedra/tesoura).',
+    description: 'Piedra, papel o tijera contra el CHAKA BOT (vale pedra/tesoura).',
     usage: '/jugada <piedra|papel|tijera>',
     category: 'juegos',
     handler: async (ctx) => {
       const move = normalizePptMove(ctx.args[0] ?? ctx.text);
       if (!move) {
-        await ctx.reply('Jugada inválida, wey. Usa: /jugada piedra, /jugada papel o /jugada tijera (también vale pedra y tesoura).');
+        await ctx.reply('Jugada inválida. Usa: /jugada piedra, /jugada papel o /jugada tijera (también vale pedra y tesoura).');
         return;
       }
       const result = jugarPpt(move);
@@ -557,12 +560,12 @@ export const minijuegosCommands: CommandDef[] = [
           };
           save(db, groupId, 'uno', st);
           await ctx.reply(
-            `🃏 *¡Mesa de UNO abierta!* ${short(ctx.senderJid)} abrió la mesa (2-8 jugadores).\nÚnete con /uno unirse · el creador empieza con /uno empezar.\nMismo color, número o acción; +2/+4 roban. El primero sin cartas gana 100 créditos.`,
+            `🃏 *¡Mesa de UNO abierta!* ${short(ctx.senderJid)} abrió la mesa (2-8 jugadores).\nEntra con /uno unirse · el creador empieza con /uno empezar.\nMismo color, número o acción; +2/+4 roban. El primero sin cartas gana 100 créditos.`,
           );
           return;
         }
         if (state.status === 'lobby') {
-          await ctx.reply(`🃏 *Mesa de UNO (${state.players.length}/8)*\nJugadores: ${state.players.map(short).join(', ')}\nÚnete con /uno unirse · el creador (${short(state.creator)}) empieza con /uno empezar`);
+          await ctx.reply(`🃏 *Mesa de UNO (${state.players.length}/8)*\nJugadores: ${state.players.map(short).join(', ')}\nEntra con /uno unirse · el creador (${short(state.creator)}) empieza con /uno empezar`);
           return;
         }
         await unoAnnounce(ctx, state, '🃏 *UNO en curso*');
@@ -571,43 +574,43 @@ export const minijuegosCommands: CommandDef[] = [
 
       if (sub === 'unirse') {
         if (!state) {
-          await ctx.reply('No hay mesa de UNO abierta, wey. Ábrela con /uno.');
+          await ctx.reply('No hay mesa de UNO abierta. Abre una con /uno.');
           return;
         }
         if (state.status !== 'lobby') {
-          await ctx.reply('Esa partida ya empezó, wey. Espera a la próxima mesa.');
+          await ctx.reply('Esta partida ya empezó. Espera la próxima mesa.');
           return;
         }
         if (state.players.includes(ctx.senderJid)) {
-          await ctx.reply('Ya estás en la mesa, wey.');
+          await ctx.reply('Ya estás en la mesa.');
           return;
         }
         if (state.players.length >= 8) {
-          await ctx.reply('La mesa está llena, wey (8 jugadores máximo).');
+          await ctx.reply('La mesa está llena (8 jugadores máx.).');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid, 'uno');
         if (busy) {
-          await ctx.reply(`Nel, wey, ya estás en una partida de ${busy}. Termínala o ríndete con /rendirse primero.`);
+          await ctx.reply(`No, ya estás en una partida de ${busy}. Termina o ríndete con /rendirse primero.`);
           return;
         }
         state.players.push(ctx.senderJid);
         save(db, groupId, 'uno', state);
-        await ctx.reply(`🃏 ${short(ctx.senderJid)} se unió a la mesa de UNO. Ahora son ${state.players.length} jugadores.\n\n${state.players.length >= 2 ? `El creador (${short(state.creator)}) puede empezar con /uno empezar.` : 'Falta al menos 1 jugador más.'}`);
+        await ctx.reply(`🃏 ${short(ctx.senderJid)} entró a la mesa de UNO. Ahora son ${state.players.length} jugadores.\n\n${state.players.length >= 2 ? `El creador (${short(state.creator)}) puede empezar con /uno empezar.` : 'Falta al menos 1 jugador.'}`);
         return;
       }
 
       if (sub === 'empezar') {
         if (!state || state.status !== 'lobby') {
-          await ctx.reply('No hay mesa de UNO esperando jugadores, wey. Ábrela con /uno.');
+          await ctx.reply('No hay mesa de UNO esperando jugadores. Abre una con /uno.');
           return;
         }
         if (ctx.senderJid !== state.creator) {
-          await ctx.reply(`Solo el creador (${short(state.creator)}) puede empezar la partida, wey.`);
+          await ctx.reply(`Solo el creador (${short(state.creator)}) puede empezar la partida.`);
           return;
         }
         if (state.players.length < 2) {
-          await ctx.reply('Faltan jugadores, wey. Mínimo 2 para jugar UNO. Que alguien se una con /uno unirse.');
+          await ctx.reply('Faltan jugadores. Mínimo 2 para jugar UNO. Que alguien entre con /uno unirse.');
           return;
         }
         const deck = newUnoDeck();
@@ -621,7 +624,7 @@ export const minijuegosCommands: CommandDef[] = [
           if (top && top.color === 'negro') state.deck.unshift(top);
         } while (top && top.color === 'negro');
         if (!top) {
-          await ctx.reply('Alv, se me atoró el mazo. Intenta de nuevo con /uno empezar.');
+          await ctx.reply('El mazo se trabó. Intenta de nuevo con /uno empezar.');
           return;
         }
         state.discard = [top];
@@ -632,24 +635,24 @@ export const minijuegosCommands: CommandDef[] = [
         state.pendingDraw = 0;
         state.pendingFor = null;
         save(db, groupId, 'uno', state);
-        await unoAnnounce(ctx, state, `🃏 *¡Arranca el UNO!* 7 cartas para cada quien (mano por DM).`);
+        await unoAnnounce(ctx, state, `🃏 *¡Empieza el UNO!* 7 cartas para cada uno (mano en el DM).`);
         await unoNotifyTurn(ctx, state);
         return;
       }
 
       if (!state || state.status !== 'playing') {
-        await ctx.reply('No hay partida de UNO en curso, wey. Ábrela con /uno.');
+        await ctx.reply('No hay partida de UNO en curso. Abre una con /uno.');
         return;
       }
 
       if (sub === 'mano') {
         const hand = state.hands[ctx.senderJid];
         if (!hand) {
-          await ctx.reply('Tú no estás en esta partida de UNO, wey.');
+          await ctx.reply('No estás en esta partida de UNO.');
           return;
         }
         const ok = await dm(ctx, ctx.senderJid, `🃏 *Tu mano:*\n${unoHandText(hand)}\nMesa: ${unoCardEmoji(unoTop(state))} ${unoCardLabel(unoTop(state))} (color: ${state.activeColor})`);
-        await ctx.reply(ok ? 'Te mandé tu mano por DM, wey. 📩' : 'Nel, no pude mandarte DM. Mándame un mensaje primero y luego /uno mano.');
+        await ctx.reply(ok ? 'Te mandé tu mano al DM. 📩' : 'No, no pude mandarte DM. Mándame un mensaje primero y luego /uno mano.');
         return;
       }
 
@@ -660,7 +663,7 @@ export const minijuegosCommands: CommandDef[] = [
 
       if (sub === 'robar') {
         if (state.players[state.turnIdx] !== ctx.senderJid) {
-          await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
+          await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
           return;
         }
         const n = state.pendingDraw > 0 && state.pendingFor === ctx.senderJid ? state.pendingDraw : 1;
@@ -678,25 +681,25 @@ export const minijuegosCommands: CommandDef[] = [
 
       if (sub === 'jugar') {
         if (state.players[state.turnIdx] !== ctx.senderJid) {
-          await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
+          await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
           return;
         }
         if (state.pendingDraw > 0 && state.pendingFor === ctx.senderJid) {
-          await ctx.reply(`Tienes que robar ${state.pendingDraw} cartas primero, wey. Usa /uno robar.`);
+          await ctx.reply(`Tienes que robar ${state.pendingDraw} cartas primero. Usa /uno robar.`);
           return;
         }
         if (!rest) {
-          await ctx.reply('¿Qué carta, wey? Uso: /uno jugar rojo 5 (o /uno jugar comodin azul, /uno jugar verde salto).');
+          await ctx.reply('¿Qué carta? Uso: /uno jugar rojo 5 (o /uno jugar comodin azul, /uno jugar verde salto).');
           return;
         }
         const hand = state.hands[ctx.senderJid];
         const found = unoFindCard(hand, rest, state.activeColor);
         if (!found) {
-          await ctx.reply(`Nel, wey, no tienes esa carta en la mano. Pide tu mano con /uno mano.`);
+          await ctx.reply(`No, no tienes esa carta en la mano. Pide tu mano con /uno mano.`);
           return;
         }
         if (!unoPlayable(found.card, unoTop(state), state.activeColor)) {
-          await ctx.reply(`Esa carta no se puede jugar sobre ${unoCardLabel(unoTop(state))}, wey. Tiene que ser del color ${state.activeColor}, mismo número o misma acción.`);
+          await ctx.reply(`Esa carta no se puede jugar sobre ${unoCardLabel(unoTop(state))}. Tiene que ser del color ${state.activeColor}, mismo número o misma acción.`);
           return;
         }
         hand.splice(found.index, 1);
@@ -707,13 +710,13 @@ export const minijuegosCommands: CommandDef[] = [
         if (hand.length === 0) {
           clearGameSession(db, groupId, 'uno');
           const balance = award(db, ctx.senderJid, groupId, 100, 30, 'Ganó el UNO');
-          await ctx.reply(`🏆 *¡UNO!* ${short(ctx.senderJid)} se quedó sin cartas con ${unoCardEmoji(played)} ${unoCardLabel(played)} — +100 créditos 💰 Saldo: ${balance}\n¿Otra? Abre mesa con /uno.`);
+          await replyWithGif(ctx, 'win', `🏆 *¡UNO!* ${short(ctx.senderJid)} se quedó sin cartas con ${unoCardEmoji(played)} ${unoCardLabel(played)} — +100 créditos 💰 Saldo: ${balance}\n¿Otra? Abre mesa con /uno.`);
           return;
         }
         // Efectos.
         let steps = 1;
         let extra = '';
-        if (played.kind === 'salto') { steps = 2; extra = ' ¡Salto! El siguiente pierde su turno.'; }
+        if (played.kind === 'salto') { steps = 2; extra = ' Salto! El siguiente pierde su turno.'; }
         if (played.kind === 'reversa') {
           state.direction = (state.direction * -1) as 1 | -1;
           steps = state.players.length === 2 ? 2 : 1;
@@ -735,12 +738,12 @@ export const minijuegosCommands: CommandDef[] = [
         return;
       }
 
-      await ctx.reply('Nel, wey. Uso: /uno, /uno unirse, /uno empezar, /uno jugar <carta>, /uno robar, /uno mano, /uno estado.');
+      await ctx.reply('No. Uso: /uno, /uno unirse, /uno empezar, /uno jugar <carta>, /uno robar, /uno mano, /uno estado.');
     },
   },
   {
     name: 'ttt',
-    description: '3 en raya contra alguien: /ttt @rival y juega con /ttt <1-9>.',
+    description: 'Tres en raya contra alguien: /ttt @rival y juega con /ttt <1-9>.',
     usage: '/ttt [@rival | <1-9>]',
     category: 'juegos',
     groupOnly: true,
@@ -752,44 +755,44 @@ export const minijuegosCommands: CommandDef[] = [
       const arg = ctx.args[0] ?? '';
       if (rival) {
         if (rival === ctx.senderJid) {
-          await ctx.reply('Nel, wey, no puedes jugar contra ti mismo. 😅');
+          await ctx.reply('No, no puedes jugar contra ti mismo. 😅');
           return;
         }
         if (load<TttState>(db, groupId, 'ttt')) {
-          await ctx.reply('Ya hay un 3 en raya en curso en este grupo, wey. Espera a que termine.');
+          await ctx.reply('Ya hay un tres en raya en curso en este grupo. Espera a que termine.');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid) ?? playerBusy(db, groupId, rival);
         if (busy) {
-          await ctx.reply(`Nel, wey, uno de los dos ya está en una partida de ${busy}.`);
+          await ctx.reply(`No, uno de los dos ya está en una partida de ${busy}.`);
           return;
         }
         createGameInvite(db, groupId, 'ttt', ctx.senderJid, rival);
-        await ctx.reply(`⭕ ${short(ctx.senderJid)} retó a ${short(rival)} al 3 en raya. ${short(rival)}, acepta con /aceptar · 🥇 30 créditos`);
+        await ctx.reply(`⭕ ${short(ctx.senderJid)} desafió a ${short(rival)} al tres en raya. ${short(rival)}, acepta con /aceptar · 🥇 30 créditos`);
         return;
       }
       const state = load<TttState>(db, groupId, 'ttt');
       if (!state) {
-        await ctx.reply('Nel, wey. Uso: /ttt @rival para retar a alguien. Cuando acepte, juega con /ttt <número del 1 al 9>.');
+        await ctx.reply('No. Uso: /ttt @rival para desafiar a alguien. Cuando acepte, juega con /ttt <número del 1 al 9>.');
         return;
       }
       const pos = Number.parseInt(arg, 10);
       if (!/^[1-9]$/.test(arg) || Number.isNaN(pos)) {
-        await ctx.reply('Jugada inválida, wey. Usa /ttt <número del 1 al 9> según el tablero.');
+        await ctx.reply('Jugada inválida. Usa /ttt <número del 1 al 9> según el tablero.');
         return;
       }
       const mark = state.marks[ctx.senderJid];
       if (!mark) {
-        await ctx.reply('Tú no estás en esta partida, wey.');
+        await ctx.reply('No estás en esta partida.');
         return;
       }
       if (mark !== state.turn) {
-        await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turn === 'X' ? 0 : 1])}.`);
+        await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turn === 'X' ? 0 : 1])}.`);
         return;
       }
       const next = tttPlay(state.board, pos - 1, state.turn);
       if (!next) {
-        await ctx.reply('Esa casilla ya está ocupada, wey. Elige otra.');
+        await ctx.reply('Esa casilla ya está ocupada. Elige otra.');
         return;
       }
       state.board = next;
@@ -798,16 +801,16 @@ export const minijuegosCommands: CommandDef[] = [
       const markEmoji = state.turn === 'X' ? '❌' : '⭕';
       if (winner === 'draw') {
         clearGameSession(db, groupId, 'ttt');
-        award(db, state.players[0], groupId, 5, 5, 'Empate en 3 en raya');
-        award(db, state.players[1], groupId, 5, 5, 'Empate en 3 en raya');
+        award(db, state.players[0], groupId, 5, 5, 'Empate en el tres en raya');
+        award(db, state.players[1], groupId, 5, 5, 'Empate en el tres en raya');
         await sendImage(ctx, img, `⭕ *¡Empate!* 5 créditos para cada uno.`);
         return;
       }
       if (winner) {
         clearGameSession(db, groupId, 'ttt');
         const winnerJid = state.players[winner === 'X' ? 0 : 1];
-        const balance = award(db, winnerJid, groupId, 30, 15, 'Ganó el 3 en raya');
-        await sendImage(ctx, img, `🏆 *¡${short(winnerJid)} ganó el 3 en raya!* +30 créditos 💰 Saldo: ${balance}`);
+        const balance = award(db, winnerJid, groupId, 30, 15, 'Ganó el tres en raya');
+        await sendImage(ctx, img, `🏆 *¡${short(winnerJid)} ganó el tres en raya!* +30 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turn = state.turn === 'X' ? 'O' : 'X';
@@ -830,44 +833,44 @@ export const minijuegosCommands: CommandDef[] = [
       const arg = ctx.args[0] ?? '';
       if (rival) {
         if (rival === ctx.senderJid) {
-          await ctx.reply('Nel, wey, no puedes jugar contra ti mismo. 😅');
+          await ctx.reply('No, no puedes jugar contra ti mismo. 😅');
           return;
         }
         if (load<C4State>(db, groupId, 'c4')) {
-          await ctx.reply('Ya hay un Conecta 4 en curso en este grupo, wey.');
+          await ctx.reply('Ya hay un Conecta 4 en curso en este grupo.');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid) ?? playerBusy(db, groupId, rival);
         if (busy) {
-          await ctx.reply(`Nel, wey, uno de los dos ya está en una partida de ${busy}.`);
+          await ctx.reply(`No, uno de los dos ya está en una partida de ${busy}.`);
           return;
         }
         createGameInvite(db, groupId, 'c4', ctx.senderJid, rival);
-        await ctx.reply(`🔴 ${short(ctx.senderJid)} retó a ${short(rival)} al Conecta 4. ${short(rival)}, acepta con /aceptar · 🥇 40 créditos`);
+        await ctx.reply(`🔴 ${short(ctx.senderJid)} desafió a ${short(rival)} en Conecta 4. ${short(rival)}, acepta con /aceptar · 🥇 40 créditos`);
         return;
       }
       const state = load<C4State>(db, groupId, 'c4');
       if (!state) {
-        await ctx.reply('Nel, wey. Uso: /c4 @rival para retar a alguien. Cuando acepte, juega con /c4 <columna del 1 al 7>.');
+        await ctx.reply('No. Uso: /c4 @rival para desafiar a alguien. Cuando acepte, juega con /c4 <columna del 1 al 7>.');
         return;
       }
       const col = Number.parseInt(arg, 10);
       if (!/^[1-7]$/.test(arg) || Number.isNaN(col)) {
-        await ctx.reply('Jugada inválida, wey. Usa /c4 <columna del 1 al 7>.');
+        await ctx.reply('Jugada inválida. Usa /c4 <columna del 1 al 7>.');
         return;
       }
       const mark = state.marks[ctx.senderJid];
       if (!mark) {
-        await ctx.reply('Tú no estás en esta partida, wey.');
+        await ctx.reply('No estás en esta partida.');
         return;
       }
       if (mark !== state.turn) {
-        await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turn === 'R' ? 0 : 1])}.`);
+        await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turn === 'R' ? 0 : 1])}.`);
         return;
       }
       const row = c4Drop(state.board, col - 1, state.turn);
       if (row < 0) {
-        await ctx.reply('Esa columna está llena, wey. Elige otra.');
+        await ctx.reply('Esa columna está llena. Elige otra.');
         return;
       }
       const winner = c4Winner(state.board);
@@ -895,7 +898,7 @@ export const minijuegosCommands: CommandDef[] = [
   },
   {
     name: 'damas',
-    description: 'Damas contra alguien: /damas @rival y mueve con /damas <de> <a> (ej: b3 c4).',
+    description: 'Damas contra alguien: /damas @rival y mueve con /damas <de> <a> (ej.: b3 c4).',
     usage: '/damas [@rival | <origen> <destino>]',
     category: 'juegos',
     groupOnly: true,
@@ -906,45 +909,45 @@ export const minijuegosCommands: CommandDef[] = [
       const rival = ctx.mentionedJids[0];
       if (rival) {
         if (rival === ctx.senderJid) {
-          await ctx.reply('Nel, wey, no puedes jugar contra ti mismo. 😅');
+          await ctx.reply('No, no puedes jugar contra ti mismo. 😅');
           return;
         }
         if (load<DamasState>(db, groupId, 'damas')) {
-          await ctx.reply('Ya hay una partida de damas en curso en este grupo, wey.');
+          await ctx.reply('Ya hay una partida de damas en curso en este grupo.');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid) ?? playerBusy(db, groupId, rival);
         if (busy) {
-          await ctx.reply(`Nel, wey, uno de los dos ya está en una partida de ${busy}.`);
+          await ctx.reply(`No, uno de los dos ya está en una partida de ${busy}.`);
           return;
         }
         createGameInvite(db, groupId, 'damas', ctx.senderJid, rival);
-        await ctx.reply(`♟️ ${short(ctx.senderJid)} retó a ${short(rival)} a las damas. ${short(rival)}, acepta con /aceptar · 🥇 40 créditos`);
+        await ctx.reply(`♟️ ${short(ctx.senderJid)} desafió a ${short(rival)} a las damas. ${short(rival)}, acepta con /aceptar · 🥇 40 créditos`);
         return;
       }
       const state = load<DamasState>(db, groupId, 'damas');
       if (!state) {
-        await ctx.reply('Nel, wey. Uso: /damas @rival para retar a alguien. Cuando acepte, mueve con /damas <origen> <destino> (ej: /damas b3 c4).');
+        await ctx.reply('No. Uso: /damas @rival para desafiar a alguien. Cuando acepte, mueve con /damas <origen> <destino> (ej.: /damas b3 c4).');
         return;
       }
       const from = parseDamasCoord(ctx.args[0] ?? '');
       const to = parseDamasCoord(ctx.args[1] ?? '');
       if (!from || !to) {
-        await ctx.reply('Nel, wey. Usa coordenadas como /damas b3 c4 (columnas a-h, filas 1-8).');
+        await ctx.reply('No. Usa coordenadas tipo /damas b3 c4 (columnas a-h, filas 1-8).');
         return;
       }
       const mark = state.marks[ctx.senderJid];
       if (!mark) {
-        await ctx.reply('Tú no estás en esta partida, wey.');
+        await ctx.reply('No estás en esta partida.');
         return;
       }
       if (mark !== state.turn) {
-        await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turn === 'b' ? 0 : 1])}.`);
+        await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turn === 'b' ? 0 : 1])}.`);
         return;
       }
       const res = damasMove(state.board, from, to, state.turn);
       if ('error' in res) {
-        await ctx.reply(`${res.error} Intenta de nuevo, wey.`);
+        await ctx.reply(`${res.error} Intenta de nuevo.`);
         return;
       }
       state.board = res.board;
@@ -955,7 +958,7 @@ export const minijuegosCommands: CommandDef[] = [
       if (enemyLeft === 0 || !damasHasMove(state.board, enemy)) {
         clearGameSession(db, groupId, 'damas');
         const balance = award(db, ctx.senderJid, groupId, 40, 15, 'Ganó las damas');
-        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} ganó las damas!* ${enemyLeft === 0 ? 'Se comió todas las fichas.' : 'El rival ya no tiene movimientos.'} +40 créditos 💰 Saldo: ${balance}`);
+        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} ganó las damas!* ${enemyLeft === 0 ? 'Se comió todas las piezas.' : 'El rival ya no tiene movimientos.'} +40 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turn = enemy;
@@ -966,7 +969,7 @@ export const minijuegosCommands: CommandDef[] = [
   {
     name: 'duelo',
     description: 'Duelo por turnos con apuesta: /duelo @rival <créditos>, luego /duelo atacar|curar|defender.',
-    usage: '/duelo @rival <apuesta> | atacar | curar | defender | estado',
+    usage: '/duelo @rival <aposta> | atacar | curar | defender | estado',
     category: 'juegos',
     groupOnly: true,
     handler: async (ctx) => {
@@ -978,37 +981,37 @@ export const minijuegosCommands: CommandDef[] = [
       if (rival) {
         const bet = Number.parseInt(ctx.args.find((a) => /^\d+$/.test(a)) ?? '', 10);
         if (!Number.isInteger(bet) || bet <= 0) {
-          await ctx.reply('¿Cuánto apuestas, wey? Uso: /duelo @rival 50');
+          await ctx.reply('¿Cuánto apuestas? Uso: /duelo @rival 50');
           return;
         }
         if (rival === ctx.senderJid) {
-          await ctx.reply('Nel, wey, no puedes retarte a ti mismo. 😅');
+          await ctx.reply('No, no puedes desafiarte a ti mismo. 😅');
           return;
         }
         if (load<DueloState>(db, groupId, 'duelo')) {
-          await ctx.reply('Ya hay un duelo en curso en este grupo, wey.');
+          await ctx.reply('Ya hay un duelo en curso en este grupo.');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid) ?? playerBusy(db, groupId, rival);
         if (busy) {
-          await ctx.reply(`Nel, wey, uno de los dos ya está en una partida de ${busy}.`);
+          await ctx.reply(`No, uno de los dos ya está en una partida de ${busy}.`);
           return;
         }
         if (getCredits(db, ctx.senderJid) < bet) {
-          await ctx.reply(`Nel, wey, no te alcanza. Tienes ${getCredits(db, ctx.senderJid)} créditos y la apuesta es de ${bet}. Cobra tu /diario.`);
+          await ctx.reply(`No, no alcanza. Tienes ${getCredits(db, ctx.senderJid)} créditos y la apuesta es de ${bet}. Cobra tu /diario.`);
           return;
         }
         if (getCredits(db, rival) < bet) {
-          await ctx.reply(`Nel, wey, ${short(rival)} no tiene ${bet} créditos para la apuesta.`);
+          await ctx.reply(`No, ${short(rival)} no tiene ${bet} créditos para la apuesta.`);
           return;
         }
         createGameInvite(db, groupId, 'duelo', ctx.senderJid, rival, bet);
-        await ctx.reply(`⚔️ *¡Reto de duelo!*\n\n${short(ctx.senderJid)} retó a ${short(rival)} por *${bet} créditos*.\n\n${short(rival)}, acepta con /aceptar (tienes 5 minutos). El ganador se lleva el bote de *${bet * 2} créditos*. En tu turno usa /duelo atacar, /duelo curar o /duelo defender.`);
+        await ctx.reply(`⚔️ *¡Desafío de duelo!*\n\n${short(ctx.senderJid)} desafió a ${short(rival)} por *${bet} créditos*.\n\n${short(rival)}, acepta con /aceptar (tienes 5 minutos). El ganador se lleva el bote de *${bet * 2} créditos*. En tu turno usa /duelo atacar, /duelo curar o /duelo defender.`);
         return;
       }
       const state = load<DueloState>(db, groupId, 'duelo');
       if (!state) {
-        await ctx.reply('Nel, wey. Uso: /duelo @rival <apuesta> para retar a alguien.');
+        await ctx.reply('No. Uso: /duelo @rival <apuesta> para desafiar a alguien.');
         return;
       }
       if (sub === 'estado') {
@@ -1022,11 +1025,11 @@ export const minijuegosCommands: CommandDef[] = [
         return;
       }
       if (!['atacar', 'curar', 'defender'].includes(sub)) {
-        await ctx.reply('Nel, wey. En tu turno usa: /duelo atacar, /duelo curar o /duelo defender. (Mira el estado con /duelo estado.)');
+        await ctx.reply('No. En tu turno usa: /duelo atacar, /duelo curar o /duelo defender. (Ve el estado con /duelo estado.)');
         return;
       }
       if (state.players[state.turnIdx] !== ctx.senderJid) {
-        await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
+        await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
         return;
       }
       const me = ctx.senderJid;
@@ -1039,7 +1042,7 @@ export const minijuegosCommands: CommandDef[] = [
           state.defending[foe] = false;
           line = `⚔️ ${short(me)} atacó con todo... pero ${short(foe)} se estaba defendiendo. Daño reducido a *${dmg}*.`;
         } else {
-          line = `⚔️ ${short(me)} atacó y le pegó *${dmg}* de daño a ${short(foe)}.`;
+          line = `⚔️ ${short(me)} atacó e hizo *${dmg}* de daño a ${short(foe)}.`;
         }
         state.hp[foe] = Math.max(0, state.hp[foe] - dmg);
       } else if (sub === 'curar') {
@@ -1048,12 +1051,12 @@ export const minijuegosCommands: CommandDef[] = [
         line = `💚 ${short(me)} se curó *${heal}* de vida.`;
       } else {
         state.defending[me] = true;
-        line = `🛡️ ${short(me)} se puso en guardia. El próximo ataque le hará la mitad de daño.`;
+        line = `🛡️ ${short(me)} se puso en guardia. El próximo ataque hará la mitad de daño.`;
       }
       if (state.hp[foe] <= 0) {
         clearGameSession(db, groupId, 'duelo');
         const balance = award(db, me, groupId, state.pot, 20, 'Ganó el duelo');
-        await ctx.reply(`${line}\n\n🏆 *¡${short(me)} ganó el duelo!*\n\n${short(foe)} quedó en 0 HP. Bote: *${state.pot} créditos*. 💰 Saldo: ${balance} créditos.`);
+        await ctx.reply(`${line}\n\n🏆 *¡${short(me)} ganó el duelo!*\n\n${short(foe)} quedó con 0 HP. Bote: *${state.pot} créditos*. 💰 Saldo: ${balance} créditos.`);
         return;
       }
       state.turnIdx = state.turnIdx === 0 ? 1 : 0;
@@ -1066,7 +1069,7 @@ export const minijuegosCommands: CommandDef[] = [
   },
   {
     name: 'aceptar',
-    description: 'Aceptar un reto pendiente (duelo, 3 en raya, conecta 4, damas, naval).',
+    description: 'Acepta un desafío pendiente (duelo, tres en raya, conecta 4, damas, naval).',
     usage: '/aceptar',
     category: 'juegos',
     groupOnly: true,
@@ -1076,12 +1079,12 @@ export const minijuegosCommands: CommandDef[] = [
       const groupId = ctx.groupId;
       const invite = getPendingInviteFor(db, groupId, ctx.senderJid);
       if (!invite) {
-        await ctx.reply('Nel, wey, no tienes ningún reto pendiente. Que alguien te rete primero.');
+        await ctx.reply('No, no tienes ningún desafío pendiente. Que alguien te desafíe primero.');
         return;
       }
       const busy = playerBusy(db, groupId, ctx.senderJid);
       if (busy) {
-        await ctx.reply(`Nel, wey, ya estás en una partida de ${busy}. Termínala o ríndete con /rendirse primero.`);
+        await ctx.reply(`No, ya estás en una partida de ${busy}. Termina o ríndete con /rendirse primero.`);
         return;
       }
       const challenger = invite.challenger;
@@ -1092,21 +1095,21 @@ export const minijuegosCommands: CommandDef[] = [
         const state: TttState = { players: [challenger, rival], board: Array(9).fill(null), turn: 'X', marks: { [challenger]: 'X', [rival]: 'O' } };
         save(db, groupId, 'ttt', state);
         const img = await renderTtt(state.board);
-        await sendImage(ctx, img, `⭕ *¡Arranca el 3 en raya!* ${short(challenger)} (❌) vs ${short(rival)} (⭕) — empieza ${short(challenger)}. /ttt <1-9>`);
+        await sendImage(ctx, img, `⭕ *¡Empieza el tres en raya!* ${short(challenger)} (❌) vs ${short(rival)} (⭕) — empieza ${short(challenger)}. /ttt <1-9>`);
         return;
       }
       if (invite.kind === 'c4') {
         const state: C4State = { players: [challenger, rival], board: newC4Board(), turn: 'R', marks: { [challenger]: 'R', [rival]: 'Y' } };
         save(db, groupId, 'c4', state);
         const img = await renderC4(state.board);
-        await sendImage(ctx, img, `🔴 *¡Arranca el Conecta 4!* ${short(challenger)} (🔴) vs ${short(rival)} (🟡) — empieza ${short(challenger)}. /c4 <1-7>`);
+        await sendImage(ctx, img, `🔴 *¡Empieza el Conecta 4!* ${short(challenger)} (🔴) vs ${short(rival)} (🟡) — empieza ${short(challenger)}. /c4 <1-7>`);
         return;
       }
       if (invite.kind === 'damas') {
         const state: DamasState = { players: [challenger, rival], board: newDamasBoard(), turn: 'b', marks: { [challenger]: 'b', [rival]: 'r' } };
         save(db, groupId, 'damas', state);
         const img = await renderDamas(state.board);
-        await sendImage(ctx, img, `♟️ *¡Arrancan las damas!* ${short(challenger)} (⚪) vs ${short(rival)} (⚫) — empiezan las blancas: ${short(challenger)}. /damas <de> <a>`);
+        await sendImage(ctx, img, `♟️ *¡Empiezan las damas!* ${short(challenger)} (⚪) vs ${short(rival)} (⚫) — empiezan las blancas: ${short(challenger)}. /damas <de> <a>`);
         return;
       }
       if (invite.kind === 'naval') {
@@ -1119,13 +1122,13 @@ export const minijuegosCommands: CommandDef[] = [
         };
         save(db, groupId, 'naval', state);
         const img = await renderNaval(state.ships[challenger], state.shots[challenger], state.shots[rival]);
-        await sendImage(ctx, img, `🚢 *¡Arranca la batalla naval!* ${short(challenger)} vs ${short(rival)} — 5 barcos cada quien. Dispara con /naval <coord> (ej: C4). Empieza ${short(challenger)}. Gana quien hunda la flota: 50 créditos.`);
+        await sendImage(ctx, img, `🚢 *¡Empieza la batalla naval!* ${short(challenger)} vs ${short(rival)} — 5 barcos para cada uno. Dispara con /naval <coord> (ej.: C4). Empieza ${short(challenger)}. Gana quien hunda la flota: 50 créditos.`);
         return;
       }
       if (invite.kind === 'duelo') {
         const bet = invite.bet;
         if (getCredits(db, challenger) < bet || getCredits(db, rival) < bet) {
-          await ctx.reply('Nel, wey, a uno de los dos ya no le alcanza para la apuesta. Reto cancelado.');
+          await ctx.reply('No, uno de los dos ya no tiene para la apuesta. Desafío cancelado.');
           return;
         }
         addCredits(db, challenger, -bet);
@@ -1140,15 +1143,15 @@ export const minijuegosCommands: CommandDef[] = [
           pot: bet * 2,
         };
         save(db, groupId, 'duelo', state);
-        await ctx.reply(`⚔️ *¡Arranca el duelo!* ${short(challenger)} vs ${short(rival)} — bote: *${bet * 2} créditos*.\n100 HP cada uno. Empieza ${short(challenger)}: /duelo atacar, /duelo curar o /duelo defender.`);
+        await ctx.reply(`⚔️ *¡Empieza el duelo!* ${short(challenger)} vs ${short(rival)} — bote: *${bet * 2} créditos*.\n100 HP cada uno. Empieza ${short(challenger)}: /duelo atacar, /duelo curar o /duelo defender.`);
         return;
       }
-      await ctx.reply('Nel, wey, ese reto ya no es válido. Que te reten de nuevo.');
+      await ctx.reply('No, ese desafío ya no vale. Que te desafíen de nuevo.');
     },
   },
   {
     name: 'rendirse',
-    description: 'Abandonar tu partida activa (tu rival gana).',
+    description: 'Abandona tu partida activa (tu rival gana).',
     usage: '/rendirse',
     category: 'juegos',
     groupOnly: true,
@@ -1170,11 +1173,11 @@ export const minijuegosCommands: CommandDef[] = [
         // Juegos rápidos: solo el que empezó puede cancelarlos.
         if (['trivia', 'triviagrupo', 'adivina', 'anagrama', 'completa', 'mates', 'adivinapj', 'distinto'].includes(kind)) {
           if ((st as { startedBy?: string }).startedBy !== ctx.senderJid && (st as { players: string[] }).players[0] !== ctx.senderJid) {
-            await ctx.reply('Nel, wey, tú no empezaste ese juego. Solo el que lo empezó puede cancelarlo.');
+            await ctx.reply('No, tú no empezaste este juego. Solo quien lo empezó puede cancelarlo.');
             return;
           }
           clearGameSession(db, groupId, kind);
-          await ctx.reply(`Se canceló el juego de ${kind}, wey. Ni modo.`);
+          await ctx.reply(`Cancelaste el juego de ${kind}. Ni modo.`);
           return;
         }
         if (kind === 'mayormenor') {
@@ -1182,9 +1185,9 @@ export const minijuegosCommands: CommandDef[] = [
           clearGameSession(db, groupId, kind);
           if (bet > 0) {
             const balance = addCredits(db, ctx.senderJid, bet);
-            await ctx.reply(`Te rendiste en mayor o menor, wey. Te devuelvo tu apuesta de ${bet} créditos. Saldo: ${balance}.`);
+            await ctx.reply(`Te rendiste en mayor o menor. Te devuelvo tu apuesta de ${bet} créditos. Saldo: ${balance}.`);
           } else {
-            await ctx.reply('Se canceló el mayor o menor, wey.');
+            await ctx.reply('Cancelaste el mayor o menor.');
           }
           return;
         }
@@ -1194,17 +1197,17 @@ export const minijuegosCommands: CommandDef[] = [
             uno.players = uno.players.filter((p) => p !== ctx.senderJid);
             if (uno.players.length === 0) {
               clearGameSession(db, groupId, kind);
-              await ctx.reply('Se cerró la mesa de UNO, wey, ya no quedaba nadie.');
+              await ctx.reply('Se cerró la mesa de UNO, no quedó nadie.');
             } else {
               if (uno.creator === ctx.senderJid) uno.creator = uno.players[0];
               save(db, groupId, kind, uno);
-              await ctx.reply(`${short(ctx.senderJid)} se salió de la mesa de UNO. Quedan ${uno.players.length} jugadores.`);
+              await ctx.reply(`${short(ctx.senderJid)} salió de la mesa de UNO. Quedan ${uno.players.length} jugadores.`);
             }
             return;
           }
           const others = uno.players.filter((p) => p !== ctx.senderJid);
           clearGameSession(db, groupId, kind);
-          await ctx.reply(`🏳️ ${short(ctx.senderJid)} se rindió en el UNO. La partida se acabó, ni modo. Quedaban: ${others.map(short).join(', ')}.`);
+          await ctx.reply(`🏳️ ${short(ctx.senderJid)} se rindió en el UNO. La partida terminó. Quedaban: ${others.map(short).join(', ')}.`);
           return;
         }
         if (kind === 'impostor' || kind === 'mafia') {
@@ -1213,15 +1216,15 @@ export const minijuegosCommands: CommandDef[] = [
             g.players = g.players.filter((p) => p !== ctx.senderJid);
             if (g.players.length === 0) {
               clearGameSession(db, groupId, kind);
-              await ctx.reply(`Se cerró el lobby de ${kind}, wey, ya no quedaba nadie.`);
+              await ctx.reply(`Se cerró el lobby de ${kind}, no quedó nadie.`);
             } else {
               save(db, groupId, kind, g);
-              await ctx.reply(`${short(ctx.senderJid)} se salió del lobby de ${kind}. Quedan ${g.players.length} jugadores.`);
+              await ctx.reply(`${short(ctx.senderJid)} salió del lobby de ${kind}. Quedan ${g.players.length} jugadores.`);
             }
             return;
           }
           clearGameSession(db, groupId, kind);
-          await ctx.reply(`🏳️ ${short(ctx.senderJid)} se rindió en ${kind}. La partida se acabó.`);
+          await ctx.reply(`🏳️ ${short(ctx.senderJid)} se rindió en ${kind}. La partida terminó.`);
           return;
         }
         // Duelos 1v1: el rival se lleva el bote / la victoria.
@@ -1237,20 +1240,20 @@ export const minijuegosCommands: CommandDef[] = [
           }
         }
         if (kind === 'ttt') {
-          if (foe) award(db, foe, groupId, 30, 15, 'Rival se rindió en 3 en raya');
+          if (foe) award(db, foe, groupId, 30, 15, 'Rival se rindió en el tres en raya');
         } else if (kind === 'c4' || kind === 'damas' || kind === 'naval') {
           if (foe) award(db, foe, groupId, kind === 'naval' ? 50 : 40, 15, `Rival se rindió en ${kind}`);
         }
         await ctx.reply(`🏳️ ${short(ctx.senderJid)} se rindió en ${kind}. ${foe ? `${short(foe)} gana la partida.` : 'Partida terminada.'}`);
         return;
       }
-      await ctx.reply('Nel, wey, no estás en ninguna partida. ¿Quieres retar a alguien? Prueba /ttt @alguien.');
+      await ctx.reply('No, no estás en ninguna partida. ¿Quieres desafiar a alguien? Prueba /ttt @alguien.');
     },
   },
   {
     name: 'mayormenor',
     description: 'Sale una carta: apuesta si la próxima es mayor o menor.',
-    usage: '/mayormenor [apuesta] | mayor | menor | salir',
+    usage: '/mayormenor [aposta] | mayor | menor | salir',
     category: 'juegos',
     groupOnly: true,
     handler: async (ctx) => {
@@ -1261,21 +1264,21 @@ export const minijuegosCommands: CommandDef[] = [
       let state = load<MayorMenorState>(db, groupId, 'mayormenor');
       if (arg === 'salir') {
         if (!state || state.players[0] !== ctx.senderJid) {
-          await ctx.reply('No tienes ninguna apuesta de mayor o menor en curso, wey.');
+          await ctx.reply('No tienes ninguna apuesta de mayor o menor en curso.');
           return;
         }
         clearGameSession(db, groupId, 'mayormenor');
         const balance = addCredits(db, ctx.senderJid, state.bet);
-        await ctx.reply(`Te saliste, wey. Te devuelvo tus ${state.bet} créditos. Saldo: ${balance}.`);
+        await ctx.reply(`Te saliste. Te devuelvo tus ${state.bet} créditos. Saldo: ${balance}.`);
         return;
       }
       if (arg === 'mayor' || arg === 'menor') {
         if (!state) {
-          await ctx.reply('Primero empieza con /mayormenor [apuesta], wey. Te muestro una carta y apuestas si la próxima es mayor o menor.');
+          await ctx.reply('Primero empieza con /mayormenor [apuesta]. Te muestro una carta y apuestas si la próxima es mayor o menor.');
           return;
         }
         if (state.players[0] !== ctx.senderJid) {
-          await ctx.reply('Esa apuesta es de otro, wey. Empieza la tuya con /mayormenor [apuesta].');
+          await ctx.reply('Esa apuesta es de otro. Empieza la tuya con /mayormenor [apuesta].');
           return;
         }
         const next = drawCard();
@@ -1284,15 +1287,15 @@ export const minijuegosCommands: CommandDef[] = [
         clearGameSession(db, groupId, 'mayormenor');
         if (res === 'tie') {
           const balance = addCredits(db, ctx.senderJid, bet);
-          await ctx.reply(`🃏 Salió un *${cardName(next)}*... ¡igual que el ${cardName(state.card)}! Empate, te devuelvo tus ${bet} créditos. Saldo: ${balance}.`);
+          await ctx.reply(`🃏 Salió un *${cardName(next)}*... igual que el ${cardName(state.card)}! Empate, te devuelvo tus ${bet} créditos. Saldo: ${balance}.`);
           return;
         }
         if (res === 'win') {
           const balance = award(db, ctx.senderJid, groupId, bet * 2, 10, 'Mayor o menor');
-          await ctx.reply(`🃏 Salió un *${cardName(next)}* — ${arg === 'mayor' ? 'mayor' : 'menor'} que el ${cardName(state.card)}. *¡Ganaste, wey!* Te llevas *${bet * 2} créditos* (tu apuesta + premio). 💰 Saldo: ${balance} créditos.\n\n¿Otra? /mayormenor [apuesta]`);
+          await ctx.reply(`🃏 Salió un *${cardName(next)}* — ${arg === 'mayor' ? 'mayor' : 'menor'} que el ${cardName(state.card)}. *¡Ganaste!* Te llevas *${bet * 2} créditos* (tu apuesta + premio). 💰 Saldo: ${balance} créditos.\n\n¿Otra? /mayormenor [apuesta]`);
           return;
         }
-        await ctx.reply(`🃏 Salió un *${cardName(next)}* — no era ${arg} que el ${cardName(state.card)}. Perdiste tus ${bet} créditos, ni modo, wey. 😅\n\n¿La revancha? /mayormenor [apuesta]`);
+        await ctx.reply(`🃏 Salió un *${cardName(next)}* — no era ${arg} que el ${cardName(state.card)}. Perdiste tus ${bet} créditos, ni modo. 😅\n\n¿La revancha? /mayormenor [apuesta]`);
         return;
       }
       if (state) {
@@ -1302,12 +1305,12 @@ export const minijuegosCommands: CommandDef[] = [
       const bet = Number.parseInt(arg, 10);
       const realBet = Number.isInteger(bet) && bet > 0 ? bet : 10;
       if (getCredits(db, ctx.senderJid) < realBet) {
-        await ctx.reply(`Nel, wey, no te alcanza. Tienes ${getCredits(db, ctx.senderJid)} créditos. Cobra tu /diario para ganar más.`);
+        await ctx.reply(`No, no alcanza. Tienes ${getCredits(db, ctx.senderJid)} créditos. Cobra tu /diario para ganar más.`);
         return;
       }
       const busy = playerBusy(db, groupId, ctx.senderJid, 'mayormenor');
       if (busy) {
-        await ctx.reply(`Nel, wey, ya estás en una partida de ${busy}. Termínala o ríndete con /rendirse primero.`);
+        await ctx.reply(`No, ya estás en una partida de ${busy}. Termina o ríndete con /rendirse primero.`);
         return;
       }
       addCredits(db, ctx.senderJid, -realBet);
@@ -1342,16 +1345,16 @@ export const minijuegosCommands: CommandDef[] = [
         return;
       }
       if (!state) {
-        await ctx.reply('No hay ningún número que adivinar, wey. Empieza con /adivina.');
+        await ctx.reply('No hay ningún número para adivinar. Empieza con /adivina.');
         return;
       }
       const n = Number.parseInt(arg, 10);
       if (!/^\d+$/.test(arg) || n < 1 || n > 100) {
-        await ctx.reply('Nel, wey. El número va del 1 al 100. Uso: /adivina 42');
+        await ctx.reply('No. El número va del 1 al 100. Uso: /adivina 42');
         return;
       }
       if (state.guesses.includes(n)) {
-        await ctx.reply(`Ese ${n} ya lo dijeron, wey. Prueba otro.`);
+        await ctx.reply(`Ese ${n} ya lo dijeron. Prueba otro.`);
         return;
       }
       state.guesses.push(n);
@@ -1360,12 +1363,12 @@ export const minijuegosCommands: CommandDef[] = [
       if (hint === 'acierto') {
         clearGameSession(db, groupId, 'adivina');
         const balance = award(db, ctx.senderJid, groupId, 30, 10, 'Adivina el número');
-        await ctx.reply(`🎉 *¡${ctx.senderName} lo adivinó!* El número era *${state.secret}*. +30 créditos 💰 Saldo: ${balance}\nEscribe /adivina para otro.`);
+        await ctx.reply(`🎉 *¡${ctx.senderName} adivinó!* El número era *${state.secret}*. +30 créditos 💰 Saldo: ${balance}\nManda /adivina para otro.`);
         return;
       }
       if (state.triesLeft <= 0) {
         clearGameSession(db, groupId, 'adivina');
-        await ctx.reply(`💀 *Se acabaron los intentos.* El número era *${state.secret}*. Escribe /adivina para otro.`);
+        await ctx.reply(`💀 *Se acabaron los intentos.* El número era *${state.secret}*. Manda /adivina para otro.`);
         return;
       }
       save(db, groupId, 'adivina', state);
@@ -1385,46 +1388,46 @@ export const minijuegosCommands: CommandDef[] = [
       const rival = ctx.mentionedJids[0];
       if (rival) {
         if (rival === ctx.senderJid) {
-          await ctx.reply('Nel, wey, no puedes jugar contra ti mismo. 😅');
+          await ctx.reply('No, no puedes jugar contra ti mismo. 😅');
           return;
         }
         if (load<NavalState>(db, groupId, 'naval')) {
-          await ctx.reply('Ya hay una batalla naval en curso en este grupo, wey.');
+          await ctx.reply('Ya hay una batalla naval en curso en este grupo.');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid) ?? playerBusy(db, groupId, rival);
         if (busy) {
-          await ctx.reply(`Nel, wey, uno de los dos ya está en una partida de ${busy}.`);
+          await ctx.reply(`No, uno de los dos ya está en una partida de ${busy}.`);
           return;
         }
         createGameInvite(db, groupId, 'naval', ctx.senderJid, rival);
-        await ctx.reply(`🚢 ${short(ctx.senderJid)} retó a ${short(rival)} a la batalla naval. ${short(rival)}, acepta con /aceptar.\n5 barcos cada quien · el que hunda la flota gana 50 créditos.`);
+        await ctx.reply(`🚢 ${short(ctx.senderJid)} desafió a ${short(rival)} a la batalla naval. ${short(rival)}, acepta con /aceptar.\n5 barcos para cada uno · quien hunda la flota gana 50 créditos.`);
         return;
       }
       const state = load<NavalState>(db, groupId, 'naval');
       if (!state) {
-        await ctx.reply('Nel, wey. Uso: /naval @rival para retar a alguien. Cuando acepte, dispara con /naval <coordenada> (ej: /naval C4).');
+        await ctx.reply('No. Uso: /naval @rival para desafiar a alguien. Cuando acepte, dispara con /naval <coordenada> (ej.: /naval C4).');
         return;
       }
       const coord = parseNavalCoord(ctx.args[0] ?? '');
       if (!coord) {
-        await ctx.reply('Nel, wey. Usa una coordenada como /naval C4 (columnas A-J, filas 1-10).');
+        await ctx.reply('No. Usa una coordenada tipo /naval C4 (columnas A-J, filas 1-10).');
         return;
       }
       if (state.players[state.turnIdx] !== ctx.senderJid) {
-        await ctx.reply(`Nel, wey, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
+        await ctx.reply(`No, no es tu turno. Le toca a ${short(state.players[state.turnIdx])}.`);
         return;
       }
       const foe = state.players[state.turnIdx === 0 ? 1 : 0];
       const myShots = state.shots[ctx.senderJid];
       if (myShots[coord.r][coord.c]) {
-        await ctx.reply('Ahí ya disparaste, wey. Elige otra coordenada.');
+        await ctx.reply('Ahí ya disparaste. Elige otra coordenada.');
         return;
       }
       const hit = state.ships[foe][coord.r][coord.c];
       myShots[coord.r][coord.c] = hit ? 'hit' : 'miss';
       const label = `${String.fromCharCode(65 + coord.c)}${coord.r + 1}`;
-      // ¿Quedan barcos enemigos?
+      // Quedan barcos enemigos?
       let enemyLeft = 0;
       for (let r = 0; r < 10; r++) {
         for (let c = 0; c < 10; c++) {
@@ -1435,7 +1438,7 @@ export const minijuegosCommands: CommandDef[] = [
         clearGameSession(db, groupId, 'naval');
         const balance = award(db, ctx.senderJid, groupId, 50, 20, 'Ganó la batalla naval');
         const img = await renderNaval(state.ships[ctx.senderJid], state.shots[ctx.senderJid], state.shots[foe]);
-        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} hundió toda la flota enemiga!* Último disparo en ${label}: ¡impacto! +50 créditos 💰 Saldo: ${balance}`);
+        await sendImage(ctx, img, `🏆 *¡${short(ctx.senderJid)} hundió toda la flota enemiga!* Último tiro en ${label}: ¡impacto! +50 créditos 💰 Saldo: ${balance}`);
         return;
       }
       state.turnIdx = state.turnIdx === 0 ? 1 : 0;
@@ -1461,55 +1464,55 @@ export const minijuegosCommands: CommandDef[] = [
           const st: ImpostorState = { players: [ctx.senderJid], status: 'lobby', creator: ctx.senderJid, impostor: null, crewWord: null, impostorWord: null, votes: {} };
           save(db, groupId, 'impostor', st);
           await ctx.reply(
-            `🕵️ *¡El Impostor!* ${short(ctx.senderJid)} abrió el lobby (3-8 jugadores).\nÚnete con /impostor unirse · el creador empieza con /impostor empezar.\nTodos reciben la misma palabra por DM... menos el impostor. Vota con /impostor votar @x.`,
+            `🕵️ *¡El Impostor!* ${short(ctx.senderJid)} abrió el lobby (3-8 jugadores).\nEntra con /impostor unirse · el creador empieza con /impostor empezar.\nTodos reciben la misma palabra en el DM... menos el impostor. Vota con /impostor votar @x.`,
           );
           return;
         }
         if (state.status === 'lobby') {
-          await ctx.reply(`🕵️ *Lobby de El Impostor (${state.players.length}/8)*\nJugadores: ${state.players.map(short).join(', ')}\nÚnete con /impostor unirse · el creador (${short(state.creator)}) empieza con /impostor empezar`);
+          await ctx.reply(`🕵️ *Lobby de El Impostor (${state.players.length}/8)*\nJugadores: ${state.players.map(short).join(', ')}\nEntra con /impostor unirse · el creador (${short(state.creator)}) empieza con /impostor empezar`);
           return;
         }
-        await ctx.reply(`🕵️ *El Impostor en curso*\nQuedan ${state.players.length} jugadores. Voten con /impostor votar @sospechoso.\nVotos: ${Object.entries(state.votes).map(([v, t]) => `${short(v)} → ${short(t)}`).join(', ') || 'ninguno todavía'}.`);
+        await ctx.reply(`🕵️ *El Impostor en curso*\nQuedan ${state.players.length} jugadores. Voten con /impostor votar @sospechoso.\nVotos: ${Object.entries(state.votes).map(([v, t]) => `${short(v)} → ${short(t)}`).join(', ') || 'ninguno aún'}.`);
         return;
       }
       if (sub === 'unirse') {
         if (!state) {
-          await ctx.reply('No hay lobby de El Impostor abierto, wey. Ábrelo con /impostor.');
+          await ctx.reply('No hay lobby de El Impostor abierto. Abre uno con /impostor.');
           return;
         }
         if (state.status !== 'lobby') {
-          await ctx.reply('Esa partida ya empezó, wey. Espera a la próxima.');
+          await ctx.reply('Esa partida ya empezó. Espera la próxima.');
           return;
         }
         if (state.players.includes(ctx.senderJid)) {
-          await ctx.reply('Ya estás en el lobby, wey.');
+          await ctx.reply('Ya estás en el lobby.');
           return;
         }
         if (state.players.length >= 8) {
-          await ctx.reply('El lobby está lleno, wey (8 jugadores máximo).');
+          await ctx.reply('El lobby está lleno (8 jugadores máx.).');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid, 'impostor');
         if (busy) {
-          await ctx.reply(`Nel, wey, ya estás en una partida de ${busy}. Termínala o ríndete con /rendirse primero.`);
+          await ctx.reply(`No, ya estás en una partida de ${busy}. Termina o ríndete con /rendirse primero.`);
           return;
         }
         state.players.push(ctx.senderJid);
         save(db, groupId, 'impostor', state);
-        await ctx.reply(`🕵️ ${short(ctx.senderJid)} se unió a El Impostor. Ahora son ${state.players.length} jugadores.\n\n${state.players.length >= 3 ? `El creador (${short(state.creator)}) puede empezar con /impostor empezar.` : 'Faltan jugadores (mínimo 3).'}`);
+        await ctx.reply(`🕵️ ${short(ctx.senderJid)} entró a El Impostor. Ahora son ${state.players.length} jugadores.\n\n${state.players.length >= 3 ? `El creador (${short(state.creator)}) puede empezar con /impostor empezar.` : 'Faltan jugadores (mínimo 3).'}`);
         return;
       }
       if (sub === 'empezar') {
         if (!state || state.status !== 'lobby') {
-          await ctx.reply('No hay lobby de El Impostor esperando, wey. Ábrelo con /impostor.');
+          await ctx.reply('No hay lobby de El Impostor esperando. Abre uno con /impostor.');
           return;
         }
         if (ctx.senderJid !== state.creator) {
-          await ctx.reply(`Solo el creador (${short(state.creator)}) puede empezar, wey.`);
+          await ctx.reply(`Solo el creador (${short(state.creator)}) puede empezar.`);
           return;
         }
         if (state.players.length < 3) {
-          await ctx.reply('Faltan jugadores, wey. Mínimo 3 para jugar El Impostor.');
+          await ctx.reply('Faltan jugadores. Mínimo 3 para jugar El Impostor.');
           return;
         }
         const words = impostorWords();
@@ -1524,27 +1527,27 @@ export const minijuegosCommands: CommandDef[] = [
         for (const p of state.players) {
           const isImp = p === impostor;
           const ok = await dm(ctx, p, isImp
-            ? `🕵️ *Eres EL IMPOSTOR, wey.*\n\nTu palabra secreta es: *${words.impostor}*\n\nLos demás recibieron otra palabra parecida. Finge que sabes de qué hablan, no te delates. Si no te descubren, ganas *60 créditos*.`
-            : `🕵️ *Tu palabra secreta es: ${words.crew}*\n\nAlguien del grupo recibió otra palabra parecida: es el impostor. Platiquen en el grupo, hagan preguntas y voten con /impostor votar @sospechoso. Si lo sacan, cada tripulante gana *25 créditos*.`);
+            ? `🕵️ *TÚ ERES EL IMPOSTOR.*\n\nTu palabra secreta es: *${words.impostor}*\n\nLos demás recibieron otra palabra parecida. Finge que sabes de qué hablan, no te delates. Si no te descubren, ganas *60 créditos*.`
+            : `🕵️ *Tu palabra secreta es: ${words.crew}*\n\nAlguien del grupo recibió otra palabra parecida: es el impostor. Conversa en el grupo, haz preguntas y vota con /impostor votar @sospechoso. Si lo sacan, cada tripulante gana *25 créditos*.`);
           if (!ok) dmFail = true;
         }
         await ctx.reply(
-          `🕵️ *¡Arrancó El Impostor!* Palabra secreta por DM a cada uno. Uno recibió una palabra DIFERENTE. 👀\nPlatiquen, pregunten y voten con /impostor votar @sospechoso. Cuando todos voten, se revela todo.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándenme un mensaje primero para que les pueda escribir.' : ''}`,
+          `🕵️ *¡Empezó El Impostor!* Palabra secreta en el DM de cada uno. Uno recibió una palabra DIFERENTE. 👀\nConversen, pregunten y voten con /impostor votar @sospechoso. Cuando todos voten, se revela todo.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándame un mensaje primero para poder escribirte.' : ''}`,
         );
         return;
       }
       if (sub === 'votar') {
         if (!state || state.status !== 'playing') {
-          await ctx.reply('No hay partida de El Impostor en curso, wey.');
+          await ctx.reply('No hay partida de El Impostor en curso.');
           return;
         }
         const target = ctx.mentionedJids[0];
         if (!target || !state.players.includes(target)) {
-          await ctx.reply('¿A quién acusas, wey? Uso: /impostor votar @sospechoso (tiene que estar jugando).');
+          await ctx.reply('¿A quién acusas? Uso: /impostor votar @sospechoso (tiene que estar jugando).');
           return;
         }
         if (!state.players.includes(ctx.senderJid)) {
-          await ctx.reply('Tú no estás jugando, wey.');
+          await ctx.reply('No estás jugando.');
           return;
         }
         state.votes[ctx.senderJid] = target;
@@ -1574,24 +1577,24 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         const balance = award(db, state.impostor!, groupId, 60, 20, 'El impostor escapó');
-        await ctx.reply(`😱 *¡Se equivocaron!* Expulsaron a ${short(top)}, inocente (palabra *${state.crewWord}*).\nEl impostor era ${short(state.impostor!)} (palabra *${state.impostorWord}*). +60 créditos 💰 Saldo: ${balance}`);
+        await ctx.reply(`😱 *¡Fallaron!* Expulsaron a ${short(top)}, inocente (palabra *${state.crewWord}*).\nEl impostor era ${short(state.impostor!)} (palabra *${state.impostorWord}*). +60 créditos 💰 Saldo: ${balance}`);
         return;
       }
       if (sub === 'estado') {
         if (!state) {
-          await ctx.reply('No hay partida de El Impostor, wey. Ábrela con /impostor.');
+          await ctx.reply('No hay partida de El Impostor. Abre una con /impostor.');
           return;
         }
-        await ctx.reply(`🕵️ *El Impostor* — ${state.status === 'lobby' ? 'en lobby' : 'en curso'}\n\nJugadores: ${state.players.map(short).join(', ')}\nVotos: ${Object.keys(state.votes).length}/${state.players.length}`);
+        await ctx.reply(`🕵️ *El Impostor* — ${state.status === 'lobby' ? 'en el lobby' : 'en curso'}\n\nJugadores: ${state.players.map(short).join(', ')}\nVotos: ${Object.keys(state.votes).length}/${state.players.length}`);
         return;
       }
-      await ctx.reply('Nel, wey. Uso: /impostor, /impostor unirse, /impostor empezar, /impostor votar @x, /impostor estado.');
+      await ctx.reply('No. Uso: /impostor, /impostor unirse, /impostor empezar, /impostor votar @x, /impostor estado.');
     },
   },
   {
     name: 'mafia',
     description: 'Mafia de 4 a 15: mafiosos, doctor, detective y aldeanos. Fases de noche y día.',
-    usage: '/mafia [unirse|empezar|votar @x|noche|dia|estado] (matar/curar/investigar por DM)',
+    usage: '/mafia [unirse|empezar|votar @x|noche|dia|estado] (matar/curar/investigar no DM)',
     category: 'juegos',
     groupOnly: false,
     handler: async (ctx) => {
@@ -1600,7 +1603,7 @@ export const minijuegosCommands: CommandDef[] = [
       // --- Acciones nocturnas por DM (el bot busca la partida del jugador) ---
       if (!ctx.groupId) {
         if (!['matar', 'curar', 'investigar', 'estado'].includes(sub)) {
-          await ctx.reply('Nel, wey. En privado solo puedes hacer las acciones de la noche: /mafia matar @x (mafioso), /mafia curar @x (doctor) o /mafia investigar @x (detective).');
+          await ctx.reply('No. En privado solo puedes hacer las acciones de la noche: /mafia matar @x (mafioso), /mafia curar @x (doctor) o /mafia investigar @x (detective).');
           return;
         }
         const sessions = listGameSessionsByKind(db, 'mafia');
@@ -1612,13 +1615,13 @@ export const minijuegosCommands: CommandDef[] = [
           } catch { /* ignorar */ }
         }
         if (!found) {
-          await ctx.reply('Nel, wey, no estás en ninguna partida de mafia en fase de noche.');
+          await ctx.reply('No, no estás en ninguna partida de mafia en fase de noche.');
           return;
         }
         const { groupId, state } = found;
         const role = state.roles[ctx.senderJid];
         if (!state.alive.includes(ctx.senderJid)) {
-          await ctx.reply('Ya estás muerto en esta partida, wey. Solo miras. 👀');
+          await ctx.reply('Ya estás muerto en esta partida. Solo mira. 👀');
           return;
         }
         const target = ctx.mentionedJids[0];
@@ -1627,12 +1630,12 @@ export const minijuegosCommands: CommandDef[] = [
           return;
         }
         if (!target || !state.alive.includes(target)) {
-          await ctx.reply('Menciona a alguien vivo, wey. Uso: /mafia matar @x');
+          await ctx.reply('Menciona a alguien vivo. Uso: /mafia matar @x');
           return;
         }
         if (sub === 'matar') {
           if (role !== 'mafia') {
-            await ctx.reply('Nel, wey, tú no eres mafioso. No puedes matar a nadie.');
+            await ctx.reply('No, tú no eres mafioso. No puedes matar a nadie.');
             return;
           }
           state.killVotes[ctx.senderJid] = target;
@@ -1642,7 +1645,7 @@ export const minijuegosCommands: CommandDef[] = [
         }
         if (sub === 'curar') {
           if (role !== 'doctor') {
-            await ctx.reply('Nel, wey, tú no eres el doctor.');
+            await ctx.reply('No, tú no eres el doctor.');
             return;
           }
           state.heal = target;
@@ -1652,11 +1655,11 @@ export const minijuegosCommands: CommandDef[] = [
         }
         if (sub === 'investigar') {
           if (role !== 'detective') {
-            await ctx.reply('Nel, wey, tú no eres el detective.');
+            await ctx.reply('No, tú no eres el detective.');
             return;
           }
           if (state.investigated[target]) {
-            await ctx.reply('Ya investigaste a esa persona, wey. Una por noche.');
+            await ctx.reply('Ya investigaste a esa persona. Una por noche.');
             return;
           }
           state.investigated[target] = true;
@@ -1675,55 +1678,55 @@ export const minijuegosCommands: CommandDef[] = [
           const st: MafiaState = { players: [ctx.senderJid], status: 'lobby', creator: ctx.senderJid, roles: {}, alive: [], day: 1, killVotes: {}, heal: null, investigated: {}, votes: {} };
           save(db, groupId, 'mafia', st);
           await ctx.reply(
-            `🌃 *¡Mafia!* ${short(ctx.senderJid)} abrió el lobby (4-15 jugadores).\nÚnete con /mafia unirse · el creador empieza con /mafia empezar.\nRoles por DM: mafia, doctor, detective, aldeano. Gana el bando ganador 40 créditos.`,
+            `🌃 *¡Mafia!* ${short(ctx.senderJid)} abrió el lobby (4-15 jugadores).\nEntra con /mafia unirse · el creador empieza con /mafia empezar.\nRoles en el DM: mafia, doctor, detective, aldeano. El lado ganador gana 40 créditos.`,
           );
           return;
         }
         if (state.status === 'lobby') {
-          await ctx.reply(`🌃 *Lobby de Mafia (${state.players.length}/15)*\nJugadores: ${state.players.map(short).join(', ')}\nÚnete con /mafia unirse · el creador (${short(state.creator)}) empieza con /mafia empezar`);
+          await ctx.reply(`🌃 *Lobby de Mafia (${state.players.length}/15)*\nJugadores: ${state.players.map(short).join(', ')}\nEntra con /mafia unirse · el creador (${short(state.creator)}) empieza con /mafia empezar`);
           return;
         }
-        await ctx.reply(`🌃 *Mafia — ${state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ')}\nTu rol te llegó por DM. De noche actúen por DM; de día voten con /mafia votar @x.`);
+        await ctx.reply(`🌃 *Mafia — ${state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ')}\nTu rol llegó al DM. De noche actúen en el DM; de día voten con /mafia votar @x.`);
         return;
       }
       if (sub === 'unirse') {
         if (!state) {
-          await ctx.reply('No hay lobby de Mafia abierto, wey. Ábrelo con /mafia.');
+          await ctx.reply('No hay lobby de Mafia abierto. Abre uno con /mafia.');
           return;
         }
         if (state.status !== 'lobby') {
-          await ctx.reply('Esa partida ya empezó, wey. Espera a la próxima.');
+          await ctx.reply('Esa partida ya empezó. Espera la próxima.');
           return;
         }
         if (state.players.includes(ctx.senderJid)) {
-          await ctx.reply('Ya estás en el lobby, wey.');
+          await ctx.reply('Ya estás en el lobby.');
           return;
         }
         if (state.players.length >= 15) {
-          await ctx.reply('El lobby está lleno, wey (15 jugadores máximo).');
+          await ctx.reply('El lobby está lleno (15 jugadores máximo).');
           return;
         }
         const busy = playerBusy(db, groupId, ctx.senderJid, 'mafia');
         if (busy) {
-          await ctx.reply(`Nel, wey, ya estás en una partida de ${busy}. Termínala o ríndete con /rendirse primero.`);
+          await ctx.reply(`No, ya estás en una partida de ${busy}. Termina o ríndete con /rendirse primero.`);
           return;
         }
         state.players.push(ctx.senderJid);
         save(db, groupId, 'mafia', state);
-        await ctx.reply(`🌃 ${short(ctx.senderJid)} se unió a la Mafia. Ahora son ${state.players.length} jugadores.\n\n${state.players.length >= 4 ? `El creador (${short(state.creator)}) puede empezar con /mafia empezar.` : 'Faltan jugadores (mínimo 4).'}`);
+        await ctx.reply(`🌃 ${short(ctx.senderJid)} entró a la Mafia. Ahora son ${state.players.length} jugadores.\n\n${state.players.length >= 4 ? `El creador (${short(state.creator)}) puede empezar con /mafia empezar.` : 'Faltan jugadores (mínimo 4).'}`);
         return;
       }
       if (sub === 'empezar') {
         if (!state || state.status !== 'lobby') {
-          await ctx.reply('No hay lobby de Mafia esperando, wey. Ábrelo con /mafia.');
+          await ctx.reply('No hay lobby de Mafia esperando. Abre uno con /mafia.');
           return;
         }
         if (ctx.senderJid !== state.creator) {
-          await ctx.reply(`Solo el creador (${short(state.creator)}) puede empezar, wey.`);
+          await ctx.reply(`Solo el creador (${short(state.creator)}) puede empezar.`);
           return;
         }
         if (state.players.length < 4) {
-          await ctx.reply('Faltan jugadores, wey. Mínimo 4 para jugar Mafia.');
+          await ctx.reply('Faltan jugadores. Mínimo 4 para jugar Mafia.');
           return;
         }
         const roles = mafiaRoles(state.players.length);
@@ -1739,27 +1742,27 @@ export const minijuegosCommands: CommandDef[] = [
         save(db, groupId, 'mafia', state);
         let dmFail = false;
         const roleText: Record<MafiaRole, string> = {
-          mafia: '🔪 *Eres MAFIA.*\n\nDe noche, mándame por DM /mafia matar @victima. Hablen entre mafiosos y maten a alguien cada noche sin que los descubran. Si los mafiosos igualan o superan a los inocentes, ganan.',
-          doctor: '💉 *Eres el DOCTOR.*\n\nCada noche, mándame por DM /mafia curar @alguien. Si los mafiosos atacan a esa persona, sobrevive.',
-          detective: '🔍 *Eres el DETECTIVE.*\n\nCada noche, mándame por DM /mafia investigar @alguien y te digo si es mafia o inocente. Una investigación por noche.',
-          aldeano: '🧑‍🌾 *Eres ALDEANO.*\n\nDe día vota en el grupo con /mafia votar @sospechoso para linchar a quien creas mafioso. Si eliminan a toda la mafia, ganan los inocentes.',
+          mafia: '🔪 *TÚ ERES MAFIA.*\n\nDe noche, mándame en el DM /mafia matar @victima. Hablen entre los mafiosos y maten a alguien cada noche sin que los descubran. Si los mafiosos igualan o superan a los inocentes, ganan.',
+          doctor: '💉 *TÚ ERES EL DOCTOR.*\n\nCada noche, mándame en el DM /mafia curar @alguien. Si los mafiosos atacan a esa persona, sobrevive.',
+          detective: '🔍 *TÚ ERES EL DETECTIVE.*\n\nCada noche, mándame en el DM /mafia investigar @alguien y te digo si es mafia o inocente. Una investigación por noche.',
+          aldeano: '🧑‍🌾 *TÚ ERES ALDEANO.*\n\nDe día vota en el grupo con /mafia votar @sospechoso para linchar a quien creas mafioso. Si eliminan a toda la mafia, ganan los inocentes.',
         };
         for (const p of state.players) {
           const ok = await dm(ctx, p, `🌃 *Tu rol en la Mafia:*\n\n${roleText[state.roles[p]]}\n\nNo le digas tu rol a nadie.`);
           if (!ok) dmFail = true;
         }
         await ctx.reply(
-          `🌃 *¡Arrancó la Mafia! Noche ${state.day}.* Roles por DM.\n🌙 Mafia: /mafia matar @x · doctor: /mafia curar @x · detective: /mafia investigar @x (por DM).\nCreador avanza con /mafia noche.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándenme un mensaje primero para que les pueda escribir.' : ''}`,
+          `🌃 *¡Empezó la Mafia! Noche ${state.day}.* Roles en el DM.\n🌙 Mafia: /mafia matar @x · doctor: /mafia curar @x · detective: /mafia investigar @x (en el DM).\nEl creador avanza con /mafia noche.${dmFail ? '\n\n⚠️ A alguien no le llegó el DM: mándame un mensaje primero para poder escribirte.' : ''}`,
         );
         return;
       }
       if (sub === 'noche') {
         if (!state || state.status !== 'night') {
-          await ctx.reply('Nel, wey, no estamos en fase de noche.');
+          await ctx.reply('No, no estamos en fase de noche.');
           return;
         }
         if (ctx.senderJid !== state.creator) {
-          await ctx.reply(`Solo el creador (${short(state.creator)}) puede avanzar la noche, wey.`);
+          await ctx.reply(`Solo el creador (${short(state.creator)}) puede avanzar la noche.`);
           return;
         }
         // La víctima es la más votada por los mafiosos (empate: la primera).
@@ -1772,7 +1775,7 @@ export const minijuegosCommands: CommandDef[] = [
           saved = true;
           victim = null;
         }
-        let deadMsg = '🌅 *Amaneció... y nadie murió esta noche.* El doctor hizo su chamba o la mafia no se puso de acuerdo.';
+        let deadMsg = '🌅 *Amaneció... y nadie murió esta noche.* El doctor hizo su trabajo o la mafia no se puso de acuerdo.';
         if (victim) {
           state.alive = state.alive.filter((p) => p !== victim);
           const roleNames: Record<MafiaRole, string> = { mafia: '🔪 Mafioso', doctor: '💉 Doctor', detective: '🔍 Detective', aldeano: '🧑‍🌾 Aldeano' };
@@ -1785,7 +1788,7 @@ export const minijuegosCommands: CommandDef[] = [
         state.investigated = {};
         state.votes = {};
         state.status = 'day';
-        // ¿Ya ganó alguien?
+        // Ya ganó alguien?
         const mafiaAlive = state.alive.filter((p) => state.roles[p] === 'mafia').length;
         const innocentsAlive = state.alive.length - mafiaAlive;
         if (mafiaAlive === 0 || mafiaAlive >= innocentsAlive) {
@@ -1802,30 +1805,30 @@ export const minijuegosCommands: CommandDef[] = [
       }
       if (sub === 'votar') {
         if (!state || state.status !== 'day') {
-          await ctx.reply('Nel, wey, las votaciones son de día. Espera a que amanezca.');
+          await ctx.reply('No, las votaciones son de día. Espera a que amanezca.');
           return;
         }
         const target = ctx.mentionedJids[0];
         if (!target || !state.alive.includes(target)) {
-          await ctx.reply('¿A quién linchamos, wey? Uso: /mafia votar @sospechoso (tiene que estar vivo).');
+          await ctx.reply('¿A quién linchamos? Uso: /mafia votar @sospechoso (tiene que estar vivo).');
           return;
         }
         if (!state.alive.includes(ctx.senderJid)) {
-          await ctx.reply('Los muertos no votan, wey. 👀');
+          await ctx.reply('Los muertos no votan. 👀');
           return;
         }
         state.votes[ctx.senderJid] = target;
         save(db, groupId, 'mafia', state);
-        await ctx.reply(`🗳️ ${short(ctx.senderJid)} votó por linchar a ${short(target)}. Van ${Object.keys(state.votes).length}/${state.alive.length} votos. El creador cierra con /mafia dia.`);
+        await ctx.reply(`🗳️ ${short(ctx.senderJid)} votó para linchar a ${short(target)}. Van ${Object.keys(state.votes).length}/${state.alive.length} votos. El creador cierra con /mafia dia.`);
         return;
       }
       if (sub === 'dia') {
         if (!state || state.status !== 'day') {
-          await ctx.reply('Nel, wey, no estamos en fase de día.');
+          await ctx.reply('No, no estamos en fase de día.');
           return;
         }
         if (ctx.senderJid !== state.creator) {
-          await ctx.reply(`Solo el creador (${short(state.creator)}) puede cerrar el día, wey.`);
+          await ctx.reply(`Solo el creador (${short(state.creator)}) puede cerrar el día.`);
           return;
         }
         const tally = new Map<string, number>();
@@ -1834,12 +1837,12 @@ export const minijuegosCommands: CommandDef[] = [
         const roleNames: Record<MafiaRole, string> = { mafia: '🔪 Mafioso', doctor: '💉 Doctor', detective: '🔍 Detective', aldeano: '🧑‍🌾 Aldeano' };
         let msg: string;
         if (sorted.length === 0) {
-          msg = '🌙 Nadie votó, wey. Se hizo de noche sin linchamiento.';
+          msg = '🌙 Nadie votó. Quedó de noche sin linchamiento.';
         } else {
           const [top, topVotes] = sorted[0];
           const tied = sorted.length > 1 && sorted[1][1] === topVotes;
           if (tied) {
-            msg = '🌙 Empate en la votación, wey. Nadie fue linchado hoy.';
+            msg = '🌙 Empate en la votación. Nadie fue linchado hoy.';
           } else {
             state.alive = state.alive.filter((p) => p !== top);
             msg = `⚖️ *El grupo linchó a ${short(top)}.* Era ${roleNames[state.roles[top]]}.`;
@@ -1856,33 +1859,33 @@ export const minijuegosCommands: CommandDef[] = [
           const side = mafiaAlive === 0 ? 'los INOCENTES' : 'la MAFIA';
           clearGameSession(db, groupId, 'mafia');
           for (const w of winners) award(db, w, groupId, 40, 20, 'Ganó la Mafia');
-          await ctx.reply(`${msg}\n\n🏆 *¡Se acabó! Ganaron ${side}:* ${winners.map(short).join(', ')}. Cada uno se lleva *40 créditos*.`);
+          await ctx.reply(`${msg}\n\n🏆 *Se acabó! Ganaron ${side}:* ${winners.map(short).join(', ')}. Cada uno se lleva *40 créditos*.`);
           return;
         }
         state.day += 1;
         state.status = 'night';
         save(db, groupId, 'mafia', state);
-        await ctx.reply(`${msg}\n🌙 *Noche ${state.day}.* Actúen por DM; el creador avanza con /mafia noche.`);
+        await ctx.reply(`${msg}\n🌙 *Noche ${state.day}.* Actúen en el DM; el creador avanza con /mafia noche.`);
         return;
       }
       if (sub === 'estado') {
         if (!state) {
-          await ctx.reply('No hay partida de Mafia, wey. Ábrela con /mafia.');
+          await ctx.reply('No hay partida de Mafia. Abre una con /mafia.');
           return;
         }
-        await ctx.reply(`🌃 *Mafia — ${state.status === 'lobby' ? 'en lobby' : state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ') || state.players.map(short).join(', ')}\nVotos: ${Object.keys(state.votes).length}`);
+        await ctx.reply(`🌃 *Mafia — ${state.status === 'lobby' ? 'en el lobby' : state.status === 'night' ? `noche ${state.day}` : `día ${state.day}`}*\nVivos (${state.alive.length}): ${state.alive.map(short).join(', ') || state.players.map(short).join(', ')}\nVotos: ${Object.keys(state.votes).length}`);
         return;
       }
       if (['matar', 'curar', 'investigar'].includes(sub)) {
-        await ctx.reply('Nel, wey, esas acciones son secretas: mándamelas por DM, no en el grupo. 😅');
+        await ctx.reply('No, esas acciones son secretas: mándamelas en el DM, no en el grupo. 😅');
         return;
       }
-      await ctx.reply('Nel, wey. Uso: /mafia, /mafia unirse, /mafia empezar, /mafia votar @x, /mafia noche, /mafia dia, /mafia estado.');
+      await ctx.reply('No. Uso: /mafia, /mafia unirse, /mafia empezar, /mafia votar @x, /mafia noche, /mafia dia, /mafia estado.');
     },
   },
   {
     name: 'triviagrupo',
-    description: 'Trivia en grupo: 5 rondas, puntos por respuesta correcta, premio al ganador.',
+    description: 'Trivia en grupo: 5 rondas, puntos por respuesta correcta, premio para el ganador.',
     usage: '/triviagrupo',
     category: 'juegos',
     groupOnly: true,
@@ -1890,11 +1893,11 @@ export const minijuegosCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       if (load<TriviaGrupoState>(ctx.db, ctx.groupId, 'triviagrupo')) {
         const s = load<TriviaGrupoState>(ctx.db, ctx.groupId, 'triviagrupo')!;
-        await ctx.reply(`Ya hay una trivia de grupo en curso, wey.\n\n${triviaText(s.question)}`);
+        await ctx.reply(`Ya hay una trivia de grupo en curso.\n\n${triviaText(s.question)}`);
         return;
       }
       if (load<TriviaState>(ctx.db, ctx.groupId, 'trivia')) {
-        await ctx.reply('Nel, wey, ya hay una trivia normal en curso. Termina esa primero.');
+        await ctx.reply('No, ya hay una trivia normal en curso. Termina esa primero.');
         return;
       }
       const { question, index } = randomTrivia();
@@ -1909,7 +1912,7 @@ export const minijuegosCommands: CommandDef[] = [
   },
   {
     name: 'anagrama',
-    description: 'Ordena las letras antes que nadie: el primero que escriba la palabra gana.',
+    description: 'Ordena las letras antes que todos: el primero que escriba la palabra gana.',
     usage: '/anagrama',
     category: 'juegos',
     groupOnly: true,
@@ -1924,7 +1927,7 @@ export const minijuegosCommands: CommandDef[] = [
       const scrambled = scrambleWord(word);
       const state: WordState = { players: [ctx.senderJid], word, shown: scrambled };
       save(ctx.db, ctx.groupId, 'anagrama', state);
-      await ctx.reply(`🔤 *¡Anagrama!* Ordena estas letras: *${scrambled.toUpperCase()}*\nEscríbela en el chat · 🥇 20 créditos.`);
+      await ctx.reply(`🔤 *¡Anagrama!* Ordena estas letras: *${scrambled.toUpperCase()}*\nEscríbelo en el chat · 🥇 20 créditos.`);
     },
   },
   {
@@ -1937,7 +1940,7 @@ export const minijuegosCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const existing = load<MatesState>(ctx.db, ctx.groupId, 'mates');
       if (existing) {
-        await ctx.reply(`Ya hay una carrera de mates en curso, wey. Ronda ${existing.round}/${existing.totalRounds}: ¿cuánto es *${existing.qText}*? Responde con el número en el chat.`);
+        await ctx.reply(`Ya hay una carrera de mates en curso. Ronda ${existing.round}/${existing.totalRounds}: ¿cuánto es *${existing.qText}*? Responde con el número en el chat.`);
         return;
       }
       const q = randomMathQuestion();
@@ -1948,7 +1951,7 @@ export const minijuegosCommands: CommandDef[] = [
   },
   {
     name: 'distinto',
-    description: 'Encuentra el distinto: una cuadrícula donde una casilla es diferente. Responde /distinto <A1>.',
+    description: 'Encuentra el diferente: una cuadrícula donde una casilla es diferente. Responde /distinto <A1>.',
     usage: '/distinto [coordenada]',
     category: 'juegos',
     groupOnly: true,
@@ -1958,25 +1961,25 @@ export const minijuegosCommands: CommandDef[] = [
       let state = load<DistintoState>(ctx.db, ctx.groupId, 'distinto');
       if (arg) {
         if (!state) {
-          await ctx.reply('No hay ningún distinto activo, wey. Empieza con /distinto.');
+          await ctx.reply('No hay ningún diferente activo. Empieza con /distinto.');
           return;
         }
         const coord = parseDistintoCoord(arg);
         if (!coord) {
-          await ctx.reply('Nel, wey. Usa una coordenada como /distinto C3 (columnas A-E, filas 1-5).');
+          await ctx.reply('No. Usa una coordenada tipo /distinto C3 (columnas A-E, filas 1-5).');
           return;
         }
         if (coord.row === state.target.row && coord.col === state.target.col) {
           clearGameSession(ctx.db, ctx.groupId, 'distinto');
-          const balance = award(ctx.db, ctx.senderJid, ctx.groupId, 25, 10, 'Encontró el distinto');
-          await ctx.reply(`🎉 *¡${ctx.senderName} encontró el distinto en ${state.targetLabel}!*\n\nTenía buen ojo, wey. Ganaste *25 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nEscribe /distinto para otra cuadrícula.`);
+          const balance = award(ctx.db, ctx.senderJid, ctx.groupId, 25, 10, 'Encontró el diferente');
+          await ctx.reply(`🎉 *¡${ctx.senderName} encontró el diferente en ${state.targetLabel}!*\n\nBuen ojo. Ganaste *25 créditos*.\n\n💰 Saldo: ${balance} créditos.\n\nManda /distinto para otra cuadrícula.`);
           return;
         }
-        await ctx.reply(`Nel, ${short(ctx.senderJid)}, en ${arg} no es. Sigue buscando, compa. 👀`);
+        await ctx.reply(`No, ${short(ctx.senderJid)}, en ${arg} no es. Sigue buscando. 👀`);
         return;
       }
       if (state) {
-        await ctx.reply('Ya hay un distinto en curso, wey. Mira la imagen de arriba y responde con /distinto <coordenada> (ej: /distinto C3).');
+        await ctx.reply('Ya hay un diferente en curso. Mira la imagen de arriba y responde con /distinto <coordenada> (ej.: /distinto C3).');
         return;
       }
       const target = distintoTarget();
@@ -1984,12 +1987,12 @@ export const minijuegosCommands: CommandDef[] = [
       state = { players: [ctx.senderJid], targetLabel: target.label, target, shape };
       save(ctx.db, ctx.groupId, 'distinto', state);
       const img = await renderDistinto(target, shape);
-      await sendImage(ctx, img, `🔍 *¡Encuentra el distinto!*\n\nHay 25 figuras y UNA es diferente (otro color o otra forma). ¿Dónde está?\n\nResponde con /distinto <coordenada> (ej: /distinto C3). El primero que la encuentre gana *25 créditos*.`);
+      await sendImage(ctx, img, `🔍 *¡Encuentra el diferente!*\n\nHay 25 figuras y UNA es diferente (otro color u otra forma). ¿Dónde está?\n\nResponde con /distinto <coordenada> (ej.: /distinto C3). El primero que lo encuentre gana *25 créditos*.`);
     },
   },
   {
     name: 'completa',
-    description: 'Completa la palabra: salen algunas letras y gana quien la escriba primero.',
+    description: 'Completa la palabra: salen algunas letras y gana quien escriba primero.',
     usage: '/completa',
     category: 'juegos',
     groupOnly: true,
@@ -2009,7 +2012,7 @@ export const minijuegosCommands: CommandDef[] = [
   },
   {
     name: 'adivinapj',
-    description: 'Adivina el personaje de anime: sale pixelado y gana quien escriba su nombre.',
+    description: 'Adivina el personaje de anime: sale pixelado y gana quien escriba el nombre.',
     usage: '/adivinapj',
     category: 'juegos',
     groupOnly: true,
@@ -2017,7 +2020,7 @@ export const minijuegosCommands: CommandDef[] = [
       if (!ctx.groupId) return;
       const existing = load<AdivinaPjState>(ctx.db, ctx.groupId, 'adivinapj');
       if (existing) {
-        await ctx.reply('Ya hay un personaje pixelado en curso, wey. Escribe su nombre en el chat.');
+        await ctx.reply('Ya hay un personaje pixelado en curso. Escribe el nombre en el chat.');
         return;
       }
       const ch = randomCharacter();
@@ -2026,7 +2029,7 @@ export const minijuegosCommands: CommandDef[] = [
       const firstName = ch.name.split(' ')[0];
       const state: AdivinaPjState = { players: [ctx.senderJid], characterId: ch.id, characterName: ch.name, firstName };
       save(ctx.db, ctx.groupId, 'adivinapj', state);
-      await sendImage(ctx, pixelated, `🕵️ *¡Adivina el personaje!* ¿Quién es este anime pixelado? Escríbelo en el chat.\n🥇 30 créditos para el primero que acierte.`);
+      await sendImage(ctx, pixelated, `🕵️ *¡Adivina el personaje!* ¿Quién es este anime pixelado? Escribe en el chat.\n🥇 30 créditos para el primero que acierte.`);
     },
   },
 ];

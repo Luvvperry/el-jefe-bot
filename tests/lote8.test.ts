@@ -89,7 +89,7 @@ test('lote8: /despertar exige Nv 50 y tiene tope de 3 despertares', async () => 
   // Nv 1: no se puede despertar.
   const replies: string[] = [];
   await handleDespertar(fakeCtx(db, 'goku', replies));
-  assert.match(replies.join('\n'), /todavía no está al tope/);
+  assert.match(replies.join('\n'), /aún no está en el top/);
 
   // Nv 50: 3 despertares seguidos, el 4º se niega.
   db.prepare('UPDATE user_cards SET level = 50, stars = 5 WHERE id = ?').run(id);
@@ -138,7 +138,7 @@ test('lote8: toggles de comandos por grupo (panel) y protección de /activar', (
 test('lote8: limpieza de datos de prueba del Lote 4 (solo los identificadores exactos)', () => {
   const db = freshDb();
   db.prepare(
-    "INSERT INTO arcade_codes (code, user_jid, group_id, game, score, credits, created_at) VALUES ('JEFE-FS3U5N', '521@test', '120363@test', 'carrera', 120, 120, '2026-12-23T21:54:26.386Z')",
+    "INSERT INTO arcade_codes (code, user_jid, group_id, game, score, credits, created_at) VALUES ('CHAKA-FS3U5N', '521@test', '120363@test', 'carrera', 120, 120, '2026-12-23T21:54:26.386Z')",
   ).run();
   db.prepare(
     "INSERT INTO torre_progress (user_jid, group_id, piso, equipo, esencia, brasas, mana, best_piso, updated_at) VALUES ('521@test', '120363@test', 1, 1, 1, 0, 0, 1, '2026-12-23T21:54:26.397Z')",
@@ -146,15 +146,15 @@ test('lote8: limpieza de datos de prueba del Lote 4 (solo los identificadores ex
   db.prepare("INSERT INTO users (jid, name, xp, level, credits, created_at, updated_at) VALUES ('521@test', NULL, 0, 1, 30, '2026-12-23T21:54:26.398Z', '2026-12-23T21:54:26.398Z')").run();
   // Un usuario real no se toca.
   db.prepare(
-    "INSERT INTO arcade_codes (code, user_jid, group_id, game, score, credits, created_at) VALUES ('JEFE-REAL1', '5211112223333@s.whatsapp.net', '120363111@g.us', 'carrera', 50, 50, '2026-12-23T10:00:00.000Z')",
+    "INSERT INTO arcade_codes (code, user_jid, group_id, game, score, credits, created_at) VALUES ('CHAKA-REAL1', '5211112223333@s.whatsapp.net', '120363111@g.us', 'carrera', 50, 50, '2026-12-23T10:00:00.000Z')",
   ).run();
 
   const cleaned = cleanTestData(db);
   assert.deepEqual(cleaned, { arcadeCodes: 1, torreRows: 1, users: 1 });
-  assert.equal((db.prepare("SELECT COUNT(*) AS c FROM arcade_codes WHERE code = 'JEFE-FS3U5N'").get() as { c: number }).c, 0);
+  assert.equal((db.prepare("SELECT COUNT(*) AS c FROM arcade_codes WHERE code = 'CHAKA-FS3U5N'").get() as { c: number }).c, 0);
   assert.equal((db.prepare("SELECT COUNT(*) AS c FROM torre_progress WHERE user_jid = '521@test'").get() as { c: number }).c, 0);
   assert.equal((db.prepare("SELECT COUNT(*) AS c FROM users WHERE jid = '521@test'").get() as { c: number }).c, 0);
-  assert.equal((db.prepare("SELECT COUNT(*) AS c FROM arcade_codes WHERE code = 'JEFE-REAL1'").get() as { c: number }).c, 1, 'el código de un usuario real sigue ahí');
+  assert.equal((db.prepare("SELECT COUNT(*) AS c FROM arcade_codes WHERE code = 'CHAKA-REAL1'").get() as { c: number }).c, 1, 'el código de un usuario real sigue ahí');
   // Idempotente: segunda pasada no borra nada.
   assert.deepEqual(cleanTestData(db), { arcadeCodes: 0, torreRows: 0, users: 0 });
   db.close();
@@ -238,7 +238,7 @@ test('lote8: panel — rutas con auth 200, sin auth 401, toggle por grupo por AP
       const r = await fetch(base + p, { headers: h });
       assert.equal(r.status, 200, `${p} con auth debería ser 200`);
       const html = await r.text();
-      assert.ok(html.includes('EL JEFE'), `${p} debería mencionar EL JEFE`);
+      assert.ok(html.includes('CHAKA'), `${p} debería mencionar CHAKA`);
     }
     const cmds = (await (await fetch(base + '/api/commands', { headers: h })).json()) as { name: string }[];
     assert.equal(cmds.length, 323);
@@ -319,7 +319,7 @@ test('lote8: router — comando apagado en el grupo responde que está desactiva
     { sock: sock as never, db, ai: null, config, botJid },
     makeMsg('lote8-m1', '/dado') as never,
   );
-  assert.ok(sent.some((t) => /desactivado/.test(t)), `el bot debería avisar que /dado está desactivado, dijo: ${sent.join(' | ')}`);
+  assert.ok(sent.some((t) => /apagado/.test(t)), `el bot debería avisar que /dado está desactivado, dijo: ${sent.join(' | ')}`);
   assert.equal(getCounter(db, 'commands_executed'), 0, 'el comando bloqueado no cuenta como ejecutado');
 
   // Al prenderlo, el mismo comando funciona.
@@ -330,7 +330,7 @@ test('lote8: router — comando apagado en el grupo responde que está desactiva
     makeMsg('lote8-m2', '/dado') as never,
   );
   assert.ok(sent.length > 0, 'el bot debería responder al /dado prendido');
-  assert.ok(!sent.some((t) => /desactivado/.test(t)));
+  assert.ok(!sent.some((t) => /apagado/.test(t)));
   assert.equal(getCounter(db, 'commands_executed'), 1, 'el comando ejecutado cuenta en el contador persistente');
   assert.ok(getCounter(db, 'messages_processed') >= 2, 'los mensajes procesados cuentan en el contador persistente');
   db.close();

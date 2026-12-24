@@ -61,7 +61,7 @@ export const lote4Commands: CommandDef[] = [
   /* ---------------- BOTE (casino) ---------------- */
   {
     name: 'bote',
-    description: 'Ver el bote del grupo: pote acumulado, participantes y código del sorteo.',
+    description: 'Ve el pote del grupo: acumulado, participantes y código del sorteo.',
     usage: '/bote',
     category: 'economia',
     groupOnly: true,
@@ -74,24 +74,24 @@ export const lote4Commands: CommandDef[] = [
       const lines: string[] = [
         '🎰 *EL BOTE DEL GRUPO*',
         '',
-        `💰 Pote: *${bote.pot.toLocaleString('es-MX')} créditos*`,
-        `🎟️ Boletos vendidos: ${total} (de ${BOTE_DRAW_AT} para sortear)`,
+        `💰 Pote: *${bote.pot.toLocaleString('es-ES')} créditos*`,
+        `🎟️ Bilhetes vendidos: ${total} (de ${BOTE_DRAW_AT} para sortear)`,
         `👥 Participantes: ${unique.length}`,
         `🔑 Código del sorteo: *${bote.code}*`,
         '',
         `Cada boleto cuesta ${BOLETO_PRICE} créditos: /entrarbote ${bote.code}`,
-        `Al llegar a ${BOTE_DRAW_AT} boletos se sortea en el acto y un participante se lleva TODO el pote.`,
+        `Cuando lleguen los ${BOTE_DRAW_AT} billetes se sortean en el momento y un participante lleva TODO el pote.`,
       ];
       if (unique.length > 0) {
         lines.push('', 'Participando: ' + unique.slice(0, 10).map((j) => nameOf(ctx, j)).join(', ') + (unique.length > 10 ? '…' : ''));
       }
-      lines.push('', `Comprueba un sorteo con /verificarbote ${bote.code}`);
+      lines.push('', `Verifica un sorteo con /verificarbote ${bote.code}`);
       await ctx.reply(lines.join('\n'));
     },
   },
   {
     name: 'entrarbote',
-    description: 'Comprar un boleto del bote del grupo (50 créditos, va al pote).',
+    description: 'Compra un boleto del pote del grupo (50 créditos, va para el pote).',
     usage: '/entrarbote <código>',
     category: 'economia',
     groupOnly: true,
@@ -100,33 +100,33 @@ export const lote4Commands: CommandDef[] = [
       const code = (ctx.args[0] ?? '').trim().toUpperCase();
       if (!code) {
         const bote = getOrCreateBote(ctx.db, groupId);
-        await ctx.reply(`Uso: /entrarbote <código>\nEl bote actual es *${bote.code}* — pote de ${bote.pot} créditos. Cada boleto cuesta ${BOLETO_PRICE} créditos.`);
+        await ctx.reply(`Uso: /entrarbote <código>\nEl pote actual es *${bote.code}* — pote de ${bote.pot} créditos. Cada boleto cuesta ${BOLETO_PRICE} créditos.`);
         return;
       }
       const res = buyBoleto(ctx.db, groupId, ctx.senderJid, code);
       if (!res.ok) {
         if (res.error === 'sin_saldo') {
-          await ctx.reply(`Nel, wey, no te alcanza: el boleto cuesta ${BOLETO_PRICE} créditos y tienes ${getCredits(ctx.db, ctx.senderJid)}. Cobra tu /diario o /trabajar.`);
+          await ctx.reply(`No, no se puede: el boleto cuesta ${BOLETO_PRICE} créditos y tienes ${getCredits(ctx.db, ctx.senderJid)}. Agarra tu /diario o /trabajar.`);
         } else {
-          await ctx.reply(`Ese código no es el bote activo, wey. Revisa el código con /bote.`);
+          await ctx.reply(`Ese código no es el bote activo. Verifica el código con /bote.`);
         }
         return;
       }
       const lines = [
-        `🎟️ *¡Boleto comprado!*`,
+        `🎟️ *Boleto comprado!*`,
         ``,
-        `Bote *${res.bote?.code}*: pote de ${res.bote?.pot.toLocaleString('es-MX')} créditos (${res.boletos}/${BOTE_DRAW_AT} boletos).`,
+        `Pote *${res.bote?.code}*: pote de ${res.bote?.pot.toLocaleString('es-ES')} créditos (${res.boletos}/${BOTE_DRAW_AT} bilhetes).`,
         `💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`,
       ];
       if (res.draw) {
-        lines.push('', `🎉 *¡SE SORTEÓ EL BOTE!*`, ``, `El ganador es ${nameOf(ctx, res.draw.winnerJid)} y se lleva *${res.draw.prize.toLocaleString('es-MX')} créditos*. ¡Felicidades, crack!`, ``, `Ya hay bote nuevo, wey. Míralo con /bote.`);
+        lines.push('', `🎉 *SORTEOU El POTE!*`, ``, `El ganador es ${nameOf(ctx, res.draw.winnerJid)} y lleva *${res.draw.prize.toLocaleString('es-ES')} créditos*. Felicidades, crack!`, ``, `Ya tiene pote nuevo. Ve con /bote.`);
       }
       await ctx.reply(lines.join('\n'));
     },
   },
   {
     name: 'verificarbote',
-    description: 'Comprobar un sorteo del bote: quién ganó, cuándo y cuánto.',
+    description: 'Verifica un sorteo del pote: quién ganó, cuándo y cuánto.',
     usage: '/verificarbote <código>',
     category: 'economia',
     groupOnly: true,
@@ -138,18 +138,18 @@ export const lote4Commands: CommandDef[] = [
       }
       const bote = findBoteByCode(ctx.db, ctx.groupId, code);
       if (!bote) {
-        await ctx.reply(`No hay ningún sorteo con el código ${code}, wey. Revisa el código con /bote.`);
+        await ctx.reply(`No hay ningún sorteo con el código ${code}. Verifica el código con /bote.`);
         return;
       }
       if (bote.status === 'activo') {
         const total = countBoletos(ctx.db, bote.group_id, bote.code);
         await ctx.reply(
-          `🎰 *Bote ${bote.code}* — todavía no se sortea.\n💰 pote: ${bote.pot.toLocaleString('es-MX')} 🪙 · 🎟️ boletos: ${total}/${BOTE_DRAW_AT}\nse sortea al llegar a ${BOTE_DRAW_AT}. /entrarbote ${bote.code}.`,
+          `🎰 *Pote ${bote.code}* — aún no sorteou.\n💰 pote: ${bote.pot.toLocaleString('es-ES')} 🪙 · 🎟️ bilhetes: ${total}/${BOTE_DRAW_AT}\nsorteia cuando llegar la ${BOTE_DRAW_AT}. /entrarbote ${bote.code}.`,
         );
         return;
       }
       await ctx.reply(
-        `🎰 *Sorteo ${bote.code} — VERIFICADO ✅*\n🏆 ganador: ${nameOf(ctx, bote.winner_jid ?? '')} · 💰 premio: ${(bote.prize ?? 0).toLocaleString('es-MX')} 🪙 · 🕐 ${bote.drawn_at ? new Date(bote.drawn_at).toLocaleString('es-MX') : 'sin fecha'}\npremio pagado. bote nuevo en /bote.`,
+        `🎰 *Sorteo ${bote.code} — VERIFICADO ✅*\n🏆 ganador: ${nameOf(ctx, bote.winner_jid ?? '')} · 💰 premio: ${(bote.prize ?? 0).toLocaleString('es-ES')} 🪙 · 🕐 ${bote.drawn_at ? new Date(bote.drawn_at).toLocaleString('es-ES') : 'sin data'}\npremio pago. pote nuevo en /bote.`,
       );
     },
   },
@@ -157,7 +157,7 @@ export const lote4Commands: CommandDef[] = [
   /* ---------------- LA TORRE ---------------- */
   {
     name: 'torre',
-    description: 'La Torre: sube 100 pisos, vence jefes y gana esencia, maná y créditos. /torre subir · /torre mejorar.',
+    description: 'La Torre: sube 100 andares, vence jefes y gana esencia, mana y créditos. /torre subir · /torre mejorar.',
     usage: '/torre [subir|mejorar|repetir]',
     category: 'juegos',
     groupOnly: true,
@@ -172,13 +172,13 @@ export const lote4Commands: CommandDef[] = [
         const next = applyMejorar(p);
         if (!next) {
           await ctx.reply(
-            `⚔️ *Mejorar equipo (nivel ${p.equipo})* — te falta feria, wey.\ncuesta 💠 ${cost.esencia} esencia · 🔥 ${cost.brasas} brasas · tienes 💠 ${p.esencia} · 🔥 ${p.brasas}\n/torre subir da esencia, /torre repetir da brasas.`,
+            `⚔️ *Mejorar equipo (nivel ${p.equipo})* — te faltan créditos.\ncuesta 💠 ${cost.esencia} esencia · 🔥 ${cost.brasas} brasas · tienes 💠 ${p.esencia} · 🔥 ${p.brasas}\n/torre subir para esencia, /torre repetir para brasas.`,
           );
           return;
         }
         saveTorreProgress(ctx.db, next);
         await ctx.reply(
-          `⚔️ *¡Equipo mejorado!* ${p.equipo} → *${next.equipo}* (poder +5) · pagaste 💠 ${cost.esencia} · 🔥 ${cost.brasas} · quedan 💠 ${next.esencia} · 🔥 ${next.brasas}\n/torre subir.`,
+          `⚔️ *Equipo mejorado!* ${p.equipo} → *${next.equipo}* (poder +5) · pagó 💠 ${cost.esencia} · 🔥 ${cost.brasas} · quedan 💠 ${next.esencia} · 🔥 ${next.brasas}\n/torre subir.`,
         );
         return;
       }
@@ -187,11 +187,11 @@ export const lote4Commands: CommandDef[] = [
         const isRepeat = sub === 'repetir';
         const floor = isRepeat ? p.piso : p.piso + 1;
         if (floor <= 0) {
-          await ctx.reply('Nel, wey, todavía no superas ningún piso. Empieza con /torre subir.');
+          await ctx.reply('No, todavía no pasaste ningún andar. Empieza con /torre subir.');
           return;
         }
         if (floor > TORRE_MAX_PISO) {
-          await ctx.reply('👑 ¡Ya coronaste la torre, leyenda! Llegaste al piso 100, no hay más arriba.');
+          await ctx.reply('👑 ¡Ya coronaste la torre, leyenda! Llegaste al piso 100, no hay más para arriba.');
           return;
         }
         const res = resolveFloor(p, floor, roll14());
@@ -210,8 +210,8 @@ export const lote4Commands: CommandDef[] = [
           }
           await ctx.reply(
             res.win
-              ? `🔁 *Repetición del piso ${floor} superada*${boss ? ` — 👹 ${boss}` : ''}.\n\nFarmeaste: 🔥 +${reward.brasas} brasas · 💠 +${reward.esencia} esencia · 💰 +${reward.credits} créditos.\n\n💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`
-              : `🔁 *Repetición del piso ${floor} fallida.*\n\nTe llevas 🔥 +1 brasa de consolación. Échale otra vez con /torre repetir.`,
+              ? `🔁 *Repetición del andar ${floor} superada*${boss ? ` — 👹 ${boss}` : ''}.\n\nGanaste: 🔥 +${reward.brasas} brasas · 💠 +${reward.esencia} esencia · 💰 +${reward.credits} créditos.\n\n💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`
+              : `🔁 *Repetição del andar ${floor} falhou.*\n\nLlevas 🔥 +1 brasa de consuelo. Inténtalo de nuevo con /torre repetir.`,
           );
           return;
         }
@@ -221,13 +221,13 @@ export const lote4Commands: CommandDef[] = [
           addCredits(ctx.db, ctx.senderJid, res.credits);
           logTransaction(ctx.db, ctx.senderJid, groupId, 'ganancia', res.credits, `Piso ${floor} de La Torre${boss ? ` (jefe ${boss})` : ''}`);
           await ctx.reply(
-            `🗼 *¡Piso ${floor} superado!*${boss ? `\n👹 Jefe vencido: *${boss}*` : ''}\n\n💰 +${res.credits} créditos · 💠 +${res.esencia} esencia${res.mana ? ` · ✨ +${res.mana} maná` : ''}\nAhora estás en el piso *${next.piso}* / 100.\n\nSigue con /torre subir o juega el piso en la web: ${link}`,
+            `🗼 *Andar ${floor} vencido!*${boss ? `\n👹 Jefe vencido: *${boss}*` : ''}\n\n💰 +${res.credits} créditos · 💠 +${res.esencia} esencia${res.mana ? ` · ✨ +${res.mana} mana` : ''}\nAhora estás en el andar *${next.piso}* / 100.\n\nSigue con /torre subir o juega el andar en la web: ${link}`,
           );
         } else {
           const next = applyFloorLoss(p, res);
           saveTorreProgress(ctx.db, next);
           await ctx.reply(
-            `🗼 *Piso ${floor}: te tumbaron, wey.*${boss ? `\n👹 El jefe ${boss} te puso en tu lugar.` : ''}\n\nPoder tuyo: ${res.playerPower} vs enemigo: ${res.enemyPower}.\nTe llevas 🔥 +1 brasa de consolación. Mejora tu equipo con /torre mejorar o inténtalo de nuevo con /torre subir.`,
+            `🗼 *Andar ${floor}: te derribaron.*${boss ? `\n👹 El jefe ${boss} te puso en tu lugar.` : ''}\n\nTu poder: ${res.playerPower} vs enemigo: ${res.enemyPower}.\nLlevas 🔥 +1 brasa de consuelo. Mejora tu equipo con /torre mejorar o inténtalo de nuevo con /torre subir.`,
           );
         }
         return;
@@ -239,14 +239,14 @@ export const lote4Commands: CommandDef[] = [
       const cost = mejorarCost(p.equipo);
       await ctx.reply(
         `🗼 *LA TORRE*\n\n` +
-          `Piso actual: *${p.piso}* / 100 · Mejor piso: ${p.best_piso}\n` +
-          `⚔️ Equipo nivel ${p.equipo} · 💠 Esencia: ${p.esencia} · 🔥 Brasas: ${p.brasas} · ✨ Maná: ${p.mana}\n` +
-          `${nextFloor <= TORRE_MAX_PISO ? `Próximo piso: ${nextFloor}${boss ? ` — 👹 JEFE: ${boss}` : ''}\n` : '👑 ¡Torre coronada!\n'}` +
+          `Andar actual: *${p.piso}* / 100 · Mejor andar: ${p.best_piso}\n` +
+          `⚔️ Equipo nivel ${p.equipo} · 💠 Esencia: ${p.esencia} · 🔥 Brasas: ${p.brasas} · ✨ Mana: ${p.mana}\n` +
+          `${nextFloor <= TORRE_MAX_PISO ? `Próximo andar: ${nextFloor}${boss ? ` — 👹 JEFE: ${boss}` : ''}\n` : '👑 Torre coroada!\n'}` +
           `\n` +
-          `• /torre subir — juega el próximo piso\n` +
-          `• /torre repetir — repite tu piso para farmear brasas\n` +
+          `• /torre subir — juega el próximo andar\n` +
+          `• /torre repetir — repete tu andar para farmar brasas\n` +
           `• /torre mejorar — sube tu equipo (cuesta 💠 ${cost.esencia} esencia + 🔥 ${cost.brasas} brasas)\n` +
-          `\n🌐 Juega la torre en la web: ${link}\n(La página vive en el panel del bot; ábrela donde corre el bot.)`,
+          `\n🌐 Juega la torre en la web: ${link}\n(La página vive en el panel del bot; ábrela donde el bot está corriendo.)`,
       );
     },
   },
@@ -254,16 +254,16 @@ export const lote4Commands: CommandDef[] = [
   /* ---------------- ARCADE 3D (Bazar Neón) ---------------- */
   {
     name: 'arcade',
-    description: 'Bazar Neón: los 5 juegos del arcade web. Cada partida da un código para cobrar con /premio.',
+    description: 'Bazar Neón: los 9 juegos del arcade web. Cada partida da un código para agarrar con /premio.',
     usage: '/arcade',
     category: 'juegos',
     groupOnly: true,
     handler: async (ctx) => {
-      const lines: string[] = ['🎮 *BAZAR NEÓN*', '', 'El arcade de Ciudad Neón. Cada partida te da un código: lo cobras con /premio JEFE-XXXXXX.', ''];
+      const lines: string[] = ['🎮 *BAZAR NEÓN*', '', 'El arcade de la Ciudad Neón. Cada partida te da un código: lo agarras con /premio CHAKA-XXXXXX.', ''];
       for (const g of ARCADE_GAMES) {
         lines.push(`• /${g.id} — ${g.name} (hasta ${g.maxCredits} créditos)`);
       }
-      lines.push('', `🌐 Bazar web: ${arcadeLink(ctx)}`, '(La página vive en el panel del bot; ábrela donde corre el bot.)');
+      lines.push('', `🌐 Bazar web: ${arcadeLink(ctx)}`, '(La página vive en el panel del bot; ábrela donde el bot está corriendo.)');
       await ctx.reply(lines.join('\n'));
     },
   },
@@ -272,13 +272,13 @@ export const lote4Commands: CommandDef[] = [
       const game = arcadeGame(gameId) as NonNullable<ReturnType<typeof arcadeGame>>;
       return {
         name: gameId,
-        description: `${game.title}: juego web del Bazar Neón. Gana puntos y cobra con /premio.`,
+        description: `${game.title}: juego web del Bazar Neón. Gana puntos y agarra con /premio.`,
         usage: `/${gameId}`,
         category: 'juegos',
         groupOnly: true,
         handler: async (ctx) => {
           await ctx.reply(
-            `🎮 *${game.title}*\n${game.description}\n🌐 ${arcadeLink(ctx, gameId)}\nal terminar te doy un código: /premio JEFE-XXXXXX (hasta ${game.maxCredits} 🪙).`,
+            `🎮 *${game.title}*\n${game.description}\n🌐 ${arcadeLink(ctx, gameId)}\nal final te doy un código: /premio CHAKA-XXXXXX (hasta ${game.maxCredits} 🪙).`,
           );
         },
       };
@@ -286,30 +286,30 @@ export const lote4Commands: CommandDef[] = [
   ),
   {
     name: 'premio',
-    description: 'Cobrar el código de una partida del arcade (Bazar Neón).',
+    description: 'Agarra el código de una partida del arcade (Bazar Neón).',
     usage: '/premio <código>',
     category: 'juegos',
     groupOnly: true,
     handler: async (ctx) => {
       const code = (ctx.args[0] ?? '').trim().toUpperCase();
       if (!code) {
-        await ctx.reply('Uso: /premio <código>\nJuega en el Bazar Neón con /arcade y al final te doy un código JEFE-XXXXXX.');
+        await ctx.reply('Uso: /premio <código>\nJuega en el Bazar Neón con /arcade y al final te doy un código CHAKA-XXXXXX.');
         return;
       }
       const res = redeemArcadeCode(ctx.db, code, ctx.senderJid, ctx.groupId);
       if (!res.ok) {
         if (res.error === 'no_existe') {
-          await ctx.reply(`Ese código no existe, wey. Revisa que lo hayas copiado bien (formato JEFE-XXXXXX).`);
+          await ctx.reply(`Ese código no existe. Verifica si lo copiaste bien (formato CHAKA-XXXXXX).`);
         } else if (res.error === 'ya_cobrado') {
-          await ctx.reply(`Ese código ya se cobró, wey. Cada código vale una sola vez.`);
+          await ctx.reply(`Ese código ya fue usado. Cada código vale una vez solo.`);
         } else {
-          await ctx.reply(`Ese código no es tuyo, wey. Solo quien jugó la partida lo puede cobrar.`);
+          await ctx.reply(`Ese código no es tuyo. Solo quien jugó la partida puede agarrarlo.`);
         }
         return;
       }
       const c = res.code as NonNullable<typeof res.code>;
       await ctx.reply(
-        `🎉 *¡PREMIO COBRADO!*\n\n🎮 Juego: ${c.game}\n🏆 Puntaje: ${c.score}\n💰 Premio: *${c.credits} créditos*\n\n💰 Saldo actual: ${res.balance} créditos.`,
+        `🎉 *PREMIO ATRAPADO!*\n\n🎮 Juego: ${c.game}\n🏆 Puntos: ${c.score}\n💰 Premio: *${c.credits} créditos*\n\n💰 Saldo ahora: ${res.balance} créditos.`,
       );
     },
   },
@@ -317,7 +317,7 @@ export const lote4Commands: CommandDef[] = [
   /* ---------------- CIUDAD NEÓN ---------------- */
   {
     name: 'ciudad',
-    description: 'Ciudad Neón: mapa web del grupo y estado de su economía.',
+    description: 'Ciudad Neón: mapa web del grupo y el status de la economia.',
     usage: '/ciudad',
     category: 'economia',
     groupOnly: true,
@@ -329,22 +329,22 @@ export const lote4Commands: CommandDef[] = [
       const lines: string[] = [
         '🌆 *CIUDAD NEÓN*',
         '',
-        `💰 Créditos en circulación: *${eco.totalCredits.toLocaleString('es-MX')}* entre ${eco.members} miembros`,
-        `🏦 Tesoro de la ciudad: *${eco.treasury.toLocaleString('es-MX')}* créditos`,
-        `🎰 Bote actual: *${eco.botePot.toLocaleString('es-MX')}* créditos`,
+        `💰 Créditos en circulação: *${eco.totalCredits.toLocaleString('es-ES')}* entre ${eco.members} miembros`,
+        `🏦 Tesoro de la ciudad: *${eco.treasury.toLocaleString('es-ES')}* créditos`,
+        `🎰 Pote actual: *${eco.botePot.toLocaleString('es-ES')}* créditos`,
       ];
       if (contract) {
         lines.push(`📜 Contrato activo: *${contract.title}* — ${contract.progress}/${contract.target} (recompensa ${contract.reward})`);
       } else {
         lines.push('📜 Sin contrato activo — crea uno con /contrato crear <meta> <recompensa> <título>');
       }
-      lines.push('', 'Lugares: 🏦 Banco · 🛒 Mercado · 🎰 Casino · 🗼 La Torre · 🎮 Bazar Neón · ⚔️ Arena', '', `🌐 Mapa interactivo: ${url}`, '(La página vive en el panel del bot; ábrela donde corre el bot.)');
+      lines.push('', 'Lugares: 🏦 Banco · 🛒 Mercado · 🎰 Casino · 🗼 La Torre · 🎮 Bazar Neón · ⚔️ Arena', '', `🌐 Mapa interativo: ${url}`, '(La página vive en el panel del bot; ábrela donde el bot está corriendo.)');
       await ctx.reply(lines.join('\n'));
     },
   },
   {
     name: 'contrato',
-    description: 'Misión cooperativa del grupo: aporta créditos a la meta y reparte la recompensa. /contrato crear|aportar|unirse.',
+    description: 'Misión cooperativa del grupo: bota créditos en la meta y divide la recompensa. /contrato crear|aportar|unirse.',
     usage: '/contrato [crear <meta> <recompensa> <título>|aportar <cantidad>|unirse]',
     category: 'economia',
     groupOnly: true,
@@ -357,19 +357,19 @@ export const lote4Commands: CommandDef[] = [
         const reward = Number(ctx.args[2]);
         const title = ctx.args.slice(3).join(' ').trim();
         if (!Number.isFinite(target) || !Number.isFinite(reward) || !title) {
-          await ctx.reply('Uso: /contrato crear <meta en créditos> <recompensa en créditos> <título>\nEj: /contrato crear 500 200 Arreglar el casino\nLa recompensa sale de tu bolsillo y queda en custodia hasta que se cumpla la meta (24 h).');
+          await ctx.reply('Uso: /contrato crear <meta en créditos> <recompensa en créditos> <título>\nEj.: /contrato crear 500 200 Arreglar el casino\nLa recompensa sale de tu bolsillo y queda guardada hasta cumplir la meta (24 h).');
           return;
         }
         const res = createContract(ctx.db, groupId, ctx.senderJid, title, Math.floor(target), Math.floor(reward));
         if (!res.ok) {
-          if (res.error === 'ya_hay') await ctx.reply('nel, wey, ya hay un contrato activo. /contrato (vence en 24 h).');
-          else if (res.error === 'sin_saldo') await ctx.reply(`nel, no te alcanza para la recompensa: tienes ${getCredits(ctx.db, ctx.senderJid)} 🪙.`);
-          else await ctx.reply('Nel, wey: la meta y la recompensa tienen que ser números mayores a 0.');
+          if (res.error === 'ya_hay') await ctx.reply('no, ya tienes un contrato activo. /contrato (vence en 24 h).');
+          else if (res.error === 'sin_saldo') await ctx.reply(`no, no se puede recompensa: tienes ${getCredits(ctx.db, ctx.senderJid)} 🪙.`);
+          else await ctx.reply('No: la meta y la recompensa tienen que ser números maiores que 0.');
           return;
         }
         const c = res.contract as NonNullable<typeof res.contract>;
         await ctx.reply(
-          `📜 *¡NUEVO CONTRATO!* *${c.title}*\n🎯 meta: *${c.target.toLocaleString('es-MX')} 🪙* entre todos · 💰 recompensa: *${c.reward.toLocaleString('es-MX')} 🪙* (la puso ${ctx.senderName}) · ⏰ vence en 24 h\n/contrato aportar <cantidad> · /contrato unirse.`,
+          `📜 *NUEVO CONTRATO!* *${c.title}*\n🎯 meta: *${c.target.toLocaleString('es-ES')} 🪙* entre todos · 💰 recompensa: *${c.reward.toLocaleString('es-ES')} 🪙* (botou ${ctx.senderName}) · ⏰ vence en 24 h\n/contrato aportar <cantidad> · /contrato unirse.`,
         );
         return;
       }
@@ -382,28 +382,28 @@ export const lote4Commands: CommandDef[] = [
         }
         const res = contributeContract(ctx.db, groupId, ctx.senderJid, amount);
         if (!res.ok) {
-          if (res.error === 'sin_contrato') await ctx.reply('Nel, wey, no hay contrato activo. Crea uno con /contrato crear <meta> <recompensa> <título>.');
-          else if (res.error === 'sin_saldo') await ctx.reply(`No tienes ${amount} créditos, wey. Tu saldo es ${getCredits(ctx.db, ctx.senderJid)}.`);
-          else await ctx.reply('Nel, wey: la cantidad tiene que ser mayor a 0.');
+          if (res.error === 'sin_contrato') await ctx.reply('No, no tienes contrato activo. Crea uno con /contrato crear <meta> <recompensa> <título>.');
+          else if (res.error === 'sin_saldo') await ctx.reply(`No tienes ${amount} créditos. Tu saldo es ${getCredits(ctx.db, ctx.senderJid)}.`);
+          else await ctx.reply('No: la cantidad tiene que ser maior que 0.');
           return;
         }
         const c = res.contract as NonNullable<typeof res.contract>;
         if (!res.completed) {
           await ctx.reply(
-            `📜 *Aporte al contrato: ${c.title}*\n\nAportaste *${amount} créditos*. Progreso: ${c.progress}/${c.target}.\n💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`,
+            `📜 *Aporte no contrato: ${c.title}*\n\nTu botou *${amount} créditos*. Progresso: ${c.progress}/${c.target}.\n💰 Saldo: ${getCredits(ctx.db, ctx.senderJid)} créditos.`,
           );
           return;
         }
         const lines = [
-          `🎉 *¡CONTRATO CUMPLIDO: ${c.title}!*`,
+          `🎉 *CONTRATO CUMPRIDO: ${c.title}!*`,
           ``,
-          `Meta de ${c.target} créditos alcanzada. Recompensa repartida entre los que aportaron:`,
+          `Meta de ${c.target} créditos batida. Recompensa dividida entre quién botou:`,
         ];
         for (const p of res.payouts ?? []) {
           lines.push(`• ${nameOf(ctx, p.user_jid)} — ${p.amount} créditos`);
         }
-        if (res.treasuryFee) lines.push(`🏦 ${res.treasuryFee} créditos al tesoro de Ciudad Neón.`);
-        lines.push('', '¿Otro? Crea el siguiente con /contrato crear <meta> <recompensa> <título>.');
+        if (res.treasuryFee) lines.push(`🏦 ${res.treasuryFee} créditos para el tesoro de la Ciudad Neón.`);
+        lines.push('', 'Otro? Crea el próximo con /contrato crear <meta> <recompensa> <título>.');
         await ctx.reply(lines.join('\n'));
         return;
       }
@@ -411,10 +411,10 @@ export const lote4Commands: CommandDef[] = [
       if (sub === 'unirse') {
         const c = joinContract(ctx.db, groupId, ctx.senderJid);
         if (!c) {
-          await ctx.reply('Nel, wey, no hay contrato activo. Crea uno con /contrato crear <meta> <recompensa> <título>.');
+          await ctx.reply('No, no tienes contrato activo. Crea uno con /contrato crear <meta> <recompensa> <título>.');
           return;
         }
-        await ctx.reply(`📜 *Te uniste al contrato: ${c.title}*\n\nMeta: ${c.progress}/${c.target} créditos · Recompensa: ${c.reward} créditos.\nAporta con /contrato aportar <cantidad> para llevarte tu parte.`);
+        await ctx.reply(`📜 *Entraste en el contrato: ${c.title}*\n\nMeta: ${c.progress}/${c.target} créditos · Recompensa: ${c.reward} créditos.\nBota con /contrato aportar <cantidad> para llevar tu parte.`);
         return;
       }
 
@@ -425,17 +425,17 @@ export const lote4Commands: CommandDef[] = [
         const lines = [
           '📜 *CONTRATOS DEL GRUPO*',
           '',
-          'No hay contrato activo, wey.',
+          'No tienes contrato activo.',
           '',
-          'Crea uno: /contrato crear <meta> <recompensa> <título>',
-          'Ej: /contrato crear 500 200 Arreglar el casino',
+          'Crea un: /contrato crear <meta> <recompensa> <título>',
+          'Ej.: /contrato crear 500 200 Arreglar el casino',
           '',
-          'La recompensa sale de tu bolsillo, queda en custodia 24 h y se reparte entre los que aporten a la meta.',
+          'La recompensa sale del tu bolso, queda guardada 24 h y es dividida entre quién botar en la meta.',
         ];
         if (recent.length > 0) {
           lines.push('', 'Últimos contratos:');
           for (const r of recent) {
-            lines.push(`• ${r.title} — ${r.status === 'completado' ? '✅ cumplido' : '⌛ vencido'} (${r.progress}/${r.target})`);
+            lines.push(`• ${r.title} — ${r.status === 'completado' ? '✅ cumprido' : '⌛ vencido'} (${r.progress}/${r.target})`);
           }
         }
         await ctx.reply(lines.join('\n'));
@@ -447,19 +447,19 @@ export const lote4Commands: CommandDef[] = [
       const lines = [
         `📜 *CONTRATO: ${contract.title}*`,
         '',
-        `🎯 Meta: ${contract.progress.toLocaleString('es-MX')} / ${contract.target.toLocaleString('es-MX')} créditos`,
+        `🎯 Meta: ${contract.progress.toLocaleString('es-ES')} / ${contract.target.toLocaleString('es-ES')} créditos`,
         `[${'█'.repeat(bar)}${'░'.repeat(10 - bar)}] ${Math.floor((contract.progress / contract.target) * 100)}%`,
-        `💰 Recompensa: ${contract.reward.toLocaleString('es-MX')} créditos (se reparte entre los que aportan)`,
-        `⏰ Vence en ~${hoursLeft} h · Creado por ${nameOf(ctx, contract.creator_jid)}`,
+        `💰 Recompensa: ${contract.reward.toLocaleString('es-ES')} créditos (divide entre quién bota)`,
+        `⏰ Vence em ~${hoursLeft} h · Criado por ${nameOf(ctx, contract.creator_jid)}`,
         '',
         'Participantes:',
       ];
       const givers = contribs.filter((c) => c.amount > 0);
-      if (givers.length === 0) lines.push('Nadie ha aportado todavía, wey. ¡Sé el primero!');
+      if (givers.length === 0) lines.push('Nadie botou aún. Sea el primero!');
       for (const c of givers.slice(0, 10)) {
         lines.push(`• ${nameOf(ctx, c.user_jid)} — ${c.amount} créditos`);
       }
-      lines.push('', 'Aporta con /contrato aportar <cantidad> · únete con /contrato unirse');
+      lines.push('', 'Bota con /contrato aportar <cantidad> · entra con /contrato unirse');
       await ctx.reply(lines.join('\n'));
     },
   },

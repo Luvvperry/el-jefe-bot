@@ -18,6 +18,7 @@ import {
 import { pick, mentionOf, sanitize } from '../utils/text';
 import { evaluateRoulette, rouletteColor, type RouletteColor, newDeck, blackjackValue, formatHand, dealerPlay, resolveBlackjack, cardLabel } from '../social/games';
 import { renderRoulette, rouletteResultCaption } from '../media/roulette';
+import { replyWithGif } from '../media/gifs';
 import { getLogger } from '../utils/logger';
 
 const log = getLogger();
@@ -26,7 +27,7 @@ function formatRemaining(ms: number): string {
   const totalMin = Math.max(1, Math.ceil(ms / 60000));
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
-  if (h <= 0) return `${m} minutos`;
+  if (h <= 0) return `${m} min`;
   return `${h}h ${m}m`;
 }
 
@@ -37,7 +38,7 @@ function randInt(min: number, max: number): number {
 async function cooldownReply(ctx: CommandContext, key: string, cooldownMs: number): Promise<boolean> {
   const claim = claimCooldown(ctx.db, key, cooldownMs);
   if (!claim.ok) {
-    await ctx.reply(`⏰ nel, wey, en ${formatRemaining(claim.nextAt - Date.now())}.`);
+    await ctx.reply(`⏰ espera, solo en ${formatRemaining(claim.nextAt - Date.now())}.`);
     return false;
   }
   return true;
@@ -72,63 +73,63 @@ function moneyCommand(action: MoneyAction): CommandDef {
         await action.run(ctx);
       } catch (err) {
         log.error({ err }, `Error en /${action.name}`);
-        await ctx.reply('alv, se atoró. inténtalo de nuevo.');
+        await ctx.reply('uy, falló. inténtalo de nuevo.');
       }
     },
   };
 }
 
 const JOB_LINES = [
-  'Limpiaste el taller del Don y te pagó',
-  'Repartiste tacos en la moto y te dieron propina',
+  'Limpiaste la oficina de Don José y él te pagó',
+  'Entregaste comida en moto y ganaste propina',
   'Ayudaste a cargar cajas en el mercado',
-  'Lavaste coches en la esquina',
+  'Lavaste carros en la esquina',
   'Vendiste limonada en el parque',
-  'Cuidaste al perro del vecino',
+  'Cuidaste del perro del vecino',
 ];
 
 const CRIME_LINES = [
-  'Te metiste a la tienda y saliste con la bolsa llena',
-  'Le quitaste la cartera al turista distraído',
-  'Hackeaste el cajero de la esquina',
+  'Entraste en la tienda y saliste con la bolsa llena',
+  'Agarraste la cartera del turista distraído',
+  'Hackeaste la caja de la esquina',
   'Vendiste unos tenis "caídos del camión"',
 ];
 
 const ADVENTURE_LINES = [
-  'Te fuiste de aventura al cerro y encontraste una mochila con feria',
-  'Exploraste una casa abandonada y hallaste monedas viejas',
-  'Seguiste un mapa del tesoro y cavaste donde decía la X',
-  'Te perdiste en el bosque y un duende te dio unas monedas',
+  'Fuiste de aventura en el cerro y encontraste una mochila con créditos',
+  'Exploraste una casa abandonada y encontraste monedas viejas',
+  'Seguiste un mapa del tesoro y cavaste donde estaba el X',
+  'Te perdiste en el monte y un duende te dio unas monedas',
 ];
 
 const STREAM_LINES = [
-  'Hiciste un stream jugando y te llovieron donaciones',
-  'Te pusiste a cantar en vivo y te mandaron rosas (que valen feria)',
-  'Streameaste un torneo y te patrocinaron',
+  'Hiciste una live jugando y llovieron donaciones',
+  'Cantaste en vivo y te mandaron rosas (que valen créditos)',
+  'Hiciste live de un torneo y te patrocinaron',
 ];
 
 const HUNT_LINES = [
   'Cazaste un conejo gordo en el monte',
-  'Atrapaste un venado (con todo y suerte)',
-  'Cazaste patos en el lago',
+  'Agarraste un venado (de pura suerte)',
+  'Cazaste un pato en el lago',
 ];
 
 const FISH_LINES = [
   'Pescaste un pez gordo en el río',
-  'Sacaste una bota vieja... y dentro había monedas',
+  'Pescaste una bota vieja... y dentro tenía una moneda',
   'Pescaste un bagre enorme',
 ];
 
 const MINE_LINES = [
   'Picaste en la mina y sacaste oro',
   'Encontraste una veta de plata',
-  'Minaste criptomonedas con la compu prestada',
+  'Minaste cripto con el PC prestado',
 ];
 
 const BEG_LINES = [
-  'Te pusiste en la esquina con tu cartelito y te dieron unas monedas',
-  'Pediste limosna afuera del Oxxo y te fue bien',
-  'Contaste tu historia triste en el metro y te dieron feria',
+  'Te quedaste en la esquina con tu cartel y te dieron unas monedas',
+  'Pediste limosna frente al mercado y salió bien',
+  'Contaste tu historia triste en el metro y te dieron créditos',
 ];
 
 const BJ_EXPIRY_MS = 5 * 60 * 1000;
@@ -148,7 +149,7 @@ export const economiaCommands: CommandDef[] = [
   moneyCommand({
     name: 'trabajar',
     cooldownMs: 20 * 60 * 1000,
-    description: 'Trabajar y ganar créditos (cada 20 min).',
+    description: 'Trabaja y gana créditos (cada 20 min).',
     usage: '/trabajar',
     run: async (ctx) => {
       const amount = randInt(30, 80);
@@ -158,7 +159,7 @@ export const economiaCommands: CommandDef[] = [
   moneyCommand({
     name: 'crimen',
     cooldownMs: 30 * 60 * 1000,
-    description: 'Cometer un crimen: ganas o te atrapan (cada 30 min).',
+    description: 'Hace un crimen: gana o es atrapado (cada 30 min).',
     usage: '/crimen',
     run: async (ctx) => {
       if (Math.random() < 0.6) {
@@ -168,7 +169,7 @@ export const economiaCommands: CommandDef[] = [
         const loss = randInt(10, 30);
         const balance = addCredits(ctx.db, ctx.senderJid, -loss);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -loss, 'Multa por crimen');
-        await ctx.reply(`🚔 te cacharon, wey. multa -${loss} 🪙 · saldo: ${balance}`);
+        await ctx.reply(`🚔 te atraparon. multa -${loss} 🪙 · saldo: ${balance}`);
       }
     },
   }),
@@ -176,7 +177,7 @@ export const economiaCommands: CommandDef[] = [
     name: 'mendigar',
     aliases: ['pedir'],
     cooldownMs: 5 * 60 * 1000,
-    description: 'Pedir limosna y ganar unas monedas (cada 5 min).',
+    description: 'Pide limosna y gana unas monedas (cada 5 min).',
     usage: '/mendigar',
     run: async (ctx) => {
       const amount = randInt(5, 25);
@@ -186,38 +187,38 @@ export const economiaCommands: CommandDef[] = [
   moneyCommand({
     name: 'cazar',
     cooldownMs: 10 * 60 * 1000,
-    description: 'Ir de cacería y ganar créditos (cada 10 min).',
+    description: 'Va cazar y gana créditos (cada 10 min).',
     usage: '/cazar',
     run: async (ctx) => {
       const amount = randInt(20, 60);
-      await giveCredits(ctx, amount, [`🏹 ${pick(HUNT_LINES)}`], 'Cacería');
+      await giveCredits(ctx, amount, [`🏹 ${pick(HUNT_LINES)}`], 'Caza');
     },
   }),
   moneyCommand({
     name: 'minar',
     cooldownMs: 15 * 60 * 1000,
-    description: 'Minar y ganar créditos (cada 15 min).',
+    description: 'Minera y gana créditos (cada 15 min).',
     usage: '/minar',
     run: async (ctx) => {
       const amount = randInt(25, 70);
-      await giveCredits(ctx, amount, [`⛏️ ${pick(MINE_LINES)}`], 'Minería');
+      await giveCredits(ctx, amount, [`⛏️ ${pick(MINE_LINES)}`], 'Mineração');
     },
   }),
   moneyCommand({
     name: 'hackear',
     aliases: ['hack'],
     cooldownMs: 40 * 60 * 1000,
-    description: 'Hackear: todo o nada (cada 40 min).',
+    description: 'Hackea: todo o nada (cada 40 min).',
     usage: '/hackear',
     run: async (ctx) => {
       if (Math.random() < 0.45) {
         const amount = randInt(100, 300);
-        await giveCredits(ctx, amount, [`💻 hackeo limpio, ni te vieron`], 'Hackeo');
+        await giveCredits(ctx, amount, [`💻 hack limpo, ni te vieron`], 'Hack');
       } else {
         const loss = 50;
         const balance = addCredits(ctx.db, ctx.senderJid, -loss);
-        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -loss, 'Multa por hackeo detectado');
-        await ctx.reply(`💻 te detectaron, wey. multa -${loss} 🪙 · saldo: ${balance}`);
+        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -loss, 'Multa por hack detectado');
+        await ctx.reply(`💻 te detectaron. multa -${loss} 🪙 · saldo: ${balance}`);
       }
     },
   }),
@@ -225,17 +226,17 @@ export const economiaCommands: CommandDef[] = [
     name: 'streamear',
     aliases: ['stream'],
     cooldownMs: 15 * 60 * 1000,
-    description: 'Hacer stream y ganar donaciones (cada 15 min).',
+    description: 'Hace live y gana donación (cada 15 min).',
     usage: '/streamear',
     run: async (ctx) => {
       const amount = randInt(20, 80);
-      await giveCredits(ctx, amount, [`📺 ${pick(STREAM_LINES)}`], 'Stream');
+      await giveCredits(ctx, amount, [`📺 ${pick(STREAM_LINES)}`], 'Live');
     },
   }),
   moneyCommand({
     name: 'pescar',
     cooldownMs: 4 * 60 * 1000,
-    description: 'Ir a pescar y ganar créditos (cada 4 min).',
+    description: 'Va pescar y gana créditos (cada 4 min).',
     usage: '/pescar',
     run: async (ctx) => {
       const amount = randInt(10, 40);
@@ -248,7 +249,7 @@ export const economiaCommands: CommandDef[] = [
   moneyCommand({
     name: 'aventura',
     cooldownMs: 90 * 1000,
-    description: 'Ir de aventura y encontrar tesoros (cada 90 segundos).',
+    description: 'Va de aventura y encuentra tesoro (cada 90 segundos).',
     usage: '/aventura',
     run: async (ctx) => {
       const amount = randInt(15, 60);
@@ -258,7 +259,7 @@ export const economiaCommands: CommandDef[] = [
   moneyCommand({
     name: 'prostituirse',
     cooldownMs: 25 * 60 * 1000,
-    description: 'Salir a la calle a ganarse la vida (cada 25 min).',
+    description: 'Sale a la calle a ganarse la vida (cada 25 min).',
     usage: '/prostituirse',
     run: async (ctx) => {
       if (Math.random() < 0.7) {
@@ -266,20 +267,20 @@ export const economiaCommands: CommandDef[] = [
         await giveCredits(
           ctx,
           amount,
-          [`💋 saliste, la armaste y te pagaron`],
-          'Prostitución',
+          [`💋 saliste, salió bien y te pagaron`],
+          'Prostituição',
         );
       } else {
         const loss = randInt(10, 25);
         const balance = addCredits(ctx.db, ctx.senderJid, -loss);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -loss, 'Te dejaron plantado (taxi)');
-        await ctx.reply(`💋 te dejaron plantado, wey. perdiste -${loss} 🪙 (taxi) · saldo: ${balance}`);
+        await ctx.reply(`💋 te dejaron plantado. perdió -${loss} 🪙 (taxi) · saldo: ${balance}`);
       }
     },
   }),
   {
     name: 'economia',
-    description: 'Ver qué comandos de dinero están listos y tu cartera/bóveda.',
+    description: 'Ve cuáles comandos de créditos están listos y tu cartera/bóveda.',
     usage: '/economia',
     category: 'economia',
     handler: async (ctx) => {
@@ -298,27 +299,27 @@ export const economiaCommands: CommandDef[] = [
       ];
       const lines = money.map((m) => {
         const remaining = getCooldownRemaining(ctx.db, `${m.name}:${ctx.senderJid}`, m.cooldownMs);
-        return remaining <= 0 ? `✅ /${m.name} — listo` : `⏰ /${m.name} — en ${formatRemaining(remaining)}`;
+        return remaining <= 0 ? `✅ /${m.name} — pronto` : `⏰ /${m.name} — em ${formatRemaining(remaining)}`;
       });
       const dailyRemaining = ctx.groupId ? getDailyRemaining(ctx.db, ctx.senderJid, ctx.groupId) : 0;
-      const dailyLine = dailyRemaining <= 0 ? '✅ /diario — listo para cobrar' : `⏰ /diario — en ${formatRemaining(dailyRemaining)}`;
+      const dailyLine = dailyRemaining <= 0 ? '✅ /diario — listo para agarrar' : `⏰ /diario — en ${formatRemaining(dailyRemaining)}`;
       const wallet = getCredits(ctx.db, ctx.senderJid);
       const vault = getVault(ctx.db, ctx.senderJid);
       await ctx.reply(
-        `💰 *Economía*\n${lines.join('\n')}\n${dailyLine}\n🪙 cartera: ${wallet} · 🔒 bóveda: ${vault} · 💵 total: ${wallet + vault}\n/registro · /tienda`,
+        `💰 *Economia*\n${lines.join('\n')}\n${dailyLine}\n🪙 cartera: ${wallet} · 🔒 bóveda: ${vault} · 💵 total: ${wallet + vault}\n/registro · /tienda`,
       );
     },
   },
   {
     name: 'registro',
-    description: 'Ver tus últimos movimientos: ganancias, gastos, transferencias y apuestas.',
+    description: 'Ve tus últimos movimientos: ganancias, gastos, transferencias y apuestas.',
     usage: '/registro',
     category: 'economia',
     handler: async (ctx) => {
       const { listTransactions } = await import('../database');
       const rows = listTransactions(ctx.db, ctx.senderJid, 15);
       if (rows.length === 0) {
-        await ctx.reply('sin movimientos todavía, wey. /trabajar o /pescar y vuelve.');
+        await ctx.reply('sin movimientos aún. /trabajar o /pescar y vuelve.');
         return;
       }
       const emoji: Record<string, string> = {
@@ -332,7 +333,7 @@ export const economiaCommands: CommandDef[] = [
       };
       const lines = rows.map((r) => {
         const date = new Date(r.created_at);
-        const when = date.toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const when = date.toLocaleString('es-ES', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         const sign = r.amount >= 0 ? '+' : '';
         return `${emoji[r.type] ?? '⚪'} ${when} — ${r.description}: ${sign}${r.amount} créditos`;
       });
@@ -341,40 +342,40 @@ export const economiaCommands: CommandDef[] = [
   },
   {
     name: 'robar',
-    description: 'Robarle créditos a alguien del grupo (cada 20 min). La bóveda no se puede robar.',
+    description: 'Roba créditos de alguien del grupo (cada 20 min). La bóveda no puede ser robada.',
     usage: '/robar @usuario',
     category: 'economia',
     groupOnly: true,
     handler: async (ctx) => {
       const target = ctx.mentionedJids[0];
       if (!target) {
-        await ctx.reply('¿a quién, wey? /robar @usuario');
+        await ctx.reply('quién? /robar @usuario');
         return;
       }
       if (target === ctx.senderJid) {
-        await ctx.reply('nel, a ti mismo no, wey 😅');
+        await ctx.reply('no, de ti mismo no 😅');
         return;
       }
       if (target === ctx.botJid) {
-        await ctx.reply('¿robarme a mí? ni lo intentes, wey 😎');
+        await ctx.reply('robar de mí? ni lo intentes 😎');
         return;
       }
       const shield = hasActiveShield(ctx.db, target);
       if (shield) {
         const mins = Math.max(1, Math.ceil((shield.expiresAt - Date.now()) / 60000));
-        await ctx.reply(`🛡️ nel, @${target.split('@')[0]} trae armadura ${mins} min más.`);
+        await ctx.reply(`🛡️ no, @${target.split('@')[0]} tiene armadura por más ${mins} min.`);
         return;
       }
       // Blindaje del Lote 6 (/blindaje, 12 h): también protege contra /robar.
       const { hasBlindaje } = await import('../database/lote6');
       if (hasBlindaje(ctx.db, target)) {
-        await ctx.reply(`🛡️ nel, @${target.split('@')[0]} trae blindaje (12 h).`);
+        await ctx.reply(`🛡️ no, @${target.split('@')[0]} está blindado (12 h).`);
         return;
       }
       if (!(await cooldownReply(ctx, `robar:${ctx.senderJid}`, 20 * 60 * 1000))) return;
       const victimBalance = getCredits(ctx.db, target);
       if (victimBalance < 10) {
-        await ctx.reply('ese compa ni 10 🪙 tiene, wey.');
+        await ctx.reply('ese ni 10 🪙 tiene.');
         return;
       }
       if (Math.random() < 0.7) {
@@ -383,19 +384,19 @@ export const economiaCommands: CommandDef[] = [
         const balance = addCredits(ctx.db, ctx.senderJid, stolen);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'ganancia', stolen, `Robo a @${target.split('@')[0]}`);
         logTransaction(ctx.db, target, ctx.groupId, 'gasto', -stolen, 'Te robaron');
-        await ctx.reply(`🥷 le quitaste ${stolen} 🪙 a @${target.split('@')[0]} · tu saldo: ${balance}`);
+        await ctx.reply(`🥷 sacaste ${stolen} 🪙 de @${target.split('@')[0]} · tu saldo: ${balance}`);
       } else {
         const fine = 50;
         const balance = addCredits(ctx.db, ctx.senderJid, -fine);
         addCredits(ctx.db, target, fine);
-        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -fine, 'Multa por robo fallido');
-        await ctx.reply(`🚔 te cacharon, wey. @${target.split('@')[0]} te cobró ${fine} 🪙 · tu saldo: ${balance}`);
+        logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'gasto', -fine, 'Multa por robo falhado');
+        await ctx.reply(`🚔 te atraparon. @${target.split('@')[0]} te cobró ${fine} 🪙 · tu saldo: ${balance}`);
       }
     },
   },
   {
     name: 'apostar',
-    description: 'Apostar créditos a cara o cruz.',
+    description: 'Apuesta créditos en cara o cruz.',
     usage: '/apostar <cantidad> <cara|cruz>',
     category: 'economia',
     handler: async (ctx) => {
@@ -407,25 +408,25 @@ export const economiaCommands: CommandDef[] = [
       }
       const balance = getCredits(ctx.db, ctx.senderJid);
       if (bet > balance) {
-        await ctx.reply(`nel, no te alcanza: ${bet} vs ${balance} 🪙`);
+        await ctx.reply(`no, no se puede: ${bet} vs ${balance} 🪙`);
         return;
       }
       const result = Math.random() < 0.5 ? 'cara' : 'cruz';
       if (result === choice) {
         const newBalance = addCredits(ctx.db, ctx.senderJid, bet);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', bet, `Apuesta ganada (${choice})`);
-        await ctx.reply(`🪙 ${result} · ganaste +${bet} 🪙 · saldo: ${newBalance}`);
+        await replyWithGif(ctx, 'win', `🪙 ${result} · ganaste +${bet} 🪙 · saldo: ${newBalance}`);
       } else {
         const newBalance = addCredits(ctx.db, ctx.senderJid, -bet);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', -bet, `Apuesta perdida (${choice})`);
-        await ctx.reply(`🪙 ${result} · perdiste -${bet} 🪙 · saldo: ${newBalance}`);
+        await replyWithGif(ctx, 'lose', `🪙 ${result} · perdiste -${bet} 🪙 · saldo: ${newBalance}`);
       }
     },
   },
   {
     name: 'transferir',
     aliases: ['transfer', 'dar'],
-    description: 'Enviarle créditos a otro integrante.',
+    description: 'Manda créditos para otro miembro.',
     usage: '/transferir @usuario <cantidad>',
     category: 'economia',
     handler: async (ctx) => {
@@ -437,24 +438,24 @@ export const economiaCommands: CommandDef[] = [
         return;
       }
       if (target === ctx.senderJid) {
-        await ctx.reply('nel, a ti mismo no, wey 😅');
+        await ctx.reply('no, de ti mismo no 😅');
         return;
       }
       const balance = getCredits(ctx.db, ctx.senderJid);
       if (amount > balance) {
-        await ctx.reply(`nel, no te alcanza: tienes ${balance} 🪙 y quieres mandar ${amount}.`);
+        await ctx.reply(`no, no se puede: tienes ${balance} 🪙 y quieres mandar ${amount}.`);
         return;
       }
       addCredits(ctx.db, ctx.senderJid, -amount);
       const targetBalance = addCredits(ctx.db, target, amount);
       logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'transferencia', -amount, `Transferencia a @${target.split('@')[0]}`);
       logTransaction(ctx.db, target, ctx.groupId, 'transferencia', amount, `Transferencia de @${ctx.senderJid.split('@')[0]}`);
-      await ctx.reply(`💸 ${amount} 🪙 a @${target.split('@')[0]} · tu saldo: ${balance - amount} · saldo de @${target.split('@')[0]}: ${targetBalance}`);
+      await ctx.reply(`💸 ${amount} 🪙 para @${target.split('@')[0]} · tu saldo: ${balance - amount} · saldo de @${target.split('@')[0]}: ${targetBalance}`);
     },
   },
   {
     name: 'banco',
-    description: 'Ver tu cartera y tu bóveda (la bóveda no se puede robar).',
+    description: 'Ve tu cartera y tu bóveda (la bóveda no puede ser robado).',
     usage: '/banco',
     category: 'economia',
     handler: async (ctx) => {
@@ -466,7 +467,7 @@ export const economiaCommands: CommandDef[] = [
   {
     name: 'depositar',
     aliases: ['deposit'],
-    description: 'Guardar créditos en la bóveda (protegidos de /robar).',
+    description: 'Guarda créditos en la bóveda (protegidos de /robar).',
     usage: '/depositar <cantidad|todo>',
     category: 'economia',
     handler: async (ctx) => {
@@ -478,28 +479,28 @@ export const economiaCommands: CommandDef[] = [
       } else {
         amount = Number.parseInt(arg, 10);
         if (!Number.isInteger(amount) || amount <= 0) {
-          await ctx.reply('uso: /depositar 100 o /depositar todo');
+          await ctx.reply('uso: /depositar 100 ou /depositar todo');
           return;
         }
       }
       if (amount <= 0) {
-        await ctx.reply('nel, no tienes nada que depositar, wey. /diario o /trabajar.');
+        await ctx.reply('no, no tienes nada para depositar. /diario o /trabajar.');
         return;
       }
       if (amount > wallet) {
-        await ctx.reply(`nel, solo tienes ${wallet} 🪙 en cartera.`);
+        await ctx.reply(`no, solo tienes ${wallet} 🪙 en la cartera.`);
         return;
       }
       addCredits(ctx.db, ctx.senderJid, -amount);
       const vault = addVault(ctx.db, ctx.senderJid, amount);
       logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'otro', 0, `Depósito en bóveda (${amount})`);
-      await ctx.reply(`🔒 +${amount} 🪙 a la bóveda · cartera: ${wallet - amount} · bóveda: ${vault}`);
+      await ctx.reply(`🔒 +${amount} 🪙 en la bóveda · cartera: ${wallet - amount} · bóveda: ${vault}`);
     },
   },
   {
     name: 'retirar',
     aliases: ['withdraw'],
-    description: 'Sacar créditos de la bóveda a la cartera.',
+    description: 'Saca créditos de la bóveda para cartera.',
     usage: '/retirar <cantidad|todo>',
     category: 'economia',
     handler: async (ctx) => {
@@ -511,16 +512,16 @@ export const economiaCommands: CommandDef[] = [
       } else {
         amount = Number.parseInt(arg, 10);
         if (!Number.isInteger(amount) || amount <= 0) {
-          await ctx.reply('uso: /retirar 100 o /retirar todo');
+          await ctx.reply('uso: /retirar 100 ou /retirar todo');
           return;
         }
       }
       if (amount <= 0) {
-        await ctx.reply('nel, tu bóveda está vacía, wey. /depositar.');
+        await ctx.reply('no, tu bóveda está vacía. /depositar.');
         return;
       }
       if (amount > vault) {
-        await ctx.reply(`nel, en la bóveda solo tienes ${vault} 🪙.`);
+        await ctx.reply(`no, en la bóveda solo tienes ${vault} 🪙.`);
         return;
       }
       addVault(ctx.db, ctx.senderJid, -amount);
@@ -531,7 +532,7 @@ export const economiaCommands: CommandDef[] = [
   },
   {
     name: 'ruleta',
-    description: 'Apostar en la ruleta: rojo o negro paga 2x, verde paga 14x.',
+    description: 'Apuesta en la ruleta: rojo o negro paga 2x, verde paga 14x.',
     usage: '/ruleta <rojo|negro|verde> <cantidad>',
     category: 'economia',
     handler: async (ctx) => {
@@ -539,12 +540,12 @@ export const economiaCommands: CommandDef[] = [
       const bet = Number.parseInt(ctx.args[1] ?? '', 10);
       const choice = choiceRaw === 'rojo' || choiceRaw === 'negro' || choiceRaw === 'verde' ? (choiceRaw as RouletteColor) : null;
       if (!choice || !Number.isInteger(bet) || bet <= 0) {
-        await ctx.reply('Uso: /ruleta rojo 50 — rojo/negro pagan 2x, verde 14x.\nTu saldo: ' + getCredits(ctx.db, ctx.senderJid) + ' créditos.');
+        await ctx.reply('Uso: /ruleta rojo 50 — rojo/negro pagam 2x, verde 14x.\nTu saldo: ' + getCredits(ctx.db, ctx.senderJid) + ' créditos.');
         return;
       }
       const balance = getCredits(ctx.db, ctx.senderJid);
       if (bet > balance) {
-        await ctx.reply(`Nel, wey, no te alcanza. Apostaste ${bet} pero solo tienes ${balance} créditos.`);
+        await ctx.reply(`No, no se puede. Apostaste ${bet} pero solo tiene ${balance} créditos.`);
         return;
       }
       const spin = Math.floor(Math.random() * 37);
@@ -564,24 +565,24 @@ export const economiaCommands: CommandDef[] = [
   {
     name: 'blackjack',
     aliases: ['bj21'],
-    description: 'Jugar blackjack contra EL JEFE (21). Usa /bj pedir o /bj plantarse.',
+    description: 'Juega blackjack contra el CHAKA BOT (21). Usa /bj pedir o /bj plantarse.',
     usage: '/blackjack <cantidad>',
     category: 'economia',
     handler: async (ctx) => {
       const bet = Number.parseInt(ctx.args[0] ?? '', 10);
       if (!Number.isInteger(bet) || bet <= 0) {
-        await ctx.reply('¿cuánto, wey? /blackjack 50');
+        await ctx.reply('cuánto? /blackjack 50');
         return;
       }
       const existing = getBlackjack(ctx.db, ctx.senderJid);
       if (existing && existing.expiresAt > Date.now()) {
-        await ctx.reply('ya tienes partida en curso, wey. /bj pedir o /bj plantarse.');
+        await ctx.reply('ya tienes partida en curso. /bj pedir o /bj plantarse.');
         return;
       }
       if (existing) clearBlackjack(ctx.db, ctx.senderJid);
       const balance = getCredits(ctx.db, ctx.senderJid);
       if (bet > balance) {
-        await ctx.reply(`nel, no te alcanza: ${bet} vs ${balance} 🪙`);
+        await ctx.reply(`no, no se puede: ${bet} vs ${balance} 🪙`);
         return;
       }
       addCredits(ctx.db, ctx.senderJid, -bet);
@@ -598,7 +599,7 @@ export const economiaCommands: CommandDef[] = [
         const payout = Math.floor(bet * 2.5);
         const newBalance = addCredits(ctx.db, ctx.senderJid, payout);
         logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', payout - bet, 'Blackjack natural');
-        await ctx.reply(`🃏 *¡BLACKJACK!* tú: ${formatHand(player)} (${pv}) · yo: ${formatHand(dealer)} (${blackjackValue(dealer)})\n¡21 de una! +${payout} 🪙 · saldo: ${newBalance}`);
+        await ctx.reply(`🃏 *BLACKJACK!* tú: ${formatHand(player)} (${pv}) · yo: ${formatHand(dealer)} (${blackjackValue(dealer)})\n21 de una! +${payout} 🪙 · saldo: ${newBalance}`);
         return;
       }
       await ctx.reply(`🃏 tú: ${formatHand(player)} (${pv}) · yo: ${cardLabel(dealer[0])} + ❓\napuesta: ${bet} 🪙 (5 min) · /bj pedir · /bj plantarse`);
@@ -607,14 +608,14 @@ export const economiaCommands: CommandDef[] = [
   },
   {
     name: 'bj',
-    description: 'Seguir tu partida de blackjack: pedir carta o plantarse.',
+    description: 'Sigue tu partida de blackjack: pedir carta o parar.',
     usage: '/bj pedir | /bj plantarse',
     category: 'economia',
     handler: async (ctx) => {
       const sub = (ctx.args[0] ?? '').toLowerCase();
       const saved = getBlackjack(ctx.db, ctx.senderJid);
       if (!saved) {
-        await ctx.reply('sin partida, wey. /blackjack <cantidad>.');
+        await ctx.reply('sin partida. /blackjack <cantidad>.');
         return;
       }
       if (saved.expiresAt <= Date.now()) {
@@ -622,11 +623,11 @@ export const economiaCommands: CommandDef[] = [
         const state = bjStateFromDb(saved.state);
         clearBlackjack(ctx.db, ctx.senderJid);
         const balance = addCredits(ctx.db, ctx.senderJid, state.bet);
-        await ctx.reply(`tu partida venció (5 min), wey. te devolví ${state.bet} 🪙 · saldo: ${balance}`);
+        await ctx.reply(`tu partida venció (5 min). te devolví ${state.bet} 🪙 · saldo: ${balance}`);
         return;
       }
       if (sub !== 'pedir' && sub !== 'plantarse') {
-        await ctx.reply('uso: /bj pedir o /bj plantarse');
+        await ctx.reply('uso: /bj pedir ou /bj plantarse');
         return;
       }
       const state = bjStateFromDb(saved.state);
@@ -638,7 +639,7 @@ export const economiaCommands: CommandDef[] = [
           clearBlackjack(ctx.db, ctx.senderJid);
           logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', -state.bet, 'Blackjack: te pasaste de 21');
           const balance = getCredits(ctx.db, ctx.senderJid);
-          await ctx.reply(`🃏 te pasaste, wey. tú: ${formatHand(state.player)} (${pv}) · yo: ${formatHand(state.dealer)} (${blackjackValue(state.dealer)})\nperdiste -${state.bet} 🪙 · saldo: ${balance}`);
+          await replyWithGif(ctx, 'lose', `🃏 te pasaste. tú: ${formatHand(state.player)} (${pv}) · yo: ${formatHand(state.dealer)} (${blackjackValue(state.dealer)})\nperdió -${state.bet} 🪙 · saldo: ${balance}`);
           return;
         }
         if (pv === 21) {
@@ -665,19 +666,19 @@ async function finishBlackjack(ctx: CommandContext, state: BjState): Promise<voi
   if (outcome === 'blackjack') {
     const payout = Math.floor(state.bet * 2.5);
     const balance = addCredits(ctx.db, ctx.senderJid, payout);
-    logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', payout - state.bet, 'Blackjack ganado');
-    await ctx.reply(`${base}¡BLACKJACK! +${payout} 🪙 · saldo: ${balance}`);
+    logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', payout - state.bet, 'Blackjack ganancia');
+    await replyWithGif(ctx, 'win', `${base}BLACKJACK! +${payout} 🪙 · saldo: ${balance}`);
   } else if (outcome === 'win') {
     const payout = state.bet * 2;
     const balance = addCredits(ctx.db, ctx.senderJid, payout);
-    logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', state.bet, 'Blackjack ganado');
-    await ctx.reply(`${base}ganaste +${payout} 🪙 · saldo: ${balance}`);
+    logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', state.bet, 'Blackjack ganancia');
+    await replyWithGif(ctx, 'win', `${base}ganaste +${payout} 🪙 · saldo: ${balance}`);
   } else if (outcome === 'push') {
     const balance = addCredits(ctx.db, ctx.senderJid, state.bet);
-    await ctx.reply(`${base}empate, te devuelvo ${state.bet} 🪙 · saldo: ${balance}`);
+    await ctx.reply(`${base}empate, te devolvo ${state.bet} 🪙 · saldo: ${balance}`);
   } else {
     const balance = getCredits(ctx.db, ctx.senderJid);
     logTransaction(ctx.db, ctx.senderJid, ctx.groupId, 'apuesta', -state.bet, 'Blackjack perdido');
-    await ctx.reply(`${base}perdiste -${state.bet} 🪙 😅 · saldo: ${balance}`);
+    await replyWithGif(ctx, 'lose', `${base}perdiste -${state.bet} 🪙 😅 · saldo: ${balance}`);
   }
 }

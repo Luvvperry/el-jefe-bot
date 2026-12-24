@@ -156,8 +156,8 @@ export async function buildSoundSticker(
   const totalDuration = await probeDuration(inputPath);
   const animMs = Math.round(Math.min(totalDuration ?? 6, 6) * 1000);
   const meta = buildWhatsAppStickerMeta({
-    packName: 'EL JEFE',
-    publisher: 'EL JEFE',
+    packName: 'CHAKA BOT',
+    publisher: 'CHAKA BOT',
     emojis: ['🔊'],
     soundSha256: audio.soundSha256,
   });
@@ -190,8 +190,8 @@ export async function buildSoundStickerFromImageAndAudio(
     filePath: imagePath,
     audioPath,
     maxDurationSec: seconds,
-    packName: 'EL JEFE',
-    publisher: 'EL JEFE',
+    packName: 'CHAKA BOT',
+    publisher: 'CHAKA BOT',
     emojis: ['🔊'],
   });
   if (!result.audioBuffer || !result.soundSha256) {

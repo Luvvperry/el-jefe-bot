@@ -46,6 +46,35 @@ const WIKI_BY_SERIES = {
   'Chainsaw Man': 'chainsaw-man',
   Frieren: 'frieren',
   'Solo Leveling': 'solo-leveling',
+  'Pokémon': 'pokemon',
+  Digimon: 'digimon',
+  'Yu-Gi-Oh!': 'yugioh',
+  'Fairy Tail': 'fairytail',
+  'Black Clover': 'blackclover',
+  'Spy x Family': 'spy-x-family',
+  'Tokyo Revengers': 'tokyorevengers',
+  'JoJo': 'jojo',
+  'Sword Art Online': 'swordartonline',
+  'Re:Zero': 'rezero',
+  Overlord: 'overlordmaruyama', // el wiki de Overlord vive en overlordmaruyama.fandom.com
+  Konosuba: 'konosuba',
+  'The Seven Deadly Sins': 'nanatsu-no-taizai',
+  'Fire Force': 'fire-force',
+  'Dr. Stone': 'dr-stone',
+  Haikyuu: 'haikyuu',
+  Gintama: 'gintama',
+  'Mob Psycho 100': 'mob-psycho-100',
+  'Vinland Saga': 'vinlandsaga',
+  'Code Geass': 'codegeass',
+  Evangelion: 'evangelion',
+  'Cowboy Bebop': 'cowboybebop',
+  Dandadan: 'dandadan',
+  'Kaiju No. 8': 'kaiju-no-8',
+  'Blue Lock': 'bluelock',
+  Mashle: 'mashle',
+  Baki: 'baki',
+  'Record of Ragnarok': 'record-of-ragnarok',
+  Fate: 'typemoon',
 };
 
 // Títulos del wiki que no coinciden con el nombre del catálogo.
@@ -55,6 +84,75 @@ const TITLE_ALIASES = {
   'Trafalgar Law': 'Trafalgar D. Water Law',
   Kaido: 'Kaidou',
   'Tenya Iida': 'Tenya Ida',
+  // One Piece: apodos y nombres completos.
+  Kizaru: 'Borsalino',
+  Akainu: 'Sakazuki',
+  Aokiji: 'Kuzan',
+  Fujitora: 'Issho',
+  Moria: 'Gecko Moria',
+  Kuma: 'Bartholomew Kuma',
+  Vivi: 'Nefertari Vivi',
+  Whitebeard: 'Edward Newgate',
+  Blackbeard: 'Marshall D. Teach',
+  Katakuri: 'Charlotte Katakuri',
+  Oden: 'Kozuki Oden',
+  'Bon Clay': 'Bentham',
+  // Dragon Ball.
+  'Supreme Kai': 'Shin',
+  // Demon Slayer.
+  'Spider Demon Son': 'Spider Demon (Son)',
+  // Jujutsu Kaisen.
+  'Higuruma Hiromi': 'Hiromi Higuruma',
+  // My Hero Academia: nombres de héroe → nombre real.
+  Twice: 'Jin Bubaigawara',
+  'Mr. Compress': 'Atsuhiro Sako',
+  Spinner: 'Shuichi Iguchi',
+  'Gran Torino': 'Sorahiko Torino',
+  'Best Jeanist': 'Tsunagu Hakamada',
+  Edgeshot: 'Shinya Kamihara',
+  'Mt. Lady': 'Yu Takeyama',
+  Midnight: 'Nemuri Kayama',
+  'La Brava': 'Manami Aiba',
+  'Gentle Criminal': 'Danjuro Tobita',
+  Stain: 'Chizome Akaguro',
+  Nighteye: 'Mirai Sasaki',
+  'Fat Gum': 'Taishiro Toyomitsu',
+  Ryukyu: 'Ryuko Tatsuma',
+  'Present Mic': 'Hizashi Yamada',
+  // Bleach.
+  Rose: 'Rojuro Otoribashi',
+  'Soi Fon': 'Sui-Feng',
+  'Ichibei Hyosube': 'Ichibē Hyōsube',
+  // Death Note.
+  Demegawa: 'Hitoshi Demegawa',
+  // Hunter x Hunter.
+  Youpi: 'Menthuthuyoupi',
+  // Fullmetal Alchemist.
+  Hohenheim: 'Van Hohenheim',
+  // Frieren.
+  Ubel: 'Übel',
+  Lugner: 'Lügner',
+  // Yu-Gi-Oh!
+  Exodia: 'Exodia the Forbidden One',
+  Bakura: 'Ryo Bakura',
+  // Dandadan.
+  Okarun: 'Ken Takakura',
+  Jiji: 'Jin Enjoji',
+  Zuma: 'Unji Zuma',
+  // Fate.
+  Saber: 'Artoria Pendragon',
+  Archer: 'EMIYA',
+  Lancer: 'Cu Chulainn',
+  Rider: 'Medusa',
+  Berserker: 'Heracles',
+  // Haikyuu.
+  'Tooru Oikawa': 'Tōru Oikawa',
+  // Gintama: el wiki usa romanización "ou".
+  'Toshiro Hijikata': 'Toushirou Hijikata',
+  'Kotaro Katsura': 'Kotarou Katsura',
+  'Isao Kondo': 'Isao Kondou',
+  // Cowboy Bebop.
+  'Edward Wong': 'Edward',
 };
 
 // Personajes cuya página de Fandom no tiene pageimage: URL manual verificada.
@@ -64,16 +162,25 @@ const MANUAL_OVERRIDES = {
     source: 'myanimelist:1086',
     title: 'Sousuke Aizen',
   },
+  // La pageimage de Tsunade en el wiki es el símbolo de Shikkotsu (SVG),
+  // no su retrato: usar el infobox directamente.
+  Tsunade: {
+    url: 'https://static.wikia.nocookie.net/naruto/images/b/b3/Tsunade_infobox2.png/revision/latest/scale-to-width-down/480?cb=20230315211457',
+    source: 'fandom:naruto',
+    title: 'Tsunade',
+  },
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parseCharacters() {
   const src = fs.readFileSync(CHARACTERS_TS, 'utf8');
-  const re = /\['([^']+)', '([^']+)', '([^']+)', (\d+)\]/g;
+  // Acepta \' dentro de los nombres (Kin\'emon, Farfetch\'d).
+  const re = /\['((?:[^'\\]|\\.)+)', '((?:[^'\\]|\\.)+)', '([^']+)', (\d+)\]/g;
+  const unesc = (s) => s.replace(/\\'/g, "'");
   const out = [];
   let m;
-  while ((m = re.exec(src)) !== null) out.push({ name: m[1], series: m[2] });
+  while ((m = re.exec(src)) !== null) out.push({ name: unesc(m[1]), series: unesc(m[2]) });
   return out;
 }
 
@@ -97,11 +204,13 @@ function upscaleThumb(url) {
 }
 
 async function pageImage(wiki, title) {
-  const data = await api(wiki, { action: 'query', prop: 'pageimages', pithumbsize: 500, titles: title });
+  const data = await api(wiki, { action: 'query', prop: 'pageimages', pithumbsize: 500, redirects: 1, titles: title });
   const pages = Object.values(data?.query?.pages ?? {});
   const page = pages[0];
   if (!page || page.missing) return null;
   if (!page.thumbnail?.source) return null;
+  // Un SVG no es arte de personaje (suele ser un símbolo/logo del wiki).
+  if (/\.svg(\/|$|\?)/i.test(page.thumbnail.source)) return null;
   return { url: upscaleThumb(page.thumbnail.source), title: page.title };
 }
 
@@ -160,7 +269,12 @@ for (const char of chars) {
   await sleep(250);
 }
 
-const merged = { ...(prev?.images ?? {}), ...images };
+const merged = { ...(prev?.images ?? {}) };
+for (const [name, hit] of Object.entries(images)) {
+  // Un fallo en esta pasada nunca borra una URL buena ya guardada.
+  if (hit) merged[name] = hit;
+  else if (!(name in merged)) merged[name] = null;
+}
 const payload = {
   meta: {
     generated_at: new Date().toISOString(),

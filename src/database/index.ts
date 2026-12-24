@@ -862,17 +862,17 @@ export interface ShopItem {
 
 /** Catálogo fijo de la tienda. effect_min/max = rango del efecto al usar el objeto. */
 export const SHOP_CATALOG: Omit<ShopItem, 'in_shop'>[] = [
-  { id: 'pocionxp', name: 'Poción de XP', emoji: '🧪', price: 150, description: 'Te da +120 XP al usarla. Para subir de nivel sin hablar tanto.', effect_kind: 'xp', effect_min: 120, effect_max: 120, effect_hours: 0 },
-  { id: 'pocionoro', name: 'Poción de oro', emoji: '💰', price: 250, description: 'Al usarla te suelta entre 150 y 350 créditos. Pura suerte, wey.', effect_kind: 'credits', effect_min: 150, effect_max: 350, effect_hours: 0 },
-  { id: 'pocionsalud', name: 'Poción de salud', emoji: '❤️', price: 100, description: 'Te deja como nuevo: +60 XP y salud al 100%.', effect_kind: 'xp', effect_min: 60, effect_max: 60, effect_hours: 0 },
-  { id: 'armadura', name: 'Armadura pesada', emoji: '🛡️', price: 500, description: 'Nadie te puede robar por 12 horas. Ni el más ratero del grupo.', effect_kind: 'shield', effect_min: 0, effect_max: 0, effect_hours: 12 },
-  { id: 'escudo', name: 'Escudo', emoji: '🔰', price: 200, description: 'Te protege de /robar por 4 horas. Para cuando andas con feria encima.', effect_kind: 'shield', effect_min: 0, effect_max: 0, effect_hours: 4 },
-  { id: 'cana', name: 'Caña dorada', emoji: '🎣', price: 300, description: 'Al usarla pescas un pez gordo: +120 créditos en el acto.', effect_kind: 'credits', effect_min: 120, effect_max: 120, effect_hours: 0 },
-  { id: 'amuleto', name: 'Amuleto de la suerte', emoji: '🍀', price: 400, description: 'Un amuleto chido: +200 XP al usarlo.', effect_kind: 'xp', effect_min: 200, effect_max: 200, effect_hours: 0 },
-  { id: 'cerveza', name: 'Cerveza fría', emoji: '🍺', price: 50, description: 'Para relajarse, compa. +15 XP y cero estrés.', effect_kind: 'xp', effect_min: 15, effect_max: 15, effect_hours: 0 },
-  { id: 'ticket', name: 'Ticket dorado', emoji: '🎫', price: 1000, description: 'El ticket de la suerte: al usarlo te paga entre 500 y 1000 créditos.', effect_kind: 'credits', effect_min: 500, effect_max: 1000, effect_hours: 0 },
+  { id: 'pocionxp', name: 'Poción de XP', emoji: '🧪', price: 150, description: 'Da +120 XP al usar. Para subir de nivel sin hablar tanto.', effect_kind: 'xp', effect_min: 120, effect_max: 120, effect_hours: 0 },
+  { id: 'pocionoro', name: 'Poción de oro', emoji: '💰', price: 250, description: 'Al usar suelta entre 150 y 350 créditos. Pura suerte.', effect_kind: 'credits', effect_min: 150, effect_max: 350, effect_hours: 0 },
+  { id: 'pocionsalud', name: 'Poción de vida', emoji: '❤️', price: 100, description: 'Te deja como nuevo: +60 XP y vida al 100%.', effect_kind: 'xp', effect_min: 60, effect_max: 60, effect_hours: 0 },
+  { id: 'armadura', name: 'Armadura pesada', emoji: '🛡️', price: 500, description: 'Nadie te puede robar por 12 horas. Ni el más ladrón del grupo.', effect_kind: 'shield', effect_min: 0, effect_max: 0, effect_hours: 12 },
+  { id: 'escudo', name: 'Escudo', emoji: '🔰', price: 200, description: 'Te protege de /robar por 4 horas. Para cuando tienes créditos.', effect_kind: 'shield', effect_min: 0, effect_max: 0, effect_hours: 4 },
+  { id: 'cana', name: 'Vara dorada', emoji: '🎣', price: 300, description: 'Al usar pesca un pez grande: +120 créditos al momento.', effect_kind: 'credits', effect_min: 120, effect_max: 120, effect_hours: 0 },
+  { id: 'amuleto', name: 'Amuleto de la suerte', emoji: '🍀', price: 400, description: 'Un amuleto brutal: +200 XP al usar.', effect_kind: 'xp', effect_min: 200, effect_max: 200, effect_hours: 0 },
+  { id: 'cerveza', name: 'Cerveza fría', emoji: '🍺', price: 50, description: 'Para relajarse. +15 XP y cero estrés.', effect_kind: 'xp', effect_min: 15, effect_max: 15, effect_hours: 0 },
+  { id: 'ticket', name: 'Ticket dorado', emoji: '🎫', price: 1000, description: 'El ticket de la suerte: al usar paga entre 500 y 1000 créditos.', effect_kind: 'credits', effect_min: 500, effect_max: 1000, effect_hours: 0 },
   // La pesca no se vende en la tienda: se gana con /pescar y se vende con /usar pez.
-  { id: 'pez', name: 'Pez', emoji: '🐟', price: 0, description: 'Pescado con /pescar. Úsalo para venderlo por 15 créditos.', effect_kind: 'fish', effect_min: 15, effect_max: 15, effect_hours: 0 },
+  { id: 'pez', name: 'Pez', emoji: '🐟', price: 0, description: 'Pescado con /pescar. Úsalo para vender por 15 créditos.', effect_kind: 'fish', effect_min: 15, effect_max: 15, effect_hours: 0 },
 ];
 
 export function seedShopItems(db: Database.Database): void {

@@ -4,21 +4,21 @@ import { tempFile } from '../utils/files';
 /**
  * LOTE 7 — TikTok SIN marca de agua, de verdad (API pública tikwm).
  *
- * ACHADO AO VIVO 2026-12-23: o fix anterior ("preferir formatos
- * download_addr" em ytdlp.ts) NÃO funciona — o yt-dlp 2026.12.12 NÃO expõe
- * nenhum formato download_addr para vídeos TikTok atuais (só h264_540p com
- * marca, play 1080p e bytevc1) e o vídeo baixado TEM a marca d'água.
+ * ACHADO EN VIVO 2026-12-23: el fix anterior ("preferir formatos
+ * download_addr" en ytdlp.ts) NO funciona — el yt-dlp 2026.12.12 NO expõe
+ * ningún formato download_addr para videos TikTok actuales (solo h264_540p con
+ * marca, play 1080p y bytevc1) y el video baixado TIENE la marca d'agua.
  *
- * Rota nova: API pública gratuita tikwm (https://www.tikwm.com/api/?url=),
- * sem chave e sem login. Ela devolve `play` (vídeo SEM marca d'água),
- * `wmplay` (COM marca) e `hdplay` (SEM marca, em HD, quando existe).
- * Verificado ao vivo em 2026-12-23 com 3 vídeos públicos diferentes:
- * os quadros extraídos com ffmpeg NÃO têm logo do TikTok nem @usuário.
- * (A marca "Smooke Cut" que aparece num dos vídeos é do próprio editor do
- * vídeo, gravada no conteúdo — não é a marca d'água do TikTok.)
+ * Rota nueva: API pública gratuita tikwm (https://www.tikwm.com/api/?url=),
+ * sin llave y sin login. Ella devuelve `play` (video SIN marca d'agua),
+ * `wmplay` (CON marca) e `hdplay` (SIN marca, en HD, cuando existe).
+ * Verificado en vivo en 2026-12-23 con 3 videos públicos diferentes:
+ * los quadros extraídos con ffmpeg NO tienen logo del TikTok ni @usuario.
+ * (La marca "Smooke Cut" que aparece en un de los videos es del propio editor del
+ * video, gravada en el conteúdo — no es la marca d'agua del TikTok.)
  *
- * Se o tikwm falhar, o chamador cai de volta para o yt-dlp (que baixa COM
- * marca d'água — e o bot avisa isso, nunca finge que tirou a marca).
+ * Se el tikwm falhar, el chamador cae de vuelve para el yt-dlp (que baja CON
+ * marca d'agua — y el bot avisa eso, nunca finge que sacó la marca).
  */
 
 export const TIKWM_API = 'https://www.tikwm.com/api/?url=';
@@ -34,7 +34,7 @@ export interface TikwmVideo {
   author: string | null;
 }
 
-/** Parse puro da resposta JSON do tikwm. Null se não for um vídeo válido. */
+/** Parse puro de la respuesta JSON del tikwm. Null se no for un video válido. */
 export function parseTikwmResponse(json: unknown): TikwmVideo | null {
   if (!json || typeof json !== 'object') return null;
   const root = json as { code?: unknown; data?: unknown };
@@ -62,7 +62,7 @@ export function parseTikwmResponse(json: unknown): TikwmVideo | null {
   };
 }
 
-/** Pergunta ao tikwm qual é o vídeo sem marca. Null se a API falhar. */
+/** Pregunta al tikwm cuál es el video sin marca. Null se la API falhar. */
 export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
   try {
     const res = await fetch(`${TIKWM_API}${encodeURIComponent(url)}`, {
@@ -77,10 +77,10 @@ export async function fetchTikwmInfo(url: string): Promise<TikwmVideo | null> {
 }
 
 /**
- * Baixa o vídeo do TikTok SEM marca d'água via tikwm.
- * Prefere `hdplay` (HD sem marca) e cai para `play` (sem marca).
- * Lança Error('TIKWM_FAIL') se a API não responder ou o arquivo sair vazio,
- * e Error('TOO_BIG') se passar de maxBytes.
+ * Baja el video del TikTok SIN marca d'agua veía tikwm.
+ * Prefere `hdplay` (HD sin marca) y cae para `play` (sin marca).
+ * Lança Error('TIKWM_FAIL') se la API no responder o el archivo salir vacío,
+ * y Error('TOO_BIG') se pasar de maxBytes.
  */
 export async function downloadTikTokNoWatermark(
   url: string,
@@ -110,7 +110,7 @@ export async function downloadTikTokNoWatermark(
   return { file: out, title: info.title, duration: info.duration };
 }
 
-/** Nome do arquivo baixado (só para depuração). */
+/** Nombre del archivo baixado (solo para depuração). */
 export function tikwmApiUrl(url: string): string {
   return `${TIKWM_API}${encodeURIComponent(url)}`;
 }
